@@ -76,6 +76,7 @@ upsertEnv(join(ROOT, "contracts", ".env"), join(ROOT, "contracts", ".env.example
   // testnet (generated here):
   RH_TESTNET_DEPLOYER_PRIVATE_KEY: w.testnetDeployer.privateKey,
   TAOJIA_TESTNET_TREASURY: w.testnetTreasury.address,
+  TAOJIA_TESTNET_HOUSE: w.testnetHouse.address,
   TAOJIA_USDG: "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
 });
 
