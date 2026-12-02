@@ -9,7 +9,7 @@ import { dirname } from "node:path";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SKIP_DIRS = new Set([
   "node_modules", ".git", "dist", "out", "cache", ".next", ".turbo",
-  ".wrangler", "coverage", "build", ".build-isolated", "test-results", "lib",
+  ".wrangler", "coverage", "build", ".build-isolated", "test-results", "lib", "broadcast",
 ]);
 const SKIP_EXT = new Set([
   ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".woff", ".woff2",
