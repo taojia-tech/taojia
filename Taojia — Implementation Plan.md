@@ -586,7 +586,7 @@ Deviasi yang diterapkan (memakai hak "sesuaikan bila lebih baik"):
 
 - D1 `taojia` dibuat (region APAC) dan migrasi `0001_init.sql` diterapkan ke remote.
 - Worker `taojia` live di `https://taojia.asysyifaq25.workers.dev`; `/health`, `/tokens`, `/house`, `/auth/nonce` OK.
-- **Cron trigger free-tier akun sudah penuh (5/5)**, jadi diganti **Scheduler Durable Object** (alarm self-reschedule: harga tiap menit, indexer tiap 5 menit). `/tokens` sudah terisi 10 ticker; ANT `halted` karena API ANT tidak terjangkau dari Worker (sesuai `[?]` item 9) — tidak dipalsukan.
+- **Cron trigger natif** `* * * * *` (harga tiap menit, indexer tiap 5 menit). Slot free-tier (5/5) dibebaskan dengan menggabungkan 2 cron `keuangan-bot` menjadi `0 0,16 * * *` (perilaku tetap; handler-nya bercabang berdasarkan jam Asia/Jakarta). Scheduler DO tetap ada tapi inert (`SCHEDULER_FALLBACK=false`). `/tokens` terisi; ANT `halted` karena API ANT tidak terjangkau dari Worker (sesuai `[?]` item 9) — tidak dipalsukan.
 - Secret Worker belum diisi oleh pemilik (`SESSION_SECRET`, `RESERVE_ENC_KEY`, `GEMINI_KEYS`, `HOUSE_PRIVATE_KEY`) → `/auth/verify` baru berfungsi setelah `wrangler secret put`.
 - `SETTLEMENT_ADDRESS` masih placeholder sampai kontrak dideploy (langkah 6/11).
 

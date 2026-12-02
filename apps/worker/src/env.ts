@@ -8,6 +8,8 @@ export interface Env {
   NEGOTIATION: DurableObjectNamespace;
   HOUSE: DurableObjectNamespace;
   SCHEDULER: DurableObjectNamespace;
+  /** "true" re-enables the Scheduler DO fallback; default false (native cron is primary). */
+  SCHEDULER_FALLBACK?: string;
 
   // Non-secret vars
   ENVIRONMENT: string;

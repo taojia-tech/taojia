@@ -87,9 +87,6 @@ async function handleFetch(request: Request, env: Env, ctx: ExecutionContext): P
 
     const url = new URL(request.url);
 
-    // Arm the self-rescheduling scheduler DO (replaces Cron Triggers; free-plan limit).
-    ctx.waitUntil(ensureScheduler(env).catch(() => undefined));
-
     const response = await router({ request, env, ctx, url, params: {} });
     return withCors(request, env, response);
   } catch (error) {
@@ -100,16 +97,10 @@ async function handleFetch(request: Request, env: Env, ctx: ExecutionContext): P
 }
 
 async function handleScheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
-  if (controller.cron === CRON_PRICE) {
-    ctx.waitUntil(runPriceCron(env));
-    return;
-  }
-  if (controller.cron === CRON_INDEXER) {
-    ctx.waitUntil(runIndexerCron(env));
-    return;
-  }
+  // Single native cron "* * * * *": price feed every minute, chain indexer every 5 minutes.
   ctx.waitUntil(runPriceCron(env));
-  ctx.waitUntil(runIndexerCron(env));
+  const minute = new Date(controller.scheduledTime).getUTCMinutes();
+  if (minute % 5 === 0) ctx.waitUntil(runIndexerCron(env));
 }
 
 const worker: ExportedHandler<Env> = {

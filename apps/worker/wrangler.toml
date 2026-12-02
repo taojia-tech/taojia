@@ -23,6 +23,8 @@ SETTLEMENT_ADDRESS = "0x00000000000000000000000000000000000000AA"
 GEMINI_MODEL = "gemini-4-hydrogen"
 # Geo-block: unknown CF-IPCountry is blocked unless this is "true" (local dev only).
 GEOFENCE_ALLOW_UNKNOWN = "false"
+# Native cron is primary; the Scheduler DO fallback stays inert unless set to "true".
+SCHEDULER_FALLBACK = "false"
 SESSION_TTL_SECONDS = "86400"
 NONCE_TTL_SECONDS = "300"
 # Optional: the web app origin accepted for SIWE + CORS (e.g. "https://app.example").
@@ -65,11 +67,13 @@ tag = "v2"
 new_sqlite_classes = ["Scheduler"]
 
 # ---------------------------------------------------------------------------
-# Scheduling: the Cloudflare free plan allows only 5 Cron Triggers per account
-# and this account is already at the limit. Instead the Scheduler Durable Object
-# runs a self-rescheduling alarm (price every minute, indexer every 5 minutes).
-# No [triggers] block on purpose.
+# Native Cron Trigger. A Workers Free slot was freed by merging keuangan-bot's
+# two crons into one ("0 0,16 * * *"). "* * * * *" runs the price feed every
+# minute and the chain indexer every five minutes (see handleScheduled).
+# The Scheduler Durable Object remains in the code as an inert fallback.
 # ---------------------------------------------------------------------------
+[triggers]
+crons = ["* * * * *"]
 
 [observability]
 enabled = true

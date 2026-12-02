@@ -18,6 +18,13 @@ export class Scheduler {
   ) {}
 
   async fetch(_request: Request): Promise<Response> {
+    // Inert unless explicitly enabled: native Cron Trigger is the primary scheduler.
+    if (this.env.SCHEDULER_FALLBACK !== "true") {
+      await this.state.storage.deleteAlarm();
+      return new Response(JSON.stringify({ ok: true, scheduled: false }), {
+        headers: { "content-type": "application/json" },
+      });
+    }
     // Idempotent: only arm the loop if it is not already armed.
     const current = await this.state.storage.getAlarm();
     if (current === null) await this.state.storage.setAlarm(Date.now() + 1_000);
@@ -27,6 +34,11 @@ export class Scheduler {
   }
 
   async alarm(): Promise<void> {
+    if (this.env.SCHEDULER_FALLBACK !== "true") {
+      // Native cron is handling scheduling; stop the fallback loop for good.
+      await this.state.storage.deleteAlarm();
+      return;
+    }
     try {
       await runPriceCron(this.env);
     } catch {
