@@ -539,7 +539,7 @@ Tujuh belas hal di tabel ini, ditambah tiga temuan audit di bawah tabel. **Item 
 | 10 | Gas `settle()` (perkiraan 250-300 ribu) | ukur di testnet dengan `eth_estimateGas` | beri tahu pengguna angka sebenarnya |
 | 11 | Upgrade UUPS jalan di chain ini | deploy V1, upgrade ke V2 mock di testnet | pakai proxy lain atau tidak upgradable |
 | 12 | `permit` dan `receiveWithAuthorization` berjalan dengan tanda tangan sungguhan di mainnet | deal nominal kecil (Bagian 11, langkah 7) | ganti jalur approval |
-| 13 | Alamat Sequencer Uptime Feed | baca dari dokumentasi resmi Chainlink/Robinhood | lewati sampai terbaca |
+| 13 | \[V\] Alamat Sequencer Uptime Feed | **Tidak dipublikasikan**: Chainlink tak lagi menambah feed uptime, Robinhood absen dari daftar resmi; `feeds-robinhood-mainnet.json` tanpa entri sequencer. Dilewati; `oraclePaused()` + staleness 24 jam tetap dipakai. `evidence/item-13-sequencer.json` | lewati sampai terbaca |
 | 14 | Free tier Durable Object cukup untuk 10-20 pengguna | pantau metrik selama beta | pemilik putuskan |
 | 15 | \[V\] Fungsi admin token (pause, adminBurn, upgrade beacon) | Terbukti dari bytecode impl `0xb354…5ae2`: `pause/unpause/adminBurn/mint/burn/updateMultiplier/pauseOracle/unpauseOracle` + getter `tokenPaused/oraclePaused/balanceOfUI/totalSupplyUI`. `upgradeTo` tidak ada di impl (upgrade lewat beacon). `evidence/item-15-admin-functions.json` | risiko sudah ditampilkan di UI |
 | 16 | Dua tiruan ANT benar tiruan | cocokkan dengan API aset Robinhood (205 entri) | whitelist alamat tetap |

@@ -1,0 +1,12 @@
+{
+  "item": 13,
+  "claim": "Address of the Chainlink L2 Sequencer Uptime Feed for Robinhood Chain 4663",
+  "result": "not-published",
+  "sources": [
+    "https://docs.chain.link/data-feeds/l2-sequencer-feeds — supported networks list does not include Robinhood; Chainlink states it is no longer expanding L2 Sequencer Uptime Feeds to additional networks",
+    "https://docs.robinhood.com/chain/oracles-and-price-feeds — recommends checking an L2 sequencer uptime feed but does not publish an address",
+    "https://reference-data-directory.vercel.app/feeds-robinhood-mainnet.json — no sequencer uptime entry"
+  ],
+  "decision": "Skip until Chainlink publishes one (Plan section 13 item 13: 'lewati sampai terbaca'). The worker still reads the token's oraclePaused() (item 18) and enforces 24h feed staleness.",
+  "checkedAt": "2026-12-02"
+}
