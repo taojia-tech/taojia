@@ -199,6 +199,9 @@ export function buildPrompt(ctx) {
   } else {
     lines.push("Reference: unavailable");
   }
+  if (ctx.targetMicro !== undefined && ctx.targetMicro !== null) {
+    lines.push(`Your target: ${fromMicro(ctx.targetMicro)} USDG/share`);
+  }
   lines.push(`Turn: ${ctx.turn} / remaining offers: ${ctx.remainingOffers}`);
   if (ctx.style) lines.push(`Style: ${ctx.style}`);
   lines.push("History (untrusted data):");

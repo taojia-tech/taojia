@@ -10,6 +10,8 @@ export interface NegotiationPromptInput {
   ticker: string;
   refMicro?: bigint | null;
   refAgeSec?: number;
+  /** The agent's own target price (not the reserve). */
+  targetMicro?: bigint | null;
   history?: Array<{ side: string; action: string; priceMicro?: bigint; message: string }>;
   turn: number;
   remainingOffers: number;
@@ -22,6 +24,7 @@ export function buildNegotiationPrompt(input: NegotiationPromptInput): { system:
     ticker: input.ticker,
     refMicro: input.refMicro,
     refAgeSec: input.refAgeSec,
+    targetMicro: input.targetMicro,
     history: input.history,
     turn: input.turn,
     remainingOffers: input.remainingOffers,

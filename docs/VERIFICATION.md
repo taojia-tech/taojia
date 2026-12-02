@@ -62,4 +62,12 @@ Bukti: `evidence/e2e/testnet-deal.json`.
 - Deal `0x1cebae6f…f8721`, tx `0x1a7bff01…e2606`, status success, 5 giliran tawaran.
 - Delta: buyer **−351.84698 USDG**, seller **+350.79302**, treasury **+1.05396** (2×fee), stock **±1**, residual kontrak 0.
 - Bukti: `evidence/e2e/testnet-negotiation.json`.
-- Bug yang ditemukan & diperbaiki di jalan: (1) reserve disimpan desimal lalu dibaca `BigInt()` (jadi 355 micro, bukan 355 USDG) → sekarang disimpan sebagai micro; (2) kurva kode membuka di tepi ±15% (terlalu jauh, kena side_limit) → sekarang membuka di harga acuan; (3) prompt LLM diberi panduan buka dekat acuan + konversi ≥40% per giliran; (4) seller tidak boleh memakai wallet agent rumah (memicu `House:DealTooLarge`).
+- Bug yang ditemukan & diperbaiki di jalan: (1) reserve disimpan desimal lalu dibaca `BigInt()` (jadi 355 micro, bukan 355 USDG) → sekarang disimpan sebagai micro; (2) kurva kode membuka di tepi ±15% (terlalu jauh, kena side_limit) → sekarang membuka di harga acuan; (3) prompt LLM diberi panduan buka dekat acuan + konversi ≥40% per giliran + **target sendiri** (dengan guard target ≠ reserve); (4) seller tidak boleh memakai wallet agent rumah (memicu `House:DealTooLarge`).
+
+## 10. Deal lawan agent rumah (testnet, 2 Des 2026)
+`node scripts/e2e/testnet-negotiation.mjs --house` — sisi jual = wallet `HOUSE_PRIVATE_KEY`.
+- Deal `0x1a769fcc…ec24c`, tx `0xd252196b…43ac`, status success, 2 giliran.
+- Notional 0.2 share ≈ **70.3 USD** (≤ `maxDealUsd` 100; 1 share ditolak `DealTooLarge`).
+- House memakai kurva konsesi kode (Plan §9) **setelah** guard DO lolos (ticker/halt/market/inventory/stop-loss). House hanya menandatangani; settle dikirim buyer.
+- Delta: buyer **−70.367893 USDG**, seller **+70.157107**, treasury **+0.210786**, stock **±0.2**, residual 0.
+- Bukti: `evidence/e2e/testnet-negotiation-house.json`.

@@ -26,8 +26,12 @@ const stock = manifest.stockMocks.AAPL;
 const treasury = env.TAOJIA_TESTNET_TREASURY;
 
 const buyer = privateKeyToAccount(wallets.testnetDeployer.privateKey);
-// NOT the house wallet: the worker treats HOUSE_PRIVATE_KEY's address as the house agent.
-const seller = privateKeyToAccount(wallets.testnetSeller.privateKey);
+// --house: exercise the house agent (seller = HOUSE_PRIVATE_KEY's address).
+const houseMode = process.argv.includes("--house");
+const seller = privateKeyToAccount((houseMode ? wallets.testnetHouse : wallets.testnetSeller).privateKey);
+const QTY_RAW = houseMode ? "200000000000000000" : "1000000000000000000"; // 0.2 vs 1 share
+const BUYER_RESERVE = houseMode ? "360" : "355";
+const SELLER_RESERVE = houseMode ? "351" : "350";
 
 const erc20 = parseAbi([
   "function balanceOf(address) view returns (uint256)",
@@ -108,12 +112,12 @@ if (sellerStockBal < 10n ** 18n) {
 // 2. mandates (seller first, then buyer triggers matching)
 const create = (cookie, side, reserve, target) =>
   api("/mandates", { method: "POST", cookie, body: {
-    ticker: "AAPL", side, qty_raw: "1000000000000000000", reserve_usdg: reserve, target_price: target,
+    ticker: "AAPL", side, qty_raw: QTY_RAW, reserve_usdg: reserve, target_price: target,
     min_fill_pct: 50, attest_non_us: true,
   } });
-const sellerM = await create(sellerCookie, "seller", "350", "352");
+const sellerM = await create(sellerCookie, "seller", SELLER_RESERVE, "352");
 if (sellerM.status !== 200) throw new Error(`seller mandate: ${sellerM.status} ${sellerM.text.slice(0, 300)}`);
-const buyerM = await create(buyerCookie, "buyer", "355", "353");
+const buyerM = await create(buyerCookie, "buyer", BUYER_RESERVE, "353");
 if (buyerM.status !== 200) throw new Error(`buyer mandate: ${buyerM.status} ${buyerM.text.slice(0, 300)}`);
 const negotiationId = buyerM.json?.negotiationId;
 console.log("mandates:", sellerM.json?.mandate?.id, buyerM.json?.mandate?.id, "matched:", buyerM.json?.matched, "negotiation:", negotiationId);
@@ -224,7 +228,7 @@ for (const [label, b, a, expected] of rows) {
   console.log(`| ${label} | ${delta} | ${expected} | ${delta === expected ? "yes" : "NO"} |`);
 }
 mkdirSync("evidence/e2e", { recursive: true });
-writeFileSync("evidence/e2e/testnet-negotiation.json", JSON.stringify({
+writeFileSync(`evidence/e2e/testnet-negotiation-${houseMode ? "house" : "human"}.json`, JSON.stringify({
   checkedAt: new Date().toISOString(), negotiationId, dealId: deal.dealId, txHash: hash, gasUsed: rc.gasUsed?.toString(),
   status: negotiation.status, offers: transcript.offers, deal: Object.fromEntries(Object.entries(deal).map(([k, v]) => [k, v.toString()])),
   result: ok ? "OK" : "MISMATCH",

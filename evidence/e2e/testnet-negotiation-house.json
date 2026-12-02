@@ -1,0 +1,45 @@
+{
+  "checkedAt": "2026-12-02T15:34:47.332Z",
+  "negotiationId": "neg_8ee608480e65ca7f929f99f7e1c2dbbb",
+  "dealId": "0x1a769fcc5816ded85597bab248c52306ba9949465341d81962f15a717b1ec24c",
+  "txHash": "0xd252196b1c4582759cc90c875437e3dab9ca1b0e6eab13dd0c82b3145cb643ac",
+  "gasUsed": "1438725",
+  "status": "awaiting_signatures",
+  "offers": [
+    {
+      "turn": 0,
+      "side": "buyer",
+      "action": "offer",
+      "price": "351500000",
+      "message": "Hello, I am looking to buy AAPL. Given the reference price around 351.46 USDG, I would like to initiate our negotiation close to that level at 351.50 USDG per share.",
+      "source": "llm",
+      "valid": true,
+      "reason": "Offer",
+      "createdAt": 1796225663
+    },
+    {
+      "turn": 1,
+      "side": "seller",
+      "action": "offer",
+      "price": "351125000",
+      "message": "Automated concession.",
+      "source": "house",
+      "valid": true,
+      "reason": "Offer",
+      "createdAt": 1796225670
+    }
+  ],
+  "deal": {
+    "dealId": "0x1a769fcc5816ded85597bab248c52306ba9949465341d81962f15a717b1ec24c",
+    "buyer": "0xc97ADA1cB279724dA61BF51419CD1F8E34145D39",
+    "seller": "0x10179151638989F21a416C042fcb37DEB5694abd",
+    "stockToken": "0x2340cD1f0fF26E2fE57F56AD5950fb1F8226D9c7",
+    "rawAmount": "200000000000000000",
+    "multiplier": "1000000000000000000",
+    "priceUsdg": "351312500",
+    "usdgAmount": "70262500",
+    "feeBpsEach": "15",
+    "deadline": "1796226570"
+  },
+  "result": "OK"
+}

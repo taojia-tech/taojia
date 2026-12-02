@@ -10,6 +10,7 @@ import {
   fromMicro,
   sessionStatus,
   solvePrice,
+  toMicro,
   type PromptHistoryItem,
   type ValidateCtx,
 } from "@taojia/engine";
@@ -30,7 +31,7 @@ import { buildDeal, type DealParties } from "../lib/deal";
 import { callGemini, parseKeyList } from "../lib/gemini";
 import { json } from "../lib/http";
 import { houseAddress, houseSignDeal, isHouseAddress } from "../lib/house-wallet";
-import { parseLlmJson, resolveAgentTurn, type TurnResolution } from "../lib/offer";
+import { codeTurn, parseLlmJson, resolveAgentTurn, type TurnResolution } from "../lib/offer";
 import { buildNegotiationPrompt } from "../lib/prompt";
 
 type Side = "buyer" | "seller";
@@ -245,11 +246,14 @@ export class Negotiation implements DurableObject {
     if (isHouseSide) {
       resolution = await this.houseTurn(ctx, state, side);
     } else {
+      const targetMicro = mandate.target_price ? toMicro(mandate.target_price) : null;
       const prompt = buildNegotiationPrompt({
         side,
         ticker: state.ticker,
         refMicro,
         refAgeSec: refAgeSec ?? undefined,
+        // Target is visible to its own agent; never forward it if it equals the reserve.
+        targetMicro: targetMicro !== null && targetMicro !== reserveMicro ? targetMicro : undefined,
         history,
         turn: state.turn + 1,
         remainingOffers: MAX_OFFERS - offers.length,
@@ -351,15 +355,12 @@ export class Negotiation implements DurableObject {
       }),
     });
     const payload = (await response.json()) as { decision?: { ok: boolean; quoteMicro?: string; code?: string } };
-    if (!payload.decision?.ok || !payload.decision.quoteMicro) {
+    if (!payload.decision?.ok) {
       return codeFallback(ctx, `House:${payload.decision?.code ?? "Refused"}`);
     }
-    const candidate = {
-      action: "offer",
-      price_usdg: fromMicro(BigInt(payload.decision.quoteMicro)),
-      message: "House agent quote.",
-    };
-    return resolveAgentTurn(ctx, candidate);
+    // Plan section 9: the house uses the deterministic code concession curve (no LLM),
+    // while the House DO above still enforces inventory / stop-loss / market guards.
+    return codeTurn(ctx);
   }
 
   private async formDeal(state: NegotiationState, priceUsdg: bigint, now: number): Promise<void> {

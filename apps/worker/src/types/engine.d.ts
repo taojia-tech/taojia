@@ -108,6 +108,8 @@ export interface PromptCtx {
   ticker: string;
   refMicro?: bigint | null;
   refAgeSec?: number;
+  /** The agent's own target price (public to that agent; never the reserve). */
+  targetMicro?: bigint | null;
   history?: PromptHistoryItem[];
   turn: number;
   remainingOffers: number;
