@@ -606,6 +606,7 @@ Deviasi yang diterapkan (memakai hak "sesuaikan bila lebih baik"):
   - Settlement proxy `0xe628ebc6180e136e36d812575f2ffc46e2ccffdd`; MockUSDG `0x86d3d67889905aebc137c758cdf8474a8546f636`; 11 mock stock `tAAPL…tANT`.
   - Verifikasi onchain: admin & treasury benar, `paused=false`, **allowlist 11/11**, USDG + stock mock di-mint ke deployer **dan** house (100.000 USDG + 1.000 share/ticker).
   - Pelajaran: forge underestimate gas di chain ini (tx deploy OOG di 1,32M; aktual ~1,35M) → runner memakai `--gas-estimate-multiplier 300` + `--slow`.
+- **App testnet**: worker `https://taojia-testnet.asysyifaq25.workers.dev` (D1 `taojia-testnet`, harga mock di-seed, tanpa cron) dan web `https://taojia-web-testnet.asysyifaq25.workers.dev` (build env testnet, CORS/SIWE cocok). Dokumentasi: `docs/ARCHITECTURE.md`, `docs/RUNBOOK-TESTNET.md`, `docs/DEPLOYMENTS.md`, `docs/VERIFICATION.md`.
 
 Belum bisa dikerjakan tanpa pemilik: isi secret Worker, deploy testnet + 1 deal (langkah 6, butuh VPN + faucet), uji live kunci Gemini (langkah 7), deploy mainnet (langkah 11, butuh Safe + ETH), beta (langkah 12).
 

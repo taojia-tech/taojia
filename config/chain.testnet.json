@@ -1,10 +1,11 @@
 {
   "schemaVersion": 1,
-  "source": "Testnet deployment of 2026-12-02 (evidence/deploy/testnet-46630-settlement.json). Mock tokens; no Chainlink feeds on testnet.",
+  "source": "Testnet deployment 2026-12-02 (evidence/deploy/testnet-46630-settlement.json). Mock tokens; no Chainlink feeds; prices are seeded into D1.",
   "profile": "testnet",
   "chain": {
     "name": "Robinhood Chain Testnet",
     "mainnetChainId": 46630,
+    "testnetChainId": 46630,
     "nativeCurrency": "ETH",
     "vm": "Arbitrum Orbit L2 (post-Bianca, full Cancun opcodes)",
     "evmVersion": "cancun",
@@ -22,27 +23,38 @@
       "address": "0x86d3d67889905aebc137c758cdf8474a8546f636",
       "decimals": 6,
       "standard": "mock-eip3009"
-    }
+    },
+    "permit2": { "address": "0x000000000022D473030F116dDEE9F6B43aC78BA3" },
+    "multicall3": { "address": "0xcA11bde05977b3631167028862bE2a173976CA11" }
   },
   "stockToken": {
     "standard": "mock-erc8056",
     "decimals": 18,
+    "beacon": "0x0000000000000000000000000000000000000000",
+    "implementation": "0x0000000000000000000000000000000000000000",
     "uiMultiplierScale": "1e18"
   },
   "priceFeed": {
-    "note": "No Chainlink feeds on testnet; the reference price is mocked/unavailable."
+    "standard": "none",
+    "decimals": 8,
+    "heartbeatSeconds": 86400,
+    "deviationBps": 0,
+    "category": "mock",
+    "tradingHours": "24/7",
+    "note": "No Chainlink feeds on testnet; the worker reads seeded D1 prices."
   },
   "tokens": [
-    { "ticker": "AAPL", "address": "0x2340cd1f0ff26e2fe57f56ad5950fb1f8226d9c7", "feed": null },
-    { "ticker": "NVDA", "address": "0xbe1f62a5a6431ab83010864c4b2678c6db6e9561", "feed": null },
-    { "ticker": "TSLA", "address": "0x647ac2185ec752d2f3c78725503cc155d55c1ea4", "feed": null },
-    { "ticker": "SPY", "address": "0xb84a7885b5ca05a669c22014a70f32cce0fb137b", "feed": null },
-    { "ticker": "QQQ", "address": "0xac9c02675f79608a15cfbd8a2bc7e3060406c66f", "feed": null },
-    { "ticker": "MSFT", "address": "0xbf7c0359acbd74314f370331b12eb1463667040d", "feed": null },
-    { "ticker": "GOOGL", "address": "0x5ea5691b4ecea791a1b990acaae0f4e4f99663ce", "feed": null },
-    { "ticker": "AMZN", "address": "0xe0a921134855498c7b48eaf15f593b839e6bc8c8", "feed": null },
-    { "ticker": "META", "address": "0x4a970e1de855a00f89912dbd4b28c1ff9b80752a", "feed": null },
-    { "ticker": "SPCX", "address": "0x57298e7af5bf4a6bd3cca285aa949046630b0e5a", "feed": null },
-    { "ticker": "ANT", "address": "0xa9ecd587027139c4b5b09b05810a5b4b058153ec", "feed": null }
-  ]
+    { "ticker": "AAPL", "address": "0x2340cd1f0ff26e2fe57f56ad5950fb1f8226d9c7", "feed": null, "priceSource": "mock" },
+    { "ticker": "NVDA", "address": "0xbe1f62a5a6431ab83010864c4b2678c6db6e9561", "feed": null, "priceSource": "mock" },
+    { "ticker": "TSLA", "address": "0x647ac2185ec752d2f3c78725503cc155d55c1ea4", "feed": null, "priceSource": "mock" },
+    { "ticker": "SPY", "address": "0xb84a7885b5ca05a669c22014a70f32cce0fb137b", "feed": null, "priceSource": "mock" },
+    { "ticker": "QQQ", "address": "0xac9c02675f79608a15cfbd8a2bc7e3060406c66f", "feed": null, "priceSource": "mock" },
+    { "ticker": "MSFT", "address": "0xbf7c0359acbd74314f370331b12eb1463667040d", "feed": null, "priceSource": "mock" },
+    { "ticker": "GOOGL", "address": "0x5ea5691b4ecea791a1b990acaae0f4e4f99663ce", "feed": null, "priceSource": "mock" },
+    { "ticker": "AMZN", "address": "0xe0a921134855498c7b48eaf15f593b839e6bc8c8", "feed": null, "priceSource": "mock" },
+    { "ticker": "META", "address": "0x4a970e1de855a00f89912dbd4b28c1ff9b80752a", "feed": null, "priceSource": "mock" },
+    { "ticker": "SPCX", "address": "0x57298e7af5bf4a6bd3cca285aa949046630b0e5a", "feed": null, "priceSource": "mock" },
+    { "ticker": "ANT", "address": "0xa9ecd587027139c4b5b09b05810a5b4b058153ec", "feed": null, "priceSource": "mock" }
+  ],
+  "allowedTokenPolicy": "Whitelist by address, never by symbol."
 }

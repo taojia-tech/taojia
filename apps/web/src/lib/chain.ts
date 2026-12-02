@@ -1,5 +1,6 @@
-// Chain 4663 (Robinhood Chain) constants, token registry, and contract ABIs.
-// Values copied from config/chain.json ("copy, do not retype"). Never honored by symbol: by address.
+// Chain constants, token registry, and contract ABIs.
+// Defaults are mainnet (chain 4663). A testnet build overrides them with NEXT_PUBLIC_* env
+// vars at build time (see docs/RUNBOOK-TESTNET.md). Never honored by symbol: by address.
 import { defineChain } from "viem";
 import type { Abi } from "viem";
 import {
@@ -9,46 +10,53 @@ import {
   USDG_ABI,
 } from "@taojia/protocol";
 
-export const CHAIN_ID = 4663;
+export const CHAIN_ID = Number(process.env.NEXT_PUBLIC_CHAIN_ID ?? 4663);
+const IS_TESTNET = CHAIN_ID === 46630;
+
+const DEFAULT_RPC = IS_TESTNET
+  ? "https://rpc.testnet.chain.robinhood.com"
+  : "https://rpc.mainnet.chain.robinhood.com";
+const DEFAULT_EXPLORER = IS_TESTNET
+  ? "https://explorer.testnet.chain.robinhood.com"
+  : "https://explorer.chain.robinhood.com";
+
+export const RPC_URL = process.env.NEXT_PUBLIC_RPC_URL ?? DEFAULT_RPC;
 
 export const robinhoodChain = defineChain({
   id: CHAIN_ID,
-  name: "Robinhood Chain",
+  name: IS_TESTNET ? "Robinhood Chain Testnet" : "Robinhood Chain",
   nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
-  rpcUrls: {
-    default: { http: ["https://rpc.mainnet.chain.robinhood.com"] },
-  },
-  // Explorer host is not confirmed in config/chain.json; links degrade to a plain hash if it is wrong.
+  rpcUrls: { default: { http: [RPC_URL] } },
   blockExplorers: {
-    default: { name: "Robinhood Chain Explorer", url: "https://explorer.chain.robinhood.com" },
+    default: { name: "Robinhood Chain Explorer", url: process.env.NEXT_PUBLIC_EXPLORER ?? DEFAULT_EXPLORER },
   },
 });
 
-export const RPC_URL = robinhoodChain.rpcUrls.default.http[0];
 export const EXPLORER_BASE = robinhoodChain.blockExplorers.default.url;
 
-/** USDG stablecoin (6 decimals, EIP-3009). config/chain.json contracts.usdg. */
-export const USDG_ADDRESS = "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" as const;
+/** USDG stablecoin (6 decimals, EIP-3009). Mainnet default; testnet uses the mock. */
+export const USDG_ADDRESS = (process.env.NEXT_PUBLIC_USDG_ADDRESS ??
+  "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168") as `0x${string}`;
 
-/** Global Dollar EIP-712 domain (EIP-3009 receiveWithAuthorization). */
+/** USDG EIP-712 domain (EIP-3009 receiveWithAuthorization). */
 export const USDG_DOMAIN = {
-  name: "Global Dollar",
+  name: process.env.NEXT_PUBLIC_USDG_NAME ?? "Global Dollar",
   version: "1",
   chainId: CHAIN_ID,
   verifyingContract: USDG_ADDRESS,
 } as const;
 
+export type PriceSourceUi = "chainlink" | "robinhoodApi" | "mock";
+
 export interface StockToken {
   ticker: string;
   address: `0x${string}`;
-  /** Chainlink AggregatorV3 proxy, or null for API-priced tokens (ANT). */
+  /** Chainlink AggregatorV3 proxy, null when API/mock priced. */
   feed: `0x${string}` | null;
-  /** Price source: "chainlink" for on-chain feeds, "robinhoodApi" for ANT. */
-  priceSource: "chainlink" | "robinhoodApi";
+  priceSource: PriceSourceUi;
 }
 
-/** v1 token set from config/chain.json (10 Chainlink feeds + ANT via API). */
-export const STOCK_TOKENS: readonly StockToken[] = [
+const DEFAULT_TOKENS: readonly StockToken[] = [
   { ticker: "AAPL", address: "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9", feed: "0x6B22A786bAa607d76728168703a39Ea9C99f2cD0", priceSource: "chainlink" },
   { ticker: "NVDA", address: "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC", feed: "0x379EC4f7C378F34a1B47E4F3cbeBCbAC3E8E9F15", priceSource: "chainlink" },
   { ticker: "TSLA", address: "0x322F0929c4625eD5bAd873c95208D54E1c003b2d", feed: "0x4A1166a659A55625345e9515b32adECea5547C38", priceSource: "chainlink" },
@@ -62,7 +70,22 @@ export const STOCK_TOKENS: readonly StockToken[] = [
   { ticker: "ANT", address: "0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373", feed: null, priceSource: "robinhoodApi" },
 ];
 
-/** Two lookalike ANT tokens that must be rejected (address allowlist only). */
+function parseTokens(json: string | undefined): readonly StockToken[] {
+  if (!json) return DEFAULT_TOKENS;
+  try {
+    const parsed = JSON.parse(json);
+    if (Array.isArray(parsed) && parsed.every((t) => t && typeof t.ticker === "string" && typeof t.address === "string")) {
+      return parsed as StockToken[];
+    }
+  } catch {
+    // fall through to defaults
+  }
+  return DEFAULT_TOKENS;
+}
+
+export const STOCK_TOKENS: readonly StockToken[] = parseTokens(process.env.NEXT_PUBLIC_TOKENS_JSON);
+
+/** Lookalike ANT tokens that must be rejected (address allowlist only). */
 export const REJECTED_ANT_ADDRESSES: readonly `0x${string}`[] = [
   "0x36c2861a1f94c6f277a388338a4f8a686e0d9b30",
   "0x4eb576e9c8a24b5fb11dd8eee5e5e2554ade1cf4",
@@ -77,16 +100,11 @@ export function getTokenByAddress(address: string): StockToken | undefined {
   return STOCK_TOKENS.find((t) => t.address.toLowerCase() === lower);
 }
 
-/**
- * ABIs are re-exported from @taojia/protocol and cast to viem's `Abi`.
- * The protocol ships plain `.mjs` (no `as const`), so the inferred shape is wider than `Abi`.
- */
 export const SETTLEMENT_ABI = TAOJIA_SETTLEMENT_ABI as unknown as Abi;
 export const STOCK_TOKEN_ABI = ERC8056_ABI as unknown as Abi;
 export const USDG_ABI_CAST = USDG_ABI as unknown as Abi;
 export const FEED_ABI = AGGREGATOR_V3_ABI as unknown as Abi;
 
-/** Extra reads not in the protocol ABIs but needed by the wallet UI. */
 export const TOKEN_PERMIT_READS_ABI = [
   { type: "function", name: "name", stateMutability: "view", inputs: [], outputs: [{ type: "string" }] },
   { type: "function", name: "nonces", stateMutability: "view", inputs: [{ name: "owner", type: "address" }], outputs: [{ type: "uint256" }] },

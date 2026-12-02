@@ -1,0 +1,59 @@
+# Taojia TESTNET Worker (chain 46630). Separate Worker + D1 so mainnet stays untouched.
+# Deploy with: node scripts/deploy/deploy-worker-testnet.mjs
+# (that runner swaps config/chain.json to config/chain.testnet.json for the bundle, then restores it.)
+name = "taojia-testnet"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+workers_dev = true
+
+[vars]
+ENVIRONMENT = "development"
+CHAIN_ID = "46630"
+CHAIN_NAME = "Robinhood Chain Testnet"
+RPC_URL = "https://rpc.testnet.chain.robinhood.com"
+SETTLEMENT_ADDRESS = "0xe628ebc6180e136e36d812575f2ffc46e2ccffdd"
+GEMINI_MODEL = "gemini-4-hydrogen"
+GEOFENCE_ALLOW_UNKNOWN = "true"
+SESSION_TTL_SECONDS = "86400"
+NONCE_TTL_SECONDS = "300"
+SCHEDULER_FALLBACK = "false"
+# The web testnet origin accepted for SIWE + CORS (update after the web testnet deploy).
+SIWE_DOMAIN = "taojia-web-testnet.asysyifaq25.workers.dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "taojia-testnet"
+database_id = "9708146c-ddf8-417b-899e-6fe72fc20c55"
+migrations_dir = "migrations"
+
+[[durable_objects.bindings]]
+name = "MANDATE_BOOK"
+class_name = "MandateBook"
+
+[[durable_objects.bindings]]
+name = "NEGOTIATION"
+class_name = "Negotiation"
+
+[[durable_objects.bindings]]
+name = "HOUSE"
+class_name = "House"
+
+[[durable_objects.bindings]]
+name = "SCHEDULER"
+class_name = "Scheduler"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MandateBook", "Negotiation", "House"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Scheduler"]
+
+# No [triggers]: the account is at the free 5/5 cron limit. Testnet prices are seeded
+# into D1 and the Scheduler DO stays inert (SCHEDULER_FALLBACK=false).
+
+[observability]
+enabled = true
