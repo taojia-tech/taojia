@@ -1,0 +1,32 @@
+{
+  "chainId": 46630,
+  "kind": "testnet-e2e-settle",
+  "settlementProxy": "0xe628ebc6180e136e36d812575f2ffc46e2ccffdd",
+  "usdgMock": "0x86d3d67889905aebc137c758cdf8474a8546f636",
+  "stockMockAAPL": "0x2340cd1f0ff26e2fe57f56ad5950fb1f8226d9c7",
+  "dealId": "0x82d117892af5d61cba762d4f40fe5825bf71d4ec39ce01b5844f74264ee067ae",
+  "txHash": "0xc163320426fd8da565c32d6b332156b8be8f6b1db70cf885f7da335521cbacc8",
+  "status": "success",
+  "gasUsed": "231734",
+  "buyer": "0xc97ADA1cB279724dA61BF51419CD1F8E34145D39",
+  "seller": "0x10179151638989F21a416C042fcb37DEB5694abd",
+  "treasury": "0xD552ee236c891D25b265C9D056100fD7ae2EbDEb",
+  "rawAmount": "1000000000000000000",
+  "priceUsdg": "100000000",
+  "usdgAmount": "100000000",
+  "feeBpsEach": 15,
+  "feeEach": "150000",
+  "signatures": ["EIP-712 Deal buyer", "EIP-712 Deal seller", "EIP-2612 permit seller", "EIP-3009 receiveWithAuthorization buyer"],
+  "deltas": {
+    "buyerUsdg": "-100150000",
+    "sellerUsdg": "99850000",
+    "treasuryUsdg": "300000",
+    "buyerStock": "1000000000000000000",
+    "sellerStock": "-1000000000000000000",
+    "contractUsdg": "0",
+    "contractStock": "0"
+  },
+  "result": "E2E SETTLE OK",
+  "script": "scripts/e2e/testnet-deal.mjs",
+  "checkedAt": "2026-12-02"
+}

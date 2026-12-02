@@ -504,7 +504,7 @@ Urutan menurut ketergantungan, tanpa fase, gerbang, atau estimasi minggu (keputu
 | 3 | `packages/protocol`: tipe `Deal`, hash EIP-712, hitung `usdgAmount`, ABI | 2 | tes vektor: hash cocok dengan hash kontrak untuk 5 deal contoh |
 | 4 | Kontrak + mock + tes (Bagian 4-5) | 3 | semua tes hijau, cakupan cabang `settle` penuh |
 | 5 | `packages/engine` + tes (Bagian 6) | 1 | properti dan tabel kasus hijau, tanpa jaringan |
-| 6 | Deploy testnet, satu deal penuh | 4 | dana mock berpindah, saldo kontrak 0 |
+| 6 | Deploy testnet, satu deal penuh | 4 | **SELESAI 2 Des 2026** — deploy + 1 `settle()` sukses; dana mock pindah tepat, saldo kontrak 0, gas terukur **231.734** (`evidence/e2e/testnet-deal.json`) |
 | 7 | Klien Gemini + rotasi + verifikasi model (Bagian 7) | 2 (kunci pemilik) | 10 negosiasi percobaan; angka panggilan terukur |
 | 8 | Worker: API, DO, D1, cron harga, indexer (Bagian 8-9) | 3, 5 | negosiasi end-to-end di testnet lewat API |
 | 9 | Agent rumah | 8 | satu hari berjalan di testnet tanpa melanggar batas |
