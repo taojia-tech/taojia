@@ -256,7 +256,9 @@ export class Negotiation implements DurableObject {
         style: mandate.style ?? undefined,
       });
       const call = await callGemini({
-        model: this.env.GEMINI_MODEL,
+        models: [this.env.GEMINI_MODEL, this.env.GEMINI_FALLBACK_MODEL].filter(
+          (m): m is string => typeof m === "string" && m.length > 0,
+        ),
         keys: parseKeyList(this.env.GEMINI_KEYS),
         prompt,
         cooldowns: this.cooldowns,

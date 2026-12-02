@@ -55,3 +55,4 @@ Bukti: `evidence/e2e/testnet-deal.json`.
 - `gemini-2.5-flash` sudah pensiun (404, disarankan `gemini-3.5-flash-lite`).
 - Fallback yang sudah ada: saat 429/503, worker memakai kurva konsesi kode (negosiasi tetap jalan).
 - Tindakan: isi key dari **project Google berbeda** untuk menambah kuota; pertimbangkan `gemini-3.5-flash-lite` sebagai cadangan (perlu persetujuan pemilik).
+- **Fallback dipasang**: worker mencoba `gemini-4-hydrogen` → `gemini-3.5-flash-lite` (`GEMINI_FALLBACK_MODEL`) → kurva kode. Payload memakai `responseMimeType` + `responseSchema`. Unit test fallback + payload lolos (total **55 tes worker**).

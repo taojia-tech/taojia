@@ -1,20 +1,22 @@
-// Gemini client with key rotation (Plan section 7).
+// Gemini client with key rotation and model fallback (Plan section 7).
 //
-// Rules honoured here:
-//  - key list comes from the env secret GEMINI_KEYS (comma separated), never the repo
-//  - 429 / 503 rotate to the next key; a 429 also starts a short cooldown for that key
-//  - all keys exhausted -> caller falls back to the code concession curve
+//  - keys come from the env secret GEMINI_KEYS (comma separated), never the repo
+//  - 429 / 503 rotate to the next key (cooldown is per model+key), then the next model
+//  - all keys/models exhausted -> caller falls back to the code concession curve
 //  - the reserve is never part of the prompt this client receives, and nothing here logs it
 //
-// The raw error body is returned (not logged here) so the caller can decide what to log.
-
+// Structured output uses the proven REST shape: generationConfig.responseMimeType +
+// responseSchema (validated live against gemini-3.5-flash-lite).
 export interface GeminiPrompt {
   system: string;
   user: string;
 }
 
 export interface GeminiCallInput {
-  model: string;
+  /** Single model (legacy). Prefer `models` for a fallback chain. */
+  model?: string;
+  /** Ordered model fallback chain, e.g. ["gemini-4-hydrogen", "gemini-3.5-flash-lite"]. */
+  models?: string[];
   keys: string[];
   prompt: GeminiPrompt;
   /** Optional JSON schema for Gemini structured output. */
@@ -26,7 +28,7 @@ export interface GeminiCallInput {
 }
 
 export type GeminiCallResult =
-  | { ok: true; text: string; keyIndex: number; status: number }
+  | { ok: true; text: string; keyIndex: number; model: string; status: number }
   | { ok: false; status: number | null; keyIndex: number | null; error: string; body?: string };
 
 const DEFAULT_TIMEOUT_MS = 18_000;
@@ -59,21 +61,23 @@ export async function callGemini(input: GeminiCallInput): Promise<GeminiCallResu
   const keys = input.keys.filter((key) => key.length > 0);
   if (keys.length === 0) return { ok: false, status: null, keyIndex: null, error: "NoKeys" };
 
+  const models = (input.models ?? (input.model ? [input.model] : [])).filter((m) => m.length > 0);
+  if (models.length === 0) return { ok: false, status: null, keyIndex: null, error: "NoModel" };
+
   const doFetch = input.fetchImpl ?? fetch;
   const now = input.now ?? Date.now();
   const cooldowns = input.cooldowns ?? defaultCooldowns;
   const timeoutMs = input.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 
+  const generationConfig: Record<string, unknown> = { temperature: 0.2, maxOutputTokens: 512 };
+  if (input.schema) {
+    generationConfig.responseMimeType = "application/json";
+    generationConfig.responseSchema = input.schema;
+  }
+
   const body = JSON.stringify({
-    contents: [{ parts: [{ text: `${input.prompt.system}\n\n${input.prompt.user}` }] }],
-    generationConfig: {
-      responseFormat: {
-        text: {
-          mimeType: "application/json",
-          ...(input.schema ? { schema: input.schema } : {}),
-        },
-      },
-    },
+    contents: [{ role: "user", parts: [{ text: `${input.prompt.system}\n\n${input.prompt.user}` }] }],
+    generationConfig,
   });
 
   let lastStatus: number | null = null;
@@ -81,53 +85,56 @@ export async function callGemini(input: GeminiCallInput): Promise<GeminiCallResu
   let lastBody: string | undefined;
   let lastIndex: number | null = null;
 
-  for (let index = 0; index < keys.length; index += 1) {
-    const key = keys[index]!;
-    const cooldownUntil = cooldowns.get(key) ?? 0;
-    if (cooldownUntil > now) {
-      lastStatus = 429;
-      lastError = "KeyCoolingDown";
-      lastIndex = index;
-      continue;
-    }
-
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-      const response = await doFetch(`${API_BASE}/${encodeURIComponent(input.model)}:generateContent`, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-goog-api-key": key },
-        body,
-        signal: controller.signal,
-      });
-      lastStatus = response.status;
-      lastIndex = index;
-
-      if (response.status === 429 || response.status === 503) {
-        if (response.status === 429) cooldowns.set(key, now + RATE_LIMIT_COOLDOWN_MS);
-        lastBody = await safeText(response);
-        lastError = response.status === 429 ? "RateLimited" : "Unavailable";
-        continue;
-      }
-      if (!response.ok) {
-        lastBody = await safeText(response);
-        lastError = `Http${response.status}`;
+  for (const model of models) {
+    for (let index = 0; index < keys.length; index += 1) {
+      const key = keys[index]!;
+      const cooldownKey = `${model}:${key}`;
+      const cooldownUntil = cooldowns.get(cooldownKey) ?? 0;
+      if (cooldownUntil > now) {
+        lastStatus = 429;
+        lastError = "KeyCoolingDown";
+        lastIndex = index;
         continue;
       }
 
-      const payload = (await response.json()) as unknown;
-      const text = extractCandidateText(payload);
-      if (text === null) {
-        lastError = "EmptyCandidate";
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const response = await doFetch(`${API_BASE}/${encodeURIComponent(model)}:generateContent`, {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-goog-api-key": key },
+          body,
+          signal: controller.signal,
+        });
+        lastStatus = response.status;
+        lastIndex = index;
+
+        if (response.status === 429 || response.status === 503) {
+          if (response.status === 429) cooldowns.set(cooldownKey, now + RATE_LIMIT_COOLDOWN_MS);
+          lastBody = await safeText(response);
+          lastError = response.status === 429 ? "RateLimited" : "Unavailable";
+          continue;
+        }
+        if (!response.ok) {
+          lastBody = await safeText(response);
+          lastError = `Http${response.status}`;
+          continue;
+        }
+
+        const payload = (await response.json()) as unknown;
+        const text = extractCandidateText(payload);
+        if (text === null) {
+          lastError = "EmptyCandidate";
+          continue;
+        }
+        return { ok: true, text, keyIndex: index, model, status: response.status };
+      } catch (error) {
+        lastError = error instanceof Error && error.name === "AbortError" ? "Timeout" : "NetworkError";
+        lastBody = error instanceof Error ? error.message : undefined;
         continue;
+      } finally {
+        clearTimeout(timer);
       }
-      return { ok: true, text, keyIndex: index, status: response.status };
-    } catch (error) {
-      lastError = error instanceof Error && error.name === "AbortError" ? "Timeout" : "NetworkError";
-      lastBody = error instanceof Error ? error.message : undefined;
-      continue;
-    } finally {
-      clearTimeout(timer);
     }
   }
 

@@ -18,6 +18,7 @@ export interface Env {
   RPC_URL: string;
   SETTLEMENT_ADDRESS: string;
   GEMINI_MODEL: string;
+  GEMINI_FALLBACK_MODEL?: string;
   GEOFENCE_ALLOW_UNKNOWN?: string;
   SESSION_TTL_SECONDS?: string;
   NONCE_TTL_SECONDS?: string;

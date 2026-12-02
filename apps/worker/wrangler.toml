@@ -21,6 +21,7 @@ RPC_URL = "https://rpc.mainnet.chain.robinhood.com"
 # Deployed TaojiaSettlement proxy (UUPS). Placeholder until step 4 of the runbook.
 SETTLEMENT_ADDRESS = "0x00000000000000000000000000000000000000AA"
 GEMINI_MODEL = "gemini-4-hydrogen"
+GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
 # Geo-block: unknown CF-IPCountry is blocked unless this is "true" (local dev only).
 GEOFENCE_ALLOW_UNKNOWN = "false"
 # Native cron is primary; the Scheduler DO fallback stays inert unless set to "true".
