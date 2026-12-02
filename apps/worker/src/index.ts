@@ -79,10 +79,13 @@ async function handleFetch(request: Request, env: Env, ctx: ExecutionContext): P
     }
 
     // Geo-block runs before any other logic (Plan section 8).
-    const allowUnknown = env.ENVIRONMENT !== "production" || env.GEOFENCE_ALLOW_UNKNOWN === "true";
-    const decision = geoDecision(request.headers.get("CF-IPCountry"), GEO_BLOCKED, allowUnknown);
-    if (decision.blocked) {
-      throw forbidden("GeoBlocked", `requests from ${decision.country ?? "an unknown region"} are not permitted`);
+    // Testnet-only escape hatch: GEOFENCE_DISABLED="true" skips the check (no real assets).
+    if (env.GEOFENCE_DISABLED !== "true") {
+      const allowUnknown = env.ENVIRONMENT !== "production" || env.GEOFENCE_ALLOW_UNKNOWN === "true";
+      const decision = geoDecision(request.headers.get("CF-IPCountry"), GEO_BLOCKED, allowUnknown);
+      if (decision.blocked) {
+        throw forbidden("GeoBlocked", `requests from ${decision.country ?? "an unknown region"} are not permitted`);
+      }
     }
 
     const url = new URL(request.url);

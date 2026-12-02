@@ -61,8 +61,9 @@ export function codeOfferPrice(ctx: ValidateCtx): bigint {
     const own = lastOwnMicro ?? reserveMicro;
     price = concessionCurve({ side, ownLastMicro: own, oppLastMicro: lastOppMicro, reserveMicro });
   } else if (fresh && refMicro != null) {
-    // Open at the favourable edge of the anchor band.
-    price = side === "buyer" ? (refMicro * BigInt(100 - LIMITS.anchorPct)) / 100n : (refMicro * BigInt(100 + LIMITS.anchorPct)) / 100n;
+    // Open at the reference (clamped below): the old anchor-edge opening converged too
+    // slowly to cross within the 8-offer cap.
+    price = refMicro;
   } else {
     price = reserveMicro;
   }

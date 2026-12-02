@@ -1,0 +1,78 @@
+{
+  "checkedAt": "2026-12-02T15:13:04.511Z",
+  "negotiationId": "neg_7640524ec03bb510b2088e6328385427",
+  "dealId": "0x1cebae6fc391269809296523534a376efd0cd553e76c1657976c5906ec5f8721",
+  "txHash": "0x1a7bff0195473e68f2b2aa932272a2834efeb06fc70cd33f8fe2183d123e2606",
+  "gasUsed": "1742541",
+  "status": "awaiting_signatures",
+  "offers": [
+    {
+      "turn": 0,
+      "side": "buyer",
+      "action": "offer",
+      "price": "351000000",
+      "message": "Hello. I am looking to purchase AAPL. Opening our discussion near the current market reference price. Let's make this a smooth trade.",
+      "source": "llm",
+      "valid": true,
+      "reason": "Offer",
+      "createdAt": 1796224346
+    },
+    {
+      "turn": 1,
+      "side": "seller",
+      "action": "offer",
+      "price": "351400000",
+      "message": "Hello! Thanks for the smooth start. Let's narrow the gap and get this AAPL block agreed quickly.",
+      "source": "llm",
+      "valid": true,
+      "reason": "Offer",
+      "createdAt": 1796224351
+    },
+    {
+      "turn": 2,
+      "side": "buyer",
+      "action": "offer",
+      "price": "351250000",
+      "message": "Moving closer to finalize the AAPL block. Let's bridge the small remaining gap and get this trade executed efficiently.",
+      "source": "llm",
+      "valid": true,
+      "reason": "Offer",
+      "createdAt": 1796224356
+    },
+    {
+      "turn": 3,
+      "side": "seller",
+      "action": "offer",
+      "price": "351320000",
+      "message": "Good progress. Moving firmly toward your level to bridge the gap quickly. Let's lock in this AAPL block at 351.32.",
+      "source": "llm",
+      "valid": true,
+      "reason": "Offer",
+      "createdAt": 1796224360
+    },
+    {
+      "turn": 4,
+      "side": "buyer",
+      "action": "accept",
+      "price": "351320000",
+      "message": "Accepting your offer of 351.32. Excellent execution and pleasure doing business with you on this AAPL block.",
+      "source": "llm",
+      "valid": true,
+      "reason": "Accept",
+      "createdAt": 1796224365
+    }
+  ],
+  "deal": {
+    "dealId": "0x1cebae6fc391269809296523534a376efd0cd553e76c1657976c5906ec5f8721",
+    "buyer": "0xc97ADA1cB279724dA61BF51419CD1F8E34145D39",
+    "seller": "0xF52AB895cC2a40c816909cE2FC3Fdea2Fe6b9d04",
+    "stockToken": "0x2340cD1f0fF26E2fE57F56AD5950fb1F8226D9c7",
+    "rawAmount": "1000000000000000000",
+    "multiplier": "1000000000000000000",
+    "priceUsdg": "351320000",
+    "usdgAmount": "351320000",
+    "feeBpsEach": "15",
+    "deadline": "1796225265"
+  },
+  "result": "OK"
+}

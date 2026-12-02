@@ -18,7 +18,7 @@ const SECRETS_DIR = join(ROOT, "contracts", ".secrets");
 const WALLETS_FILE = join(SECRETS_DIR, "wallets.json");
 
 // Testnet-only. Mainnet wallets are created and filled by the owner.
-const TESTNET_NAMES = ["testnetDeployer", "testnetHouse", "testnetTreasury"];
+const TESTNET_NAMES = ["testnetDeployer", "testnetHouse", "testnetTreasury", "testnetSeller"];
 
 let store;
 if (existsSync(WALLETS_FILE)) {
@@ -80,10 +80,21 @@ upsertEnv(join(ROOT, "contracts", ".env"), join(ROOT, "contracts", ".env.example
   TAOJIA_USDG: "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
 });
 
-// Worker secrets: generated non-external values + testnet house wallet. GEMINI_KEYS for the owner.
-upsertEnv(join(ROOT, "apps", "worker", ".dev.vars"), join(ROOT, "apps", "worker", ".dev.vars.example"), {
-  SESSION_SECRET: randomBytes(32).toString("base64url"),
-  RESERVE_ENC_KEY: randomBytes(32).toString("hex"),
+// Worker secrets: preserve existing random secrets (never rotate on re-run); add the testnet house wallet.
+const devVarsPath = join(ROOT, "apps", "worker", ".dev.vars");
+function readEnvFile(file) {
+  if (!existsSync(file)) return {};
+  const out = {};
+  for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
+    const m = /^([A-Z0-9_]+)=(.*)$/.exec(line);
+    if (m) out[m[1]] = m[2];
+  }
+  return out;
+}
+const existingDev = readEnvFile(devVarsPath);
+upsertEnv(devVarsPath, join(ROOT, "apps", "worker", ".dev.vars.example"), {
+  SESSION_SECRET: existingDev.SESSION_SECRET || randomBytes(32).toString("base64url"),
+  RESERVE_ENC_KEY: existingDev.RESERVE_ENC_KEY || randomBytes(32).toString("hex"),
   HOUSE_PRIVATE_KEY: w.testnetHouse.privateKey,
   // GEMINI_KEYS is intentionally NOT set here.
 });

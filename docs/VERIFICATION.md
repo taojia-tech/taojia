@@ -56,3 +56,10 @@ Bukti: `evidence/e2e/testnet-deal.json`.
 - Fallback yang sudah ada: saat 429/503, worker memakai kurva konsesi kode (negosiasi tetap jalan).
 - Tindakan: isi key dari **project Google berbeda** untuk menambah kuota; pertimbangkan `gemini-3.5-flash-lite` sebagai cadangan (perlu persetujuan pemilik).
 - **Fallback dipasang**: worker mencoba `gemini-4-hydrogen` → `gemini-3.5-flash-lite` (`GEMINI_FALLBACK_MODEL`) → kurva kode. Payload memakai `responseMimeType` + `responseSchema`. Unit test fallback + payload lolos (total **55 tes worker**).
+
+## 9. Negosiasi end-to-end via API (testnet, 2 Des 2026)
+`node scripts/e2e/testnet-negotiation.mjs` — SIWE buyer+seller → 2 mandat → agent negosiasi (LLM) → 2× tanda tangan EIP-712 via API → `settle()` on-chain.
+- Deal `0x1cebae6f…f8721`, tx `0x1a7bff01…e2606`, status success, 5 giliran tawaran.
+- Delta: buyer **−351.84698 USDG**, seller **+350.79302**, treasury **+1.05396** (2×fee), stock **±1**, residual kontrak 0.
+- Bukti: `evidence/e2e/testnet-negotiation.json`.
+- Bug yang ditemukan & diperbaiki di jalan: (1) reserve disimpan desimal lalu dibaca `BigInt()` (jadi 355 micro, bukan 355 USDG) → sekarang disimpan sebagai micro; (2) kurva kode membuka di tepi ±15% (terlalu jauh, kena side_limit) → sekarang membuka di harga acuan; (3) prompt LLM diberi panduan buka dekat acuan + konversi ≥40% per giliran; (4) seller tidak boleh memakai wallet agent rumah (memicu `House:DealTooLarge`).

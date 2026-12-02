@@ -20,6 +20,8 @@ export interface Env {
   GEMINI_MODEL: string;
   GEMINI_FALLBACK_MODEL?: string;
   GEOFENCE_ALLOW_UNKNOWN?: string;
+  /** Testnet-only: "true" skips the edge geo-block (no real assets). */
+  GEOFENCE_DISABLED?: string;
   SESSION_TTL_SECONDS?: string;
   NONCE_TTL_SECONDS?: string;
   /** Optional extra SIWE domain accepted at /auth/verify (web app origin). */

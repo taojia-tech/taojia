@@ -92,7 +92,10 @@ export const mandateRoutes = [
     if (price.halted === 1) throw conflict("TickerHalted", `${body.ticker} is halted: ${price.halt_reason ?? "unknown"}`);
 
     if (!env.RESERVE_ENC_KEY) throw serverError("ConfigMissing", "RESERVE_ENC_KEY is not configured");
-    const reserveEnc = await encryptReserve(body.reserve_usdg, env.RESERVE_ENC_KEY);
+    // Store the reserve as integer micro-units so downstream BigInt(decrypt) is correct.
+    const reserveMicro = toMicro(body.reserve_usdg);
+    if (reserveMicro === null) throw conflict("BadReserve", "reserve_usdg must be a decimal USDG value");
+    const reserveEnc = await encryptReserve(reserveMicro.toString(), env.RESERVE_ENC_KEY);
 
     const id = newMandateId();
     const row: MandateRow = {
