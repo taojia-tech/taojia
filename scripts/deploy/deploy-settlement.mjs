@@ -43,7 +43,7 @@ const privateKey = isMainnet
   ? env.RH_MAINNET_DEPLOYER_PRIVATE_KEY || env.DEPLOYER_PRIVATE_KEY
   : env.RH_TESTNET_DEPLOYER_PRIVATE_KEY || env.DEPLOYER_PRIVATE_KEY;
 const admin = (env.TAOJIA_ADMIN_SAFE || "").trim();
-const treasury = (env.TAOJIA_TREASURY || "").trim();
+const treasury = (isMainnet ? env.TAOJIA_TREASURY : env.TAOJIA_TESTNET_TREASURY || env.TAOJIA_TREASURY || "").trim();
 const usdg = (env.TAOJIA_USDG || cfg.contracts.usdg.address).trim();
 const tokens = cfg.tokens.map((t) => t.address).filter(Boolean);
 
