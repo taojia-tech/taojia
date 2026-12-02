@@ -533,8 +533,8 @@ Tujuh belas hal di tabel ini, ditambah tiga temuan audit di bawah tabel. **Item 
 | 4 | \[V\] Safe dan CREATE2 deployer ada di chain 4663 | Terbukti: Safe singleton v1.3.0/v1.4.1, proxy factory, CREATE2 deployer punya kode di 4663. `evidence/item-04-safe-create2.json` | Safe 2-of-3 tersedia sebagai admin |
 | 5 | \[V\] RPC testnet 46630 terjangkau dan bergas | Terbukti: chainId 46630, gas 0.01 gwei, RPC https://rpc.testnet.chain.robinhood.com. `evidence/item-05-testnet-rpc.json` | terpakai untuk deploy testnet (langkah 6) |
 | 6 | Harga = feed ÷ `uiMultiplier` cocok dengan pasar | bandingkan 3 ticker dengan harga yang dilihat manual | jangan pakai jangkar ±15% sampai cocok |
-| 7 | ID model Gemini ada; batas free-tier; ketentuan multi-project | `GET /v1beta/models`; AI Studio; baca ToS | pemilik pilih model lain atau satu kunci |
-| 8 | Structured output dengan skema Offer berjalan | 20 panggilan uji, hitung kegagalan skema | andalkan parse + validator |
+| 7 | \[V sebagian\] ID model Gemini ada; batas free-tier; ketentuan multi-project | `gemini-4-hydrogen` ada & `generateContent` ✅. Free tier = **20 req/hari** dan sudah habis (retry ~17j). Dua key tampak satu project (kuota sama). Structured output terbukti di `gemini-3.5-flash-lite` 2/2. `evidence/gemini-*.json` | pakai key dari project Google berbeda; fallback kurva kode saat 429 |
+| 8 | \[V\] Structured output dengan skema Offer berjalan | Terbukti di `gemini-3.5-flash-lite` (2/2 valid, `finishReason=STOP`). `gemini-4-hydrogen` belum bisa diuji penuh (kuota habis). Validator kode tetap pagar utama | andalkan parse + validator |
 | 9 | Worker Cloudflare bisa memanggil API harga ANT | `fetch` dari Worker uji | ANT dinonaktifkan sampai ada sumber |
 | 10 | Gas `settle()` (perkiraan 250-300 ribu) | ukur di testnet dengan `eth_estimateGas` | beri tahu pengguna angka sebenarnya |
 | 11 | Upgrade UUPS jalan di chain ini | deploy V1, upgrade ke V2 mock di testnet | pakai proxy lain atau tidak upgradable |

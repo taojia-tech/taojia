@@ -1,0 +1,36 @@
+{
+  "checkedAt": "2026-12-02T14:43:36.498Z",
+  "model": "gemini-2.5-flash",
+  "calls": 2,
+  "variant": "responseSchema",
+  "results": [
+    {
+      "i": 0,
+      "status": 404,
+      "textPreview": "",
+      "valid": false,
+      "code": "Empty",
+      "detail": {
+        "finishReason": null,
+        "blockReason": null,
+        "candidateCount": 0,
+        "error": "This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
+      }
+    },
+    {
+      "i": 1,
+      "status": 404,
+      "textPreview": "",
+      "valid": false,
+      "code": "Empty",
+      "detail": {
+        "finishReason": null,
+        "blockReason": null,
+        "candidateCount": 0,
+        "error": "This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
+      }
+    }
+  ],
+  "validCount": 0,
+  "failureCount": 2
+}

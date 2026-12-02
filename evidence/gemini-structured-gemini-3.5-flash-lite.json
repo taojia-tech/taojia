@@ -1,0 +1,36 @@
+{
+  "checkedAt": "2026-12-02T14:43:59.688Z",
+  "model": "gemini-3.5-flash-lite",
+  "calls": 2,
+  "variant": "responseSchema",
+  "results": [
+    {
+      "i": 0,
+      "status": 200,
+      "textPreview": "{\n  \"action\": \"offer\",\n  \"message\": \"Hello, I am looking to buy AAPL shares. Given the current market reference, I propose an entry price of 351.00 USDG per sha",
+      "valid": true,
+      "code": "ok",
+      "detail": {
+        "finishReason": "STOP",
+        "blockReason": null,
+        "candidateCount": 1,
+        "error": null
+      }
+    },
+    {
+      "i": 1,
+      "status": 200,
+      "textPreview": "{\n  \"action\": \"offer\",\n  \"message\": \"Hello, I am interested in purchasing AAPL shares. Given the current market conditions and reference price, I would like to ",
+      "valid": true,
+      "code": "ok",
+      "detail": {
+        "finishReason": "STOP",
+        "blockReason": null,
+        "candidateCount": 1,
+        "error": null
+      }
+    }
+  ],
+  "validCount": 2,
+  "failureCount": 0
+}

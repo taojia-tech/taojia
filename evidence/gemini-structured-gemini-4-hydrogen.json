@@ -1,0 +1,65 @@
+{
+  "checkedAt": "2026-12-02T14:38:18.824Z",
+  "model": "gemini-4-hydrogen",
+  "calls": 5,
+  "variant": "responseSchema",
+  "results": [
+    {
+      "i": 0,
+      "status": 429,
+      "rateLimited": true,
+      "detail": {
+        "finishReason": null,
+        "blockReason": null,
+        "candidateCount": 0,
+        "error": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-4-hydrogen, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 17h21m11.64325508s."
+      }
+    },
+    {
+      "i": 1,
+      "status": 429,
+      "rateLimited": true,
+      "detail": {
+        "finishReason": null,
+        "blockReason": null,
+        "candidateCount": 0,
+        "error": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-4-hydrogen, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 17h20m31.843851366s."
+      }
+    },
+    {
+      "i": 2,
+      "status": 429,
+      "rateLimited": true,
+      "detail": {
+        "finishReason": null,
+        "blockReason": null,
+        "candidateCount": 0,
+        "error": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-4-hydrogen, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 17h19m52.690222951s."
+      }
+    },
+    {
+      "i": 3,
+      "status": 429,
+      "rateLimited": true,
+      "detail": {
+        "finishReason": null,
+        "blockReason": null,
+        "candidateCount": 0,
+        "error": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-4-hydrogen, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 17h19m14.728200284s."
+      }
+    },
+    {
+      "i": 4,
+      "status": 429,
+      "rateLimited": true,
+      "detail": {
+        "finishReason": null,
+        "blockReason": null,
+        "candidateCount": 0,
+        "error": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-4-hydrogen, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 17h18m37.185175525s."
+      }
+    }
+  ],
+  "validCount": 0,
+  "failureCount": 5
+}

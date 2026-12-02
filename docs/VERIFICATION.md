@@ -45,4 +45,13 @@ Bukti: `evidence/e2e/testnet-deal.json`.
 
 ## 7. Yang belum dibuktikan (jujur)
 - Alur UI penuh (sign EIP-712 + kirim `settle()` dari wallet) belum diotomatisasi — butuh wallet manusia.
-- Item 6 (harga feed ÷ multiplier vs pasar), item 7/8 (Gemini live), item 10 (gas mainnet), item 11 (upgrade UUPS di chain), item 12 (permit/3009 mainnet), item 13/18/19/20 masih terbuka sesuai Plan §13.
+- Item 6 (harga feed ÷ multiplier vs pasar), item 10 (gas mainnet), item 11 (upgrade UUPS di chain), item 12 (permit/3009 mainnet), item 13/18/19/20 masih terbuka sesuai Plan §13.
+
+## 8. Gemini (item 7/8)
+- `GET /v1beta/models` dengan 2 key berhasil; **`gemini-4-hydrogen` ada** dan mendukung `generateContent`.
+- **Free tier `gemini-4-hydrogen` = 20 request/hari**; kuota sudah habis (retry ~17 jam) → `evidence/gemini-structured-gemini-4-hydrogen.json`.
+- Dua key tampak dari **satu Google Cloud project** (kuota per project, bukan per key).
+- Mekanisme structured output (schema Offer) **terbukti** dengan `gemini-3.5-flash-lite`: **2/2 valid**, `finishReason=STOP` → `evidence/gemini-structured-gemini-3.5-flash-lite.json`.
+- `gemini-2.5-flash` sudah pensiun (404, disarankan `gemini-3.5-flash-lite`).
+- Fallback yang sudah ada: saat 429/503, worker memakai kurva konsesi kode (negosiasi tetap jalan).
+- Tindakan: isi key dari **project Google berbeda** untuk menambah kuota; pertimbangkan `gemini-3.5-flash-lite` sebagai cadangan (perlu persetujuan pemilik).
