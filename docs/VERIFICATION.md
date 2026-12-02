@@ -77,3 +77,6 @@ Bukti: `evidence/e2e/testnet-deal.json`.
 
 ## 12. Fungsi admin token (item 15, selesai)
 `node scripts/probe-admin-selectors.mjs` — scan bytecode implementasi `0xb35490d6…5ae2` (11.614 byte) untuk PUSH4 selector. Terbukti ada: `pause()`, `unpause()`, `adminBurn(address,uint256)`, `mint(address,uint256)`, `burn(address,uint256)`, `updateMultiplier(uint256)`, `pauseOracle()`, `unpauseOracle()`; getter `tokenPaused()`, `oraclePaused()`, `uiMultiplier()`, `newUIMultiplier()`, `balanceOfUI(address)`, `totalSupplyUI()`. `upgradeTo` **tidak** ada di impl — upgrade lewat beacon (konsisten dengan struktur proxy). Bukti: `evidence/item-15-admin-functions.json`.
+
+## 13. Sequencer Uptime Feed (item 13)
+Tidak dipublikasikan: Chainlink tak lagi menambah L2 Sequencer Uptime Feed, Robinhood tidak ada di daftar resmi, dan `feeds-robinhood-mainnet.json` tidak memuat entri sequencer. Sesuai Plan item 13 ("lewati sampai terbaca"), feed ini dilewati; worker tetap memakai `oraclePaused()` (item 18) + staleness 24 jam. Bukti: `evidence/item-13-sequencer.json`.
