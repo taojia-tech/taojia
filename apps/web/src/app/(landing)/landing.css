@@ -1,18 +1,18 @@
 /* Ported 1:1 from labs.noomoagency.com (Nuxt) — 2026-12-02.
    Fonts, reset and the four page stylesheets are the originals; only asset URLs
-   were rewritten to /labs/*. Add your own rules at the very bottom. */
+   were rewritten to /landing/*. Add your own rules at the very bottom. */
 
 @font-face {
   font-family: DrukMedium;
   font-style: normal;
   font-display: swap;
-  src: url("/labs/fonts/DrukMedium.otf");
+  src: url("/landing/fonts/DrukMedium.otf");
 }
 @font-face {
   font-family: "IBM Plex Mono";
   font-style: normal;
   font-display: swap;
-  src: url("/labs/fonts/IBMPlexMono-Medium.ttf");
+  src: url("/landing/fonts/IBMPlexMono-Medium.ttf");
 }
 
 html {
@@ -466,7 +466,7 @@ body {
   width: 50vw;
 }
 .transition-component .dots {
-  background-image: url(/labs/images/transitionDots.png);
+  background-image: url(/landing/images/transitionDots.png);
   background-repeat: repeat;
   background-size: 8%;
   bottom: 0;
@@ -642,7 +642,7 @@ header .header .menu-switch.active .line:nth-child(2) {
 header .header .mobile-menu {
   -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
-  background-image: url(/labs/images/footerPatern.png),
+  background-image: url(/landing/images/footerPatern.png),
     linear-gradient(180deg, #fff, #ffffff4d 79%);
   background-repeat: repeat;
   background-size: 30%;
@@ -685,7 +685,7 @@ header .header .mobile-menu .bottom a {
   font-size: 38px;
   letter-spacing: 0.76px;
 }
-header .header .mobile-menu .bottom a:last-child {
+header .header .mobile-menu .bottom a + a {
   margin-top: 50px;
 }
 header .header .header-logo {
@@ -890,7 +890,7 @@ html {
   align-items: center;
   display: flex;
   height: 100%;
-  justify-content: center;
+  justify-content: flex-start;
   left: 8px;
   position: absolute;
   top: 0;
@@ -1548,8 +1548,9 @@ body a {
   backdrop-filter: blur(16.75px);
   background: #fff6;
   bottom: 0;
-  height: 50vh;
+  height: auto;
   left: 0;
+  min-height: 50vh;
   position: relative;
   width: 100%;
   z-index: 10;
@@ -1557,8 +1558,9 @@ body a {
 .home-footer .wrapper {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  height: auto;
   justify-content: space-between;
+  min-height: 50vh;
   padding: 25px 20px 15px;
   position: relative;
   width: 100%;
@@ -1711,7 +1713,7 @@ body a {
   text-transform: uppercase;
 }
 .home-footer .wrapper .points {
-  background-image: url(/labs/images/footerPatern.png);
+  background-image: url(/landing/images/footerPatern.png);
   background-repeat: repeat;
   background-size: 5%;
   height: 100%;
@@ -1768,4 +1770,81 @@ html.labs-html {
     linear-gradient(0deg, #96bbff, #edf4ff),
     linear-gradient(0deg, #b4cbf5, #fff 111.72%);
   background-attachment: fixed;
+}
+
+/* ---------------------------------------------------------------- Taojia
+   Brand overrides on top of the ported Noomo stylesheet. */
+
+.tj-logo {
+  color: #000;
+  display: inline-block;
+  font-family: DrukMedium, "Arial Black", sans-serif;
+  font-size: 58px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 0.8;
+  text-transform: lowercase;
+}
+
+.transition-component .wrapper .tj-logo--xl {
+  font-size: 13vw;
+  width: auto;
+}
+
+header .header .header-logo .tj-logo {
+  transition: opacity 0.3s ease;
+}
+
+header .header .header-logo a:hover .tj-logo {
+  opacity: 0.55;
+}
+
+header .header .mobile-menu .bottom .fineprint {
+  color: #000;
+  display: block;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 0.39px;
+  line-height: 16px;
+  margin-top: 18px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.home-footer .wrapper .bottom {
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.home-footer .wrapper .bottom .legal {
+  letter-spacing: 0;
+  line-height: 17px;
+  max-width: 620px;
+  text-align: right;
+  text-transform: none;
+}
+
+@media (max-width: 767px) {
+  .tj-logo {
+    font-size: 40px;
+  }
+
+  .transition-component .wrapper .tj-logo--xl {
+    font-size: 17vw;
+  }
+
+  .home-footer .wrapper .bottom {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .home-footer .wrapper .bottom .legal {
+    text-align: left;
+  }
+}
+
+/* The market chip labels are longer than the original two-letter tags. */
+.scene-texts .left-bar .parent .value {
+  text-align: left;
+  white-space: nowrap;
 }

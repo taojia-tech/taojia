@@ -4,8 +4,8 @@ export function HomeFooter() {
   return (
     <div className="home-footer">
       <div className="wrapper">
-        <h4>Let&apos;s innovate together</h4>
-        <a href="/labs" className="send">
+        <h4>Trade without showing your hand</h4>
+        <a href="/mandates/new" className="send">
           <div className="child">
             <span className="elem-1 elem">[</span>
             <span className="elem-2 elem">]</span>
@@ -14,9 +14,9 @@ export function HomeFooter() {
             <div className="circle">
               <div className="inner-circle">
                 <p>
-                  send
+                  open
                   <br />
-                  message
+                  mandate
                 </p>
               </div>
             </div>
@@ -24,18 +24,17 @@ export function HomeFooter() {
         </a>
         <div className="for-social">
           <div className="socials">
-            <a target="_blank" rel="noreferrer" href="https://www.linkedin.com/company/noomoagency/mycompany/">
-              linkedin
-            </a>
-            <a target="_blank" rel="noreferrer" href="mailto:hello@noomoagency.com">
-              hello@noomoagency.com
-            </a>
-            <a target="_blank" rel="noreferrer" href="https://twitter.com/NoomoAgency">
-              twitter
-            </a>
+            <a href="/mandates">mandates</a>
+            <a href="/history">history</a>
+            <a href="/house">agent</a>
           </div>
           <div className="bottom">
-            <p className="copy">© All rights reserved</p>
+            <p className="copy">© 2026 Taojia</p>
+            <p className="legal">
+              Taojia is not affiliated with Robinhood. Stock Tokens are debt securities issued by
+              Robinhood Assets (Jersey) Limited, not shares. Nothing here is financial or legal
+              advice.
+            </p>
           </div>
         </div>
         <div className="points" />

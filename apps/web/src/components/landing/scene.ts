@@ -10,23 +10,24 @@ import { MeshTransmissionMaterial } from "@pmndrs/vanilla/materials/MeshTransmis
 import * as CANNON from "cannon-es";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import type { TickerCard } from "./store";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const ASSET = {
-  hdr: "/labs/hdri/photo_studio_01_1k.hdr",
-  sphereMap: "/labs/hdri/sphere5.png",
-  pattern: "/labs/textures/paternWhiteBlackBack.jpg",
-  white: "/labs/textures/whiteTexture.jpg",
-  font: "/labs/fonts/Druk_Regular.json",
-  scene: "/labs/models/Scene14.glb",
-  half: "/labs/models/half4.glb",
-  seg: "/labs/models/segRoman.glb",
-  footerSphere: "/labs/models/Sphere_footer_baked.glb",
-  draco: "/labs/draco/",
+  hdr: "/landing/hdri/photo_studio_01_1k.hdr",
+  sphereMap: "/landing/hdri/sphere5.png",
+  pattern: "/landing/textures/paternWhiteBlackBack.jpg",
+  white: "/landing/textures/whiteTexture.jpg",
+  font: "/landing/fonts/Druk_Regular.json",
+  scene: "/landing/models/Scene14.glb",
+  half: "/landing/models/half4.glb",
+  seg: "/landing/models/segRoman.glb",
+  footerSphere: "/landing/models/Sphere_footer_baked.glb",
+  draco: "/landing/draco/",
 };
 
-const TEXT = "NOOMO LABS";
+const TEXT = "TAOJIA";
 
 export interface LabsSceneCallbacks {
   onProgress?: (percentage: number) => void;
@@ -110,6 +111,10 @@ export class LabsScene {
   private works: THREE.Object3D[] = [];
   private worksMeshes: THREE.Mesh[] = [];
   private worksMaterials: TransmissionMaterial[] = [];
+  private decalMeshes: THREE.Mesh[] = [];
+  private decalCanvases: (HTMLCanvasElement | null)[] = [];
+  private tickerCards: TickerCard[] = [];
+  private fontsReadyForCards = false;
   private hoveredWork: THREE.Object3D | null = null;
   private words: THREE.Object3D[] = [];
   private footerLogo: THREE.Object3D | null = null;
@@ -245,15 +250,15 @@ export class LabsScene {
     const material = new MeshTransmissionMaterial({
       roughness: 0.5,
       chromaticAberration: 0,
-      samples: 2,
+      samples: 4,
     }) as unknown as TransmissionMaterial;
     material.reflectivity = 0.01;
-    material.chromaticAberration = 0.02;
+    material.chromaticAberration = 0.005;
     material.anisotropy = 0.16;
     material.anisotropicBlur = 15;
     material.attenuationDistance = 2;
     material.side = THREE.DoubleSide;
-    material.temporalDistortion = 0.3;
+    material.temporalDistortion = 0.1;
     material.thickness = 0.08;
     material.buffer = this.rtWorks.texture;
     return material;
@@ -482,20 +487,18 @@ export class LabsScene {
       const decal = work.children[1] as THREE.Mesh;
       const decalMaterial = decal.material as THREE.MeshBasicMaterial;
       decalMaterial.transparent = true;
-      if (decalMaterial.map) {
-        const map = decalMaterial.map;
-        gsap.fromTo(
-          map.offset,
-          { x: 0 },
-          { x: 2 * Math.PI, duration: 120, repeat: -1, ease: "none" },
-        );
-      }
+      // The decal is an open cylinder. Culling back faces stops the far wall
+      // showing through the open end as mirrored text.
+      decalMaterial.side = THREE.FrontSide;
+      this.decalMeshes.push(decal);
+      // The original scrolled the artwork's UVs on a 120 s loop. Live market
+      // cards must stay readable, so the decal is repainted instead.
     }
-    const lastWork = root.children[1].children[3] as THREE.Object3D;
-    if (lastWork?.children[1]) {
-      const mat = (lastWork.children[1] as THREE.Mesh).material as THREE.Material;
-      mat.side = THREE.DoubleSide;
-    }
+    this.paintTickers();
+    void document.fonts.ready.then(() => {
+      this.fontsReadyForCards = true;
+      this.paintTickers();
+    });
 
     for (const word of root.children[5].children) {
       this.words.push(word);
@@ -736,6 +739,9 @@ export class LabsScene {
     if (this.finished) return;
     this.finished = true;
     this.worksMode = true;
+    // The "Click and hold" cursor prompt is stale once the shards scatter.
+    this.pointerOnBall = false;
+    this.cb.onCursor?.("", "none");
     this.jellyScale?.progress(1);
     for (const { body } of this.shards) this.setMass(body, 1.5);
     if (this.pointerBody) this.world.removeBody(this.pointerBody);
@@ -958,7 +964,7 @@ export class LabsScene {
       const work = hits[0].object.parent as THREE.Object3D;
       const material = (hits[0].object as THREE.Mesh).material as TransmissionMaterial;
       this.hoveredWork = work;
-      this.cb.onCursor?.("View<br> Case", "none");
+      this.cb.onCursor?.("View<br> market", "none");
       gsap.to(work.scale, { x: 12000, y: 12000, z: 12000, duration: 0.5, ease: "power2.out" });
       gsap.to(material.uniforms.distortion, { value: 15, duration: 0.5, ease: "power2.out" });
     } else if (this.hoveredWork) {
@@ -1099,6 +1105,44 @@ export class LabsScene {
     this.cb.onProgress?.(value);
   }
 
+  // ------------------------------------------------------------- live cards
+
+  /** Repaints the four glass cards with the latest market snapshot. */
+  setTickers(cards: TickerCard[]) {
+    this.tickerCards = cards;
+    this.paintTickers();
+  }
+
+  private paintTickers() {
+    if (this.decalMeshes.length === 0) return;
+    this.decalMeshes.forEach((decal, index) => {
+      const card = this.tickerCards[index];
+      if (!card) return;
+      const material = decal.material as THREE.MeshBasicMaterial;
+      let canvas = this.decalCanvases[index];
+      if (!canvas) {
+        canvas = document.createElement("canvas");
+        canvas.width = 2048;
+        canvas.height = 200;
+        this.decalCanvases[index] = canvas;
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        // GLB textures load with flipY disabled; match that so the card is upright.
+        texture.flipY = false;
+        texture.wrapS = THREE.RepeatWrapping;
+        texture.wrapT = THREE.RepeatWrapping;
+        texture.anisotropy = 8;
+        texture.center.set(0.5, 0.5);
+        material.map = texture;
+        material.color.set(0xffffff);
+        material.transparent = true;
+        material.needsUpdate = true;
+      }
+      drawTickerCard(canvas, card, this.fontsReadyForCards);
+      (material.map as THREE.CanvasTexture).needsUpdate = true;
+    });
+  }
+
   // ---------------------------------------------------------- customiser
 
   setJelColor(value: string) {
@@ -1135,4 +1179,84 @@ export class LabsScene {
       this.host.removeChild(this.renderer.domElement);
     }
   }
+}
+/**
+ * Draws one live market band into the canvas that feeds a glass work's decal.
+ *
+ * The decal wraps the outer wall of a cylinder (circumference:height is about
+ * 10:1), so a portrait card would be stretched roughly five times horizontally.
+ * Instead the band repeats the ticker four times around the wall: whichever side
+ * faces the orbiting camera always shows a complete, readable block.
+ */
+function drawTickerCard(canvas: HTMLCanvasElement, card: TickerCard, fontsReady: boolean) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const W = canvas.width;
+  const H = canvas.height;
+  const ink = "#0b0b0b";
+  const paper = "#ecebe6";
+  const display = `${fontsReady ? "DrukMedium, " : ""}"Arial Black", Impact, sans-serif`;
+  const REPEATS = 4;
+  const UNIT = W / REPEATS;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = paper;
+  ctx.fillRect(0, 0, W, H);
+
+  // label edges
+  ctx.fillStyle = ink;
+  ctx.fillRect(0, 0, W, 5);
+  ctx.fillRect(0, H - 5, W, 5);
+
+  // The front of the cylinder samples u = 0.75, so phase the blocks around it.
+  for (let repeat = -1; repeat <= REPEATS; repeat += 1) {
+    const x0 = repeat * UNIT + UNIT / 2;
+    const x1 = x0 + UNIT;
+
+    if (repeat > -1) {
+      ctx.fillStyle = "rgba(11,11,11,0.22)";
+      ctx.fillRect(x0, 20, 2, H - 40);
+    }
+
+    ctx.fillStyle = ink;
+    ctx.textBaseline = "alphabetic";
+    ctx.textAlign = "left";
+
+    // ticker, shrunk to fit the left half of the block
+    let size = 96;
+    ctx.font = `700 ${size}px ${display}`;
+    while (ctx.measureText(card.ticker).width > UNIT * 0.46 && size > 44) {
+      size -= 4;
+      ctx.font = `700 ${size}px ${display}`;
+    }
+    ctx.fillText(card.ticker, x0 + 26, 112);
+
+    // reference price
+    const price = card.price ? `$${card.price}` : "—";
+    ctx.textAlign = "right";
+    ctx.font = "500 44px 'IBM Plex Mono', monospace";
+    ctx.fillText(price, x1 - 26, 108);
+
+    // footer: data age + token state
+    ctx.textAlign = "left";
+    ctx.font = "600 21px 'IBM Plex Mono', monospace";
+    ctx.letterSpacing = "2px";
+    ctx.fillText(card.price ? `REF · ${card.age}` : "NO FEED", x0 + 26, 158);
+    ctx.letterSpacing = "0px";
+
+    if (card.status) {
+      ctx.textAlign = "right";
+      ctx.font = "600 19px 'IBM Plex Mono', monospace";
+      const bw = ctx.measureText(card.status).width + 22;
+      const bh = 28;
+      const bx = x1 - 26 - bw;
+      const by = 136;
+      ctx.fillStyle = ink;
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.fillStyle = paper;
+      ctx.fillText(card.status, x1 - 37, by + 20);
+      ctx.fillStyle = ink;
+    }
+  }
+  ctx.textAlign = "left";
 }

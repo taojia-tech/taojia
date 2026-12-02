@@ -4,6 +4,17 @@ import { create } from "zustand";
 
 export type CursorBlend = "none" | "difference";
 
+/** One glass card in the 3D works carousel, rendered as a live market card. */
+export interface TickerCard {
+  ticker: string;
+  /** Preformatted USDG price, or null when the snapshot has no price. */
+  price: string | null;
+  /** Preformatted English data age, e.g. "12m ago". */
+  age: string;
+  /** Short state badge, e.g. "HALTED" / "PAUSED" / "MULT", or null. */
+  status: string | null;
+}
+
 export interface LabsState {
   preloaderPercentage: number;
   preloaderDone: boolean;
@@ -12,6 +23,7 @@ export interface LabsState {
   progressFinished: boolean;
   transitionDone: boolean;
   soundOn: boolean;
+  tickers: TickerCard[];
   jelColor: string;
   jelColor2: string;
   jelOpacity: number;
@@ -30,6 +42,7 @@ export interface LabsState {
   setProgressFinished: (value: boolean) => void;
   setTransitionDone: (value: boolean) => void;
   setSoundOn: (value: boolean) => void;
+  setTickers: (cards: TickerCard[]) => void;
   setJelColor: (value: string) => void;
   setJelColor2: (value: string) => void;
   setJelOpacity: (value: number) => void;
@@ -51,6 +64,7 @@ export const useLabsStore = create<LabsState>((set) => ({
   progressFinished: false,
   transitionDone: false,
   soundOn: true,
+  tickers: [],
   jelColor: "#e392fe",
   jelColor2: "#d357fe",
   jelOpacity: 1,
@@ -69,6 +83,7 @@ export const useLabsStore = create<LabsState>((set) => ({
   setProgressFinished: (value) => set({ progressFinished: value }),
   setTransitionDone: (value) => set({ transitionDone: value }),
   setSoundOn: (value) => set({ soundOn: value }),
+  setTickers: (cards) => set({ tickers: cards }),
   setJelColor: (value) => set({ jelColor: value }),
   setJelColor2: (value) => set({ jelColor2: value }),
   setJelOpacity: (value) => set({ jelOpacity: value }),

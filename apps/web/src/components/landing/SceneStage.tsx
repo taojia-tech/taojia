@@ -40,6 +40,7 @@ export function SceneStage() {
       if (state.jelColor2 !== previous.jelColor2) current.setJelColor2(state.jelColor2);
       if (state.jelOpacity !== previous.jelOpacity) current.setJelOpacity(state.jelOpacity);
       if (state.jelReflectivity !== previous.jelReflectivity) current.setJelReflectivity(state.jelReflectivity);
+      if (state.tickers !== previous.tickers) current.setTickers(state.tickers);
     });
 
     return () => {

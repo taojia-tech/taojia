@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import "./labs.css";
+import "./landing.css";
 
 /**
- * Immersive landing layout: no Taojia chrome, no max-width column.
- * The stylesheet is the original Noomo Labs CSS (see labs.css header).
+ * Immersive landing layout: full-bleed 3D, no app chrome, no max-width column.
+ * The stylesheet is the ported Noomo Labs CSS (see landing.css header).
  */
-export default function LabsLayout({ children }: { children: ReactNode }) {
+export default function LandingLayout({ children }: { children: ReactNode }) {
   return children;
 }

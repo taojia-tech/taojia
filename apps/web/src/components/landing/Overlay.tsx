@@ -141,6 +141,16 @@ export function OverlayChrome() {
             third.style.opacity = String(self.progress);
           },
         }),
+        // Fade the risk statement out before the footer's own legal text arrives.
+        ScrollTrigger.create({
+          trigger: document.body,
+          start: "top+=8700 top",
+          end: "top+=9100 top",
+          scrub: true,
+          onUpdate: (self) => {
+            third.style.opacity = String(1 - self.progress);
+          },
+        }),
       );
     }
     if (leftTextRef.current) {
@@ -267,25 +277,31 @@ export function OverlayChrome() {
     gsap.to(".scene-texts", { opacity: 1, duration: 0.5, delay: 0.3 });
   }, [progressFinished]);
 
-  // Keep the customizer above the footer dots when the footer scrolls in.
+  // Tuck the showcase controls away once the footer takes over the viewport,
+  // so the sound toggle and customizer never cover the CTA or its legal copy.
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".social-links-global-parent",
-        { zIndex: 12 },
-        {
-          zIndex: 11,
-          scrollTrigger: {
-            trigger: ".home-footer",
-            start: "top-=400 bottom",
-            end: "top+=1000 bottom",
-            toggleActions: "play none none reverse",
-          },
-        },
-      );
+    if (!progressFinished) return;
+    const parent = document.querySelector(".social-links-global-parent");
+    const footer = document.querySelector(".home-footer");
+    if (!parent || !footer) return;
+
+    const setHidden = (hidden: boolean) =>
+      gsap.to(parent, {
+        opacity: hidden ? 0 : 1,
+        duration: 0.3,
+        pointerEvents: hidden ? "none" : "auto",
+      });
+
+    const rect = footer.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.9) setHidden(true);
+
+    const observer = new IntersectionObserver(([entry]) => setHidden(entry.isIntersecting), {
+      threshold: 0.12,
     });
-    return () => ctx.revert();
-  }, []);
+    observer.observe(footer);
+
+    return () => observer.disconnect();
+  }, [progressFinished]);
 
   return (
     <>
@@ -298,8 +314,8 @@ export function OverlayChrome() {
                 bottomRefs.current[0] = node;
               }}
             >
-              <img alt="icon" src="/labs/images/icons/textLightning.svg" /> Welcome to a Creative space
-              showcasing groundbreaking projects that blend creativity and technology
+              <img alt="icon" src="/landing/images/icons/textLightning.svg" /> Taojia is an agent-to-agent
+              market for Stock Tokens. You set a target and a private limit — the agent does the haggling
             </p>
             <p
               className="bottom-text-2 bottom-text"
@@ -307,8 +323,8 @@ export function OverlayChrome() {
                 bottomRefs.current[1] = node;
               }}
             >
-              <img alt="icon" src="/labs/images/icons/textFace.svg" /> Follow us into the future of
-              interactive and immersive digital experiences
+              <img alt="icon" src="/landing/images/icons/textFace.svg" /> Every deal settles atomically on
+              Robinhood Chain. Prices are reference prices, and each one carries its own data age
             </p>
             <p
               className="bottom-text-3 bottom-text"
@@ -316,26 +332,27 @@ export function OverlayChrome() {
                 bottomRefs.current[2] = node;
               }}
             >
-              <img alt="icon" src="/labs/images/icons/textPlus.svg" /> Engage with us at Noomo Labs,
-              where technology meets creativity, and every interaction is an opportunity for innovation
+              <img alt="icon" src="/landing/images/icons/textPlus.svg" /> Taojia is not affiliated with
+              Robinhood. Stock Tokens are debt securities issued by Robinhood Assets (Jersey) Limited,
+              not shares — and nothing here is financial or legal advice
             </p>
           </div>
           <div className="left-text" ref={leftTextRef}>
             <p>
-              Each project at Noomo Labs serves as a testament to our commitment to innovation and
-              excellence
+              Stock Tokens track the price of a US equity. Taojia never custodies them and never trades
+              against you — the agent only negotiates the price you asked for
             </p>
           </div>
           <div className="right-text" ref={rightTextRef}>
             <p>
-              Browse our portfolio to see the magic we create with cutting-edge technologies including
-              XR, AR, AI and 3D.
+              The featured markets below carry a live reference price, the age of that data, and the
+              token&apos;s own state: trading, paused, halted, or mid corporate action.
             </p>
           </div>
         </div>
         <div className="left-bar">
           <div className="parent">
-            {["AR", "3D", "AI", "XR"].map((value) => (
+            {["LIVE", "ATOMIC", "SEALED", "CHAIN"].map((value) => (
               <span key={value}>
                 <div className="cross" />
                 <div className="cross" />
@@ -348,11 +365,11 @@ export function OverlayChrome() {
         </div>
         <div className="right-bar">
           <div className="parent">
-            <img alt="icon" src="/labs/images/icons/rightBar.svg" />
+            <img alt="icon" src="/landing/images/icons/rightBar.svg" />
             <p className="progress" ref={progressRef}>
               0%
             </p>
-            <img alt="icon" src="/labs/images/icons/rightBar.svg" />
+            <img alt="icon" src="/landing/images/icons/rightBar.svg" />
           </div>
         </div>
       </div>
@@ -367,8 +384,8 @@ export function OverlayChrome() {
             onClick={() => setSoundOn(!soundOn)}
           >
             <div className="lines">
-              <img className={`active off${soundOn ? "" : " active"}`} alt="lines" src="/labs/images/icons/WavesOff.png" />
-              <img className={`on${soundOn ? " active" : ""}`} alt="lines" src="/labs/images/icons/Waves.png" />
+              <img className={`active off${soundOn ? "" : " active"}`} alt="lines" src="/landing/images/icons/WavesOff.png" />
+              <img className={`on${soundOn ? " active" : ""}`} alt="lines" src="/landing/images/icons/Waves.png" />
             </div>
             <div className={`status${soundOn ? " active" : ""}`}>
               <p>{soundOn ? "on" : "off"}</p>
@@ -384,7 +401,7 @@ export function OverlayChrome() {
         <div className="click-and-hold" ref={holdRef}>
           <div className="wrapper">
             <p className="text">
-              <span>Are you ready to step into the future?</span>
+              <span>Ready to see the market?</span>
               <span>Click and hold</span>
               <span>Tap and hold</span>
             </p>
@@ -394,7 +411,7 @@ export function OverlayChrome() {
           </div>
         </div>
       </div>
-      <audio ref={particleAudioRef} src="/labs/audio/ParticleScattering.mp3" preload="auto" />
+      <audio ref={particleAudioRef} src="/landing/audio/ParticleScattering.mp3" preload="auto" />
 
       <div id="cursor" ref={cursorRef}>
         <div className="wrapper">
@@ -406,7 +423,7 @@ export function OverlayChrome() {
 
       <div className="transition-component">
         <div className="wrapper">
-          <img alt="logo" className="logo" src="/labs/images/icons/Logo_labs.svg" />
+          <span className="logo tj-logo tj-logo--xl" aria-hidden="true">taojia</span>
         </div>
         <div className="dots" />
       </div>
@@ -415,17 +432,15 @@ export function OverlayChrome() {
         <div className="header">
           <div className="header-logo">
             <span>
-              <a href="/labs" aria-current="page">
-                <img src="/labs/images/icons/Logo.svg" alt="Logo" />
+              <a href="/" aria-current="page" aria-label="Taojia home">
+                <span className="tj-logo">taojia</span>
               </a>
             </span>
           </div>
           <div className="right-menu">
-            <a href="/labs">[<span>Work</span>]</a>
-            <a target="_blank" rel="noreferrer" href="https://noomoagency.com/?ref=labs">
-              [<span>Noomo Agency</span>]
-            </a>
-            <a href="/labs">[<span>Contact</span>]</a>
+            <a href="/mandates">[<span>Mandates</span>]</a>
+            <a href="/history">[<span>History</span>]</a>
+            <a href="/house">[<span>Agent</span>]</a>
             <button
               type="button"
               className={`menu-switch${mobileMenuOpen ? " active" : ""}`}
@@ -443,31 +458,22 @@ export function OverlayChrome() {
             <div className="mobile-menu" style={{ opacity: mobileMenuOpen ? 1 : 0, pointerEvents: mobileMenuOpen ? "auto" : "none" }}>
               <div className="top">
                 <span>
-                  <a href="/labs">[<span>Home</span>]</a>
+                  <a href="/">[<span>Showcase</span>]</a>
                 </span>
                 <span>
-                  <a href="/labs">[<span>Work</span>]</a>
+                  <a href="/mandates">[<span>Mandates</span>]</a>
                 </span>
-                <a target="_blank" rel="noreferrer" href="https://noomoagency.com">
-                  [<span>Noomo Agency</span>]
-                </a>
                 <span>
-                  <a href="/labs">[<span>Contact</span>]</a>
+                  <a href="/history">[<span>History</span>]</a>
+                </span>
+                <span>
+                  <a href="/house">[<span>Agent</span>]</a>
                 </span>
               </div>
               <div className="bottom">
-                <a target="_blank" rel="noreferrer" href="https://www.linkedin.com/company/noomoagency/mycompany/">
-                  LinkedIn
-                </a>
-                <a target="_blank" rel="noreferrer" href="https://noomoagency.com">
-                  Instagram
-                </a>
-                <a target="_blank" rel="noreferrer" href="https://twitter.com/NoomoAgency">
-                  Twitter
-                </a>
-                <a target="_blank" rel="noreferrer" href="mailto:hello@noomoagency.com">
-                  hello@noomoagency.com
-                </a>
+                <a href="/mandates/new">Open a mandate</a>
+                <a href="/history">Past deals</a>
+                <span className="fineprint">Not affiliated with Robinhood</span>
               </div>
             </div>
           </div>
@@ -496,7 +502,7 @@ function Customizer() {
 
   return (
     <div className={`ar-mode${progressFinished ? " active" : ""}`}>
-      <img alt="icon" className="jel-icon" src="/labs/images/icons/JelIcon.svg" />
+      <img alt="icon" className="jel-icon" src="/landing/images/icons/JelIcon.svg" />
       <div className="options-menu">
         <div className="menu" style={menuStyle(0)}>
           <div className="colors">
@@ -569,15 +575,15 @@ function Customizer() {
               <div className="color" style={{ backgroundColor: jelColor2 }} />
             </button>
             <button type="button" className="item" aria-label="Opacity" onClick={() => setActiveMenu(2)}>
-              <img alt="pattern" className="pattern" src="/labs/images/icons/patternCus1.png" />
+              <img alt="pattern" className="pattern" src="/landing/images/icons/patternCus1.png" />
             </button>
             <button type="button" className="item" aria-label="Reflectivity" onClick={() => setActiveMenu(3)}>
-              <img alt="pattern" className="pattern" src="/labs/images/icons/patternCus2.png" />
+              <img alt="pattern" className="pattern" src="/landing/images/icons/patternCus2.png" />
             </button>
           </div>
         </div>
         <div className="bottom">
-          <img alt="icon" className="restart" src="/labs/images/icons/restartIcon.svg" />
+          <img alt="icon" className="restart" src="/landing/images/icons/restartIcon.svg" />
           <p className="title">customize me</p>
           <div className="place" />
         </div>

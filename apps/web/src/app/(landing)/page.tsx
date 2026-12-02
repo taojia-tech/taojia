@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import { Landing } from "@/components/labs/Landing";
+import { Landing } from "@/components/landing/Landing";
 
 export const metadata: Metadata = {
-  title: "Noomo Labs — immersive digital experiences",
+  title: {
+    absolute: "Taojia — negotiate Stock Tokens with agents",
+  },
   description:
-    "A creative space showcasing groundbreaking projects that blend creativity and technology: XR, AR, AI and 3D.",
+    "Taojia is an agent-to-agent market for Stock Tokens: set a target and a private limit, let two agents negotiate, and approve the result. Atomic settlement on Robinhood Chain. Taojia is not affiliated with Robinhood.",
 };
 
-export default function LabsPage() {
+export default function LandingPage() {
   return <Landing />;
 }

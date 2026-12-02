@@ -137,7 +137,7 @@ export function Preloader() {
           </div>
           <div className="text text-2" ref={text2Ref}>
             <p>
-              me in <img alt="arrow" className="arrow" src="/labs/images/icons/arrowNext.svg" />
+              me in <img alt="arrow" className="arrow" src="/landing/images/icons/arrowNext.svg" />
             </p>
           </div>
         </div>
@@ -167,8 +167,8 @@ export function Preloader() {
             onMouseLeave={() => hideCursor("none")}
           >
             <div className="lines">
-              <img className={`active off${soundOn ? "" : " active"}`} alt="lines" src="/labs/images/icons/WavesOff.png" />
-              <img className={`on${soundOn ? " active" : ""}`} alt="lines" src="/labs/images/icons/Waves.png" />
+              <img className={`active off${soundOn ? "" : " active"}`} alt="lines" src="/landing/images/icons/WavesOff.png" />
+              <img className={`on${soundOn ? " active" : ""}`} alt="lines" src="/landing/images/icons/Waves.png" />
             </div>
             <div className={`status${soundOn ? " active" : ""}`}>
               <p>{soundOn ? "on" : "off"}</p>

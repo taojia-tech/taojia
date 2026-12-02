@@ -4,18 +4,68 @@ import { useEffect, useRef } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useQuery } from "@tanstack/react-query";
+import { getTokens } from "@/lib/api";
+import { formatPrice } from "@/lib/format";
+import type { TokenStatus } from "@/lib/types";
 import { SceneStage } from "./SceneStage";
 import { Preloader } from "./Preloader";
 import { OverlayChrome } from "./Overlay";
 import { HomeFooter } from "./HomeFooter";
-import { useLabsStore } from "./store";
+import { useLabsStore, type TickerCard } from "./store";
 
 gsap.registerPlugin(ScrollTrigger);
+
+/** The four Stock Tokens featured in the 3D works carousel, in scene order. */
+const FEATURED = ["AAPL", "NVDA", "TSLA", "SPY"] as const;
+
+/** English data-age label for the market cards. */
+function ageLabelEn(seconds: number | null | undefined): string {
+  if (seconds === null || seconds === undefined || Number.isNaN(seconds)) return "no feed";
+  if (seconds < 0) return "just now";
+  if (seconds < 60) return `${Math.round(seconds)}s ago`;
+  const minutes = seconds / 60;
+  if (minutes < 60) return `${minutes.toFixed(minutes < 10 ? 1 : 0)}m ago`;
+  const hours = minutes / 60;
+  if (hours < 48) return `${hours.toFixed(hours < 10 ? 1 : 0)}h ago`;
+  return `${(hours / 24).toFixed(1)}d ago`;
+}
+
+function statusBadge(token: TokenStatus | undefined): string | null {
+  if (!token) return null;
+  if (token.halted) return "HALTED";
+  if (token.tokenPaused) return "PAUSED";
+  if (token.multiplierChanged) return "MULT CHANGE";
+  return null;
+}
 
 export function Landing() {
   const sceneStarted = useLabsStore((state) => state.sceneStarted);
   const bgAudio = useRef<HTMLAudioElement | null>(null);
   const glassAudio = useRef<HTMLAudioElement | null>(null);
+
+  // Reference prices for the four glass cards. A failed request leaves the cards
+  // in their "no feed" state rather than showing a stale or invented number.
+  const { data: tokens } = useQuery({
+    queryKey: ["tokens"],
+    queryFn: getTokens,
+    refetchInterval: 60_000,
+    retry: false,
+  });
+
+  useEffect(() => {
+    const byTicker = new Map((tokens?.tokens ?? []).map((token) => [token.ticker, token]));
+    const cards: TickerCard[] = FEATURED.map((ticker) => {
+      const token = byTicker.get(ticker);
+      return {
+        ticker,
+        price: token?.priceUsdg ? formatPrice(token.priceUsdg) : null,
+        age: ageLabelEn(token?.priceAgeSeconds),
+        status: statusBadge(token),
+      };
+    });
+    useLabsStore.getState().setTickers(cards);
+  }, [tokens]);
 
   // The original stylesheet targets body.index-page-body for several rules.
   useEffect(() => {
@@ -88,7 +138,7 @@ export function Landing() {
   }, [sceneStarted]);
 
   return (
-    <div className="labs-root">
+    <div className="labs-root" lang="en">
       <SceneStage />
       <OverlayChrome />
       <div style={{ position: "relative", zIndex: 11 }}>
@@ -96,8 +146,8 @@ export function Landing() {
         <HomeFooter />
       </div>
       <Preloader />
-      <audio ref={bgAudio} src="/labs/audio/BG5.mp3" preload="auto" />
-      <audio ref={glassAudio} src="/labs/audio/Sphere-collision.mp3" preload="auto" />
+      <audio ref={bgAudio} src="/landing/audio/BG5.mp3" preload="auto" />
+      <audio ref={glassAudio} src="/landing/audio/Sphere-collision.mp3" preload="auto" />
     </div>
   );
 }
