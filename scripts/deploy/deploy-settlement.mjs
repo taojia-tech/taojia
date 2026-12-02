@@ -21,7 +21,8 @@ import { buildForgeArgs, cleanupDryRunArtifacts } from "./forge-args.mjs";
 
 const ROOT_URL = new URL("../../", import.meta.url);
 const ROOT = fileURLToPath(ROOT_URL);
-const SCRIPT_PATH = "contracts/script/DeployTaojiaSettlement.s.sol";
+const SCRIPT_MAINNET = "contracts/script/DeployTaojiaSettlement.s.sol";
+const SCRIPT_TESTNET = "contracts/script/DeployTaojiaTestnet.s.sol";
 
 const argv = process.argv.slice(2);
 const chainArg = (argv.find((a) => a.startsWith("--chain=")) ?? "--chain=testnet").split("=")[1];
@@ -44,7 +45,7 @@ const privateKey = isMainnet
   : env.RH_TESTNET_DEPLOYER_PRIVATE_KEY || env.DEPLOYER_PRIVATE_KEY;
 const admin = (env.TAOJIA_ADMIN_SAFE || "").trim();
 const treasury = (isMainnet ? env.TAOJIA_TREASURY : env.TAOJIA_TESTNET_TREASURY || env.TAOJIA_TREASURY || "").trim();
-const usdg = (env.TAOJIA_USDG || cfg.contracts.usdg.address).trim();
+const usdg = isMainnet ? (env.TAOJIA_USDG || cfg.contracts.usdg.address).trim() : "";
 const tokens = cfg.tokens.map((t) => t.address).filter(Boolean);
 
 function fail(messages) {
@@ -58,8 +59,8 @@ if (!skipPreflight) {
   const problems = [];
   if (!rpcUrl) problems.push(`missing ${isMainnet ? "RH_MAINNET_RPC_PRIMARY" : "RH_TESTNET_RPC_PRIMARY"}`);
   if (!privateKey) problems.push("missing DEPLOYER_PRIVATE_KEY (or RH_*_DEPLOYER_PRIVATE_KEY)");
-  if (!treasury) problems.push("missing TAOJIA_TREASURY");
-  if (!usdg) problems.push("missing TAOJIA_USDG");
+  if (!treasury) problems.push(isMainnet ? "missing TAOJIA_TREASURY" : "missing TAOJIA_TESTNET_TREASURY");
+  if (isMainnet && !usdg) problems.push("missing TAOJIA_USDG");
   if (isMainnet && !admin) problems.push("missing TAOJIA_ADMIN_SAFE (mainnet admin must be the Safe)");
   if (admin && treasury && admin.toLowerCase() === treasury.toLowerCase()) problems.push("TAOJIA_ADMIN_SAFE must differ from TAOJIA_TREASURY");
   if (problems.length) fail(problems);
@@ -83,7 +84,7 @@ if (!skipPreflight) {
   console.log(`  rpc        ${rpcUrl}`);
   console.log(`  admin      ${admin || "(deployer: testnet only)"}`);
   console.log(`  treasury   ${treasury}`);
-  console.log(`  usdg       ${usdg}`);
+  console.log(`  usdg       ${usdg || "(testnet: MockUSDG deployed by script)"}`);
   console.log(`  tokens     ${tokens.length}`);
 }
 
@@ -101,18 +102,18 @@ if (broadcast) {
   cacheDir = join(dryRunDir, "cache");
 }
 
-const forgeArgs = buildForgeArgs({ rpcUrl, scriptPath: SCRIPT_PATH, broadcast, outDir, cacheDir });
+const forgeArgs = buildForgeArgs({ rpcUrl, scriptPath: isMainnet ? SCRIPT_MAINNET : SCRIPT_TESTNET, broadcast, outDir, cacheDir });
 if (!broadcast) console.log("\n[SIMULATION] No transaction will be sent (no --broadcast).");
 
 const childEnv = {
   ...process.env,
   ...env,
   DEPLOYER_PRIVATE_KEY: privateKey,
-  TAOJIA_USDG: usdg,
   TAOJIA_TREASURY: treasury,
   TAOJIA_ALLOWED_TOKENS: tokens.join(","),
   TAOJIA_MANIFEST_PATH: manifestPath,
 };
+if (isMainnet && usdg) childEnv.TAOJIA_USDG = usdg;
 if (admin) childEnv.TAOJIA_ADMIN_SAFE = admin;
 else delete childEnv.TAOJIA_ADMIN_SAFE;
 
