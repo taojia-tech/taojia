@@ -15,3 +15,9 @@ SESSION_SECRET=
 # House agent wallet (small balance, owner-created). Signing only; the house
 # never pays gas. Leave empty to disable house-agent deals in local dev.
 HOUSE_PRIVATE_KEY=
+
+# --- How to load these into the deployed Worker ---
+# Copy this file to apps/worker/.dev.vars, fill in the values, then run:
+#   cd apps/worker
+#   wrangler secret bulk .dev.vars
+# (.dev.vars is git-ignored; .dev.vars.example is safe to commit.)
