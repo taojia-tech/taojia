@@ -74,6 +74,12 @@ upsertEnv(join(ROOT, "apps", "worker", ".dev.vars"), join(ROOT, "apps", "worker"
   // GEMINI_KEYS is intentionally NOT set here.
 });
 
+// Web build-time public vars. NEXT_PUBLIC_REGISTRY is filled after the contract deploy.
+upsertEnv(join(ROOT, "apps", "web", ".env.local"), join(ROOT, "apps", "web", ".env.example"), {
+  NEXT_PUBLIC_API_BASE: "https://taojia.asysyifaq25.workers.dev",
+  NEXT_PUBLIC_CHAIN_ID: "4663",
+});
+
 console.log(`wallets: ${created} new / ${NAMES.length} total -> contracts/.secrets/wallets.json`);
 for (const [name, wal] of Object.entries(store.wallets)) console.log(`  ${name.padEnd(16)} ${wal.address}`);
 console.log("");
