@@ -5,10 +5,10 @@ export function buildForgeArgs({ rpcUrl, scriptPath, broadcast = false, outDir, 
   if (typeof rpcUrl !== "string" || !rpcUrl) throw new TypeError("rpcUrl is required");
   if (typeof scriptPath !== "string" || !scriptPath) throw new TypeError("scriptPath is required");
   if (typeof broadcast !== "boolean") throw new TypeError("broadcast must be a boolean");
-  const args = ["script", scriptPath, "--rpc-url", rpcUrl, "-vvv"];
+  const args = ["script", scriptPath, "--rpc-url", rpcUrl, "-vvv", "--gas-estimate-multiplier", "300"];
   if (outDir) args.push("--out", outDir);
   if (cacheDir) args.push("--cache-path", cacheDir);
-  if (broadcast) args.push("--broadcast");
+  if (broadcast) args.push("--broadcast", "--slow");
   return args;
 }
 

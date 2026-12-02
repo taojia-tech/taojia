@@ -117,8 +117,14 @@ if (isMainnet && usdg) childEnv.TAOJIA_USDG = usdg;
 if (admin) childEnv.TAOJIA_ADMIN_SAFE = admin;
 else delete childEnv.TAOJIA_ADMIN_SAFE;
 
-const pnpm = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
-const child = spawn(pnpm, ["exec", "forge", ...forgeArgs], { cwd: ROOT, env: childEnv, stdio: "inherit" });
+const pnpm = "pnpm";
+const child = spawn(pnpm, ["exec", "forge", ...forgeArgs], {
+  cwd: ROOT,
+  env: childEnv,
+  stdio: "inherit",
+  // Node on Windows refuses to spawn .cmd shims without a shell (EINVAL).
+  shell: process.platform === "win32",
+});
 
 child.on("close", async (code) => {
   if (code === 0 && existsSync(manifestPath)) {

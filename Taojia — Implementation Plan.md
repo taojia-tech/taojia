@@ -602,6 +602,10 @@ Deviasi yang diterapkan (memakai hak "sesuaikan bila lebih baik"):
 - Perintah: `pnpm run deploy:settlement:testnet` (simulasi) → `...:testnet:broadcast` (kirim); idem `:mainnet`.
 - Admin = Safe ⇒ allowlist token jadi aksi Safe. Admin = deployer (testnet) ⇒ allowlist ikut broadcast.
 - Catatan akses: DNS ISP juga memblok `rpc.testnet.chain.robinhood.com` sekarang; jalankan dengan VPN. Preflight menolak sebelum kirim kalau RPC tak terjangkau / role kurang.
+- **Testnet 46630 sudah ter-deploy (2 Des 2026)** — bukti `evidence/deploy/testnet-46630-settlement.json`:
+  - Settlement proxy `0xe628ebc6180e136e36d812575f2ffc46e2ccffdd`; MockUSDG `0x86d3d67889905aebc137c758cdf8474a8546f636`; 11 mock stock `tAAPL…tANT`.
+  - Verifikasi onchain: admin & treasury benar, `paused=false`, **allowlist 11/11**, USDG + stock mock di-mint ke deployer **dan** house (100.000 USDG + 1.000 share/ticker).
+  - Pelajaran: forge underestimate gas di chain ini (tx deploy OOG di 1,32M; aktual ~1,35M) → runner memakai `--gas-estimate-multiplier 300` + `--slow`.
 
 Belum bisa dikerjakan tanpa pemilik: isi secret Worker, deploy testnet + 1 deal (langkah 6, butuh VPN + faucet), uji live kunci Gemini (langkah 7), deploy mainnet (langkah 11, butuh Safe + ETH), beta (langkah 12).
 
