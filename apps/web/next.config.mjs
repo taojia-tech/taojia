@@ -2,6 +2,7 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  devIndicators: false,
   // Required by @opennextjs/cloudflare so Next emits the standalone server it patches/bundles.
   output: "standalone",
   webpack: (config) => {

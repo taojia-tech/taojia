@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { sceneRef } from "./bus";
 import { useLabsStore } from "./store";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -23,10 +24,17 @@ export function OverlayChrome() {
   const cursorRef = useRef<HTMLDivElement | null>(null);
   const cursorTextRef = useRef<HTMLParagraphElement | null>(null);
   const holdRef = useRef<HTMLDivElement | null>(null);
+  const holdWrapRef = useRef<HTMLDivElement | null>(null);
   const holdBarRef = useRef<HTMLDivElement | null>(null);
+  const leftTextRef = useRef<HTMLDivElement | null>(null);
+  const rightTextRef = useRef<HTMLDivElement | null>(null);
+  const headerRef = useRef<HTMLElement | null>(null);
+  const particleAudioRef = useRef<HTMLAudioElement | null>(null);
+  const holdTimelineRef = useRef<gsap.core.Timeline | null>(null);
 
   const soundOn = useLabsStore((state) => state.soundOn);
-  const sceneStarted = useLabsStore((state) => state.sceneStarted);
+  const sceneStartingPosition = useLabsStore((state) => state.sceneStartingPosition);
+  const progressFinished = useLabsStore((state) => state.progressFinished);
   const setSoundOn = useLabsStore((state) => state.setSoundOn);
   const setMobileMenuOpen = useLabsStore((state) => state.setMobileMenuOpen);
   const mobileMenuOpen = useLabsStore((state) => state.mobileMenuOpen);
@@ -45,8 +53,8 @@ export function OverlayChrome() {
     let xTo: ((value: number) => void) | null = null;
     let yTo: ((value: number) => void) | null = null;
     if (cursorRef.current) {
-      xTo = gsap.quickTo(cursorRef.current, "x", { duration: 0.35, ease: "power3.out" });
-      yTo = gsap.quickTo(cursorRef.current, "y", { duration: 0.35, ease: "power3.out" });
+      xTo = gsap.quickTo(cursorRef.current, "x", { duration: 0.1, ease: "power1.out" });
+      yTo = gsap.quickTo(cursorRef.current, "y", { duration: 0.1, ease: "power1.out" });
     }
     const onMove = (event: PointerEvent) => {
       xTo?.(event.clientX);
@@ -58,13 +66,13 @@ export function OverlayChrome() {
       if (!cursorRef.current) return;
       if (state.cursorText !== previous.cursorText && cursorTextRef.current) {
         cursorTextRef.current.innerHTML = state.cursorText;
-        gsap.to(cursorTextRef.current, { opacity: state.cursorText ? 1 : 0, duration: 0.2 });
-        gsap.to(cursorRef.current, {
-          width: state.cursorText ? 74 : 25,
-          height: state.cursorText ? 74 : 25,
-          duration: 0.25,
-          ease: "power2.out",
-        });
+        if (state.cursorText) {
+          gsap.to(cursorRef.current, { width: 114, height: 114, duration: 0.3, ease: "power1.inOut" });
+          gsap.to(cursorTextRef.current, { opacity: 1, duration: 0.3, ease: "power1.inOut" });
+        } else {
+          gsap.to(cursorRef.current, { width: 25, height: 25, duration: 0.3, ease: "power1.inOut" });
+          gsap.to(cursorTextRef.current, { opacity: 0, duration: 0.1, ease: "power1.inOut", overwrite: true });
+        }
       }
       if (state.cursorBlend !== previous.cursorBlend) {
         cursorRef.current.classList.toggle("dif", state.cursorBlend === "difference");
@@ -81,6 +89,12 @@ export function OverlayChrome() {
   useEffect(() => {
     const [first, second, third] = bottomRefs.current;
     const triggers: ScrollTrigger[] = [];
+    // Match the original's immediateRender state before the first scroll update.
+    if (first) first.style.opacity = "1";
+    if (second) second.style.opacity = "0";
+    if (third) third.style.opacity = "0";
+    if (leftTextRef.current) leftTextRef.current.style.opacity = "0";
+    if (rightTextRef.current) rightTextRef.current.style.opacity = "0";
     if (first) {
       triggers.push(
         ScrollTrigger.create({
@@ -120,8 +134,8 @@ export function OverlayChrome() {
       triggers.push(
         ScrollTrigger.create({
           trigger: document.body,
-          start: "top+=7100 top",
-          end: "top+=7600 top",
+          start: "top+=8000 top",
+          end: "top+=8500 top",
           scrub: true,
           onUpdate: (self) => {
             third.style.opacity = String(self.progress);
@@ -129,24 +143,149 @@ export function OverlayChrome() {
         }),
       );
     }
+    if (leftTextRef.current) {
+      triggers.push(
+        ScrollTrigger.create({
+          trigger: document.body,
+          start: "top+=4500 top",
+          end: "top+=4900 top",
+          scrub: true,
+          onUpdate: (self) => {
+            leftTextRef.current!.style.opacity = String(self.progress);
+          },
+        }),
+        ScrollTrigger.create({
+          trigger: document.body,
+          start: "top+=4900 top",
+          end: "top+=5400 top",
+          scrub: true,
+          onUpdate: (self) => {
+            leftTextRef.current!.style.opacity = String(1 - self.progress);
+          },
+        }),
+      );
+    }
+    if (rightTextRef.current) {
+      triggers.push(
+        ScrollTrigger.create({
+          trigger: document.body,
+          start: "top+=5300 top",
+          end: "top+=5700 top",
+          scrub: true,
+          onUpdate: (self) => {
+            rightTextRef.current!.style.opacity = String(self.progress);
+          },
+        }),
+        ScrollTrigger.create({
+          trigger: document.body,
+          start: "top+=5700 top",
+          end: "top+=6100 top",
+          scrub: true,
+          onUpdate: (self) => {
+            rightTextRef.current!.style.opacity = String(1 - self.progress);
+          },
+        }),
+      );
+    }
     return () => triggers.forEach((trigger) => trigger.kill());
   }, []);
 
-  // The "ARE YOU READY..." bar appears after entering and fills once.
+  // After the camera arrives: header + customizer appear and the hold bar opens.
   useEffect(() => {
-    if (!sceneStarted) return;
-    const hold = holdRef.current;
+    if (!sceneStartingPosition) return;
+    gsap.to(headerRef.current, { opacity: 1, duration: 0.5, ease: "power2.inOut" });
+    gsap.to(".social-links-global-parent", { opacity: 1, duration: 0.5, ease: "power2.inOut" });
+
+    const wrap = holdWrapRef.current;
     const bar = holdBarRef.current;
-    if (!hold || !bar) return;
-    const tl = gsap.timeline({ delay: 2.4 });
-    tl.fromTo(hold, { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0)
-      .fromTo(bar, { width: "0%" }, { width: "100%", duration: 3, ease: "none" }, 0.2)
-      .to(hold, { opacity: 0, duration: 0.5 }, 3.4)
-      .set(hold, { display: "none" });
+    if (!wrap || !bar) return;
+
+    gsap.to(wrap, { opacity: 1, duration: 0.5, ease: "power2.inOut" });
+
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      bar,
+      { width: "0%" },
+      {
+        width: "100%",
+        duration: 2,
+        ease: "none",
+        onUpdate: () => {
+          sceneRef.current?.setHoldProgress(tl.progress());
+        },
+        onComplete: () => {
+          if (useLabsStore.getState().soundOn) {
+            void particleAudioRef.current?.play().catch(() => undefined);
+          }
+          sceneRef.current?.finishProgress();
+          gsap.to(".click-and-hold", {
+            duration: 0.5,
+            opacity: 0,
+            onComplete: () => {
+              gsap.set(".click-and-hold", { display: "none" });
+            },
+          });
+        },
+      },
+    );
+    holdTimelineRef.current = tl;
+
+    const page = document.querySelector(".home-page");
+    const onDown = () => {
+      if (useLabsStore.getState().progressFinished) return;
+      sceneRef.current?.startProgress();
+      tl.play();
+    };
+    const onUp = () => {
+      if (useLabsStore.getState().progressFinished) return;
+      sceneRef.current?.stopProgress();
+      tl.pause();
+      tl.reverse();
+    };
+    page?.addEventListener("mousedown", onDown);
+    page?.addEventListener("mouseup", onUp);
+    page?.addEventListener("touchstart", onDown, { passive: true });
+    page?.addEventListener("touchend", onUp);
+    window.addEventListener("mouseup", onUp);
+    window.addEventListener("touchend", onUp);
+
     return () => {
       tl.kill();
+      holdTimelineRef.current = null;
+      page?.removeEventListener("mousedown", onDown);
+      page?.removeEventListener("mouseup", onUp);
+      page?.removeEventListener("touchstart", onDown);
+      page?.removeEventListener("touchend", onUp);
+      window.removeEventListener("mouseup", onUp);
+      window.removeEventListener("touchend", onUp);
     };
-  }, [sceneStarted]);
+  }, [sceneStartingPosition]);
+
+  // Once the hold completes: reveal scene copy and expand the customizer.
+  useEffect(() => {
+    if (!progressFinished) return;
+    gsap.to(".scene-texts", { opacity: 1, duration: 0.5, delay: 0.3 });
+  }, [progressFinished]);
+
+  // Keep the customizer above the footer dots when the footer scrolls in.
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ".social-links-global-parent",
+        { zIndex: 12 },
+        {
+          zIndex: 11,
+          scrollTrigger: {
+            trigger: ".home-footer",
+            start: "top-=400 bottom",
+            end: "top+=1000 bottom",
+            toggleActions: "play none none reverse",
+          },
+        },
+      );
+    });
+    return () => ctx.revert();
+  }, []);
 
   return (
     <>
@@ -181,13 +320,13 @@ export function OverlayChrome() {
               where technology meets creativity, and every interaction is an opportunity for innovation
             </p>
           </div>
-          <div className="left-text">
+          <div className="left-text" ref={leftTextRef}>
             <p>
               Each project at Noomo Labs serves as a testament to our commitment to innovation and
               excellence
             </p>
           </div>
-          <div className="right-text">
+          <div className="right-text" ref={rightTextRef}>
             <p>
               Browse our portfolio to see the magic we create with cutting-edge technologies including
               XR, AR, AI and 3D.
@@ -241,18 +380,21 @@ export function OverlayChrome() {
         </div>
       </div>
 
-      <div className="click-and-hold" ref={holdRef}>
-        <div className="wrapper">
-          <p className="text">
-            <span>Are you ready to step into the future?</span>
-            <span>Click and hold</span>
-            <span>Tap and hold</span>
-          </p>
-          <div className="progress">
-            <div className="progress-bar" ref={holdBarRef} />
+      <div className="parent-click-hold" ref={holdWrapRef}>
+        <div className="click-and-hold" ref={holdRef}>
+          <div className="wrapper">
+            <p className="text">
+              <span>Are you ready to step into the future?</span>
+              <span>Click and hold</span>
+              <span>Tap and hold</span>
+            </p>
+            <div className="progress">
+              <div className="progress-bar" ref={holdBarRef} />
+            </div>
           </div>
         </div>
       </div>
+      <audio ref={particleAudioRef} src="/labs/audio/ParticleScattering.mp3" preload="auto" />
 
       <div id="cursor" ref={cursorRef}>
         <div className="wrapper">
@@ -269,7 +411,7 @@ export function OverlayChrome() {
         <div className="dots" />
       </div>
 
-      <header style={{ opacity: 1 }}>
+      <header ref={headerRef}>
         <div className="header">
           <div className="header-logo">
             <span>
@@ -337,6 +479,7 @@ export function OverlayChrome() {
 
 function Customizer() {
   const [activeMenu, setActiveMenu] = useState(0);
+  const progressFinished = useLabsStore((state) => state.progressFinished);
   const jelColor = useLabsStore((state) => state.jelColor);
   const jelColor2 = useLabsStore((state) => state.jelColor2);
   const jelOpacity = useLabsStore((state) => state.jelOpacity);
@@ -352,7 +495,7 @@ function Customizer() {
   });
 
   return (
-    <div className="ar-mode">
+    <div className={`ar-mode${progressFinished ? " active" : ""}`}>
       <img alt="icon" className="jel-icon" src="/labs/images/icons/JelIcon.svg" />
       <div className="options-menu">
         <div className="menu" style={menuStyle(0)}>

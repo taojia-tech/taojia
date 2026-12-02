@@ -1,170 +1,157 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import { sceneRef } from "./bus";
 import { useLabsStore } from "./store";
-
-const HOLD_MS = 2000;
 
 export function Preloader() {
   const percentage = useLabsStore((state) => state.preloaderPercentage);
   const preloaderDone = useLabsStore((state) => state.preloaderDone);
-  const sceneStarted = useLabsStore((state) => state.sceneStarted);
+  const sceneStartingPosition = useLabsStore((state) => state.sceneStartingPosition);
   const soundOn = useLabsStore((state) => state.soundOn);
   const setSoundOn = useLabsStore((state) => state.setSoundOn);
   const setSceneStarted = useLabsStore((state) => state.setSceneStarted);
+  const setCursor = useLabsStore((state) => state.showCursor);
+  const hideCursor = useLabsStore((state) => state.hideCursor);
 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const doneRef = useRef<HTMLDivElement | null>(null);
-  const holdTimer = useRef<number | null>(null);
-  const holdStart = useRef(0);
-  const [holding, setHolding] = useState(false);
-  const [holdProgress, setHoldProgress] = useState(0);
+  const sendRef = useRef<HTMLDivElement | null>(null);
+  const text1Ref = useRef<HTMLDivElement | null>(null);
+  const text2Ref = useRef<HTMLDivElement | null>(null);
+  const loadingRef = useRef<HTMLDivElement | null>(null);
+  const progressRef = useRef<HTMLDivElement | null>(null);
+  const valueRef = useRef<HTMLDivElement | null>(null);
 
-  // Fade the whole preloader in once mounted (CSS starts it at opacity 0).
+  // Fade the preloader in (CSS starts at opacity 0).
   useEffect(() => {
     if (!rootRef.current) return;
-    gsap.to(rootRef.current, { opacity: 1, duration: 0.6, ease: "power1.out" });
+    gsap.to(rootRef.current, {
+      opacity: 1,
+      pointerEvents: "auto",
+      duration: 0.5,
+      ease: "power2.inOut",
+    });
   }, []);
 
-  // When assets are ready, swap LOADING for the IMMERSE / START composition.
+  // Assets ready -> collapse the loading row and reveal IMMERSE / START / ME IN.
   useEffect(() => {
-    if (!preloaderDone || !doneRef.current) return;
-    const done = doneRef.current;
-    const text1 = done.querySelector(".text-1");
-    const text2 = done.querySelector(".text-2");
-    const send = done.querySelector(".send");
-    const loading = rootRef.current?.querySelector(".loading");
-    const progress = rootRef.current?.querySelector(".center > .progress");
-    const value = rootRef.current?.querySelector(".center > .value");
-
+    if (!preloaderDone) return;
     const tl = gsap.timeline();
-    tl.to([loading, progress, value], { opacity: 0, duration: 0.3, ease: "none" })
-      .to(done, { opacity: 1, duration: 0.01 })
-      .to(text1, { clipPath: "inset(0 0 0 0)", duration: 0.7, ease: "power2.out" }, 0.1)
-      .to(text2, { clipPath: "inset(0 0 0 0)", duration: 0.7, ease: "power2.out" }, 0.1)
-      .to(send, { scale: 1, width: 149, duration: 0.7, ease: "back.out(1.6)" }, 0.2);
+    const isMobile = window.innerWidth < 768;
+    if (!isMobile) {
+      tl.to(progressRef.current, { width: 0, ease: "power2.inOut", duration: 1.2, delay: 0.4 });
+      tl.to([loadingRef.current, valueRef.current], {
+        width: 0,
+        ease: "power2.out",
+        duration: 0.6,
+        delay: 1.1,
+      });
+      tl.to(
+        [text1Ref.current, text2Ref.current],
+        { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.out", duration: 0.6, delay: 1.8 },
+      );
+      tl.to(doneRef.current, { pointerEvents: "auto", duration: 0.1, delay: 2.5 });
+      tl.to(sendRef.current, {
+        transform: "scale(1)",
+        width: 184,
+        ease: "power2.inOut",
+        duration: 0.5,
+        delay: 2.4,
+      });
+    } else {
+      tl.to(progressRef.current, { width: "100%", ease: "power2.inOut", duration: 1.2, delay: 0.4 });
+      tl.to([loadingRef.current, valueRef.current], {
+        opacity: 0,
+        ease: "power2.inOut",
+        duration: 0.5,
+        delay: 0.8,
+      });
+      tl.to(doneRef.current, {
+        opacity: 1,
+        pointerEvents: "auto",
+        ease: "power2.inOut",
+        duration: 0.5,
+        delay: 1.2,
+      });
+      tl.to(sendRef.current, {
+        transform: "scale(1)",
+        width: 110,
+        ease: "power2.inOut",
+        duration: 0.5,
+        delay: 1.8,
+      });
+    }
     return () => {
       tl.kill();
     };
   }, [preloaderDone]);
 
-  const complete = () => {
+  // Clicking START enters the scene.
+  const start = () => {
+    if (!preloaderDone) return;
     setSceneStarted(true);
+    setCursor("", "none");
+    sceneRef.current?.showScene();
+    gsap.to(rootRef.current, {
+      opacity: 0,
+      pointerEvents: "none",
+      duration: 0.7,
+      ease: "power2.inOut",
+    });
   };
 
-  // Hold-to-enter: pointer down for HOLD_MS to cross the threshold.
-  const tick = () => {
-    const elapsed = performance.now() - holdStart.current;
-    const progress = Math.min(1, elapsed / HOLD_MS);
-    setHoldProgress(progress);
-    if (progress >= 1) {
-      stopHold();
-      complete();
-      return;
-    }
-    holdTimer.current = requestAnimationFrame(tick);
-  };
-
-  const startHold = () => {
-    if (sceneStarted || !preloaderDone) return;
-    setHolding(true);
-    holdStart.current = performance.now();
-    holdTimer.current = requestAnimationFrame(tick);
-  };
-
-  const stopHold = () => {
-    setHolding(false);
-    if (holdTimer.current !== null) cancelAnimationFrame(holdTimer.current);
-    holdTimer.current = null;
-    setHoldProgress(0);
-  };
-
+  // Once the camera has arrived the preloader can be removed from the layout.
   useEffect(() => {
-    return () => {
-      if (holdTimer.current !== null) cancelAnimationFrame(holdTimer.current);
-    };
-  }, []);
-
-  // Once started, fade the preloader away and reveal the WebGL stage.
-  useEffect(() => {
-    if (!sceneStarted) return;
-    const tl = gsap.timeline();
-    tl.to(rootRef.current, { opacity: 0, duration: 0.6, ease: "power2.inOut" })
-      .set(rootRef.current, { display: "none" })
-      .to("#home-scene", { opacity: 1, duration: 0.6, ease: "power1.out" }, 0.2)
-      .to(".scene-texts", { opacity: 1, duration: 0.5 }, 0.35)
-      .to(".social-links-global-parent", { opacity: 1, duration: 0.5 }, 0.35);
-    return () => {
-      tl.kill();
-    };
-  }, [sceneStarted]);
+    if (!sceneStartingPosition || !rootRef.current) return;
+    gsap.to(rootRef.current, { display: "none", pointerEvents: "none" });
+  }, [sceneStartingPosition]);
 
   return (
     <div className="home-preloader" ref={rootRef} aria-label="Loading">
       <div className="top" />
       <div className="center">
         <div className="done" ref={doneRef}>
-          <div className="text text-1">
+          <div className="text text-1" ref={text1Ref}>
             <p>Immerse</p>
           </div>
-          <div className="send">
+          <div
+            className="send"
+            ref={sendRef}
+            onClick={start}
+            onMouseEnter={() => setCursor("", "difference")}
+            onMouseLeave={() => hideCursor("none")}
+          >
             <div className="child">
               <span className="elem-1 elem">[</span>
               <span className="elem-2 elem">]</span>
               <span className="elem-3 elem">[</span>
               <span className="elem-4 elem">]</span>
-              <div
-                className="circle"
-                role="button"
-                tabIndex={0}
-                aria-label="Start the immersive experience"
-                onPointerDown={(event) => {
-                  event.preventDefault();
-                  startHold();
-                }}
-                onPointerUp={stopHold}
-                onPointerLeave={stopHold}
-                onPointerCancel={stopHold}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    complete();
-                  }
-                }}
-                style={{
-                  pointerEvents: preloaderDone ? "auto" : "none",
-                  cursor: "pointer",
-                  transform: `scale(${1 + holdProgress * 0.06})`,
-                  background: holding
-                    ? `conic-gradient(#000 ${holdProgress * 360}deg, #fff ${holdProgress * 360}deg)`
-                    : "#fff",
-                  transition: holding ? "none" : "transform .3s ease, background .3s ease",
-                }}
-              >
+              <div className="circle">
                 <div className="inner-circle">
-                  <p>{holding ? "hold" : "start"}</p>
+                  <p>start</p>
                 </div>
               </div>
             </div>
           </div>
-          <div className="text text-2">
+          <div className="text text-2" ref={text2Ref}>
             <p>
               me in <img alt="arrow" className="arrow" src="/labs/images/icons/arrowNext.svg" />
             </p>
           </div>
         </div>
-        <div className="loading">
+        <div className="loading" ref={loadingRef}>
           <p>Loading</p>
         </div>
-        <div className="progress">
+        <div className="progress" ref={progressRef}>
           <div className="bar">
             <div className="space">
               <div className="fill" style={{ left: `${percentage}%` }} />
             </div>
           </div>
         </div>
-        <div className="value">
+        <div className="value" ref={valueRef}>
           <p>
             {Math.round(percentage)}
             <span>%</span>
@@ -173,12 +160,11 @@ export function Preloader() {
       </div>
       <div className="bottom">
         <div>
-          <button
-            type="button"
+          <div
             className="volume"
-            aria-pressed={soundOn}
-            aria-label={soundOn ? "Turn sound off" : "Turn sound on"}
             onClick={() => setSoundOn(!soundOn)}
+            onMouseEnter={() => setCursor("", "difference")}
+            onMouseLeave={() => hideCursor("none")}
           >
             <div className="lines">
               <img className={`active off${soundOn ? "" : " active"}`} alt="lines" src="/labs/images/icons/WavesOff.png" />
@@ -189,7 +175,7 @@ export function Preloader() {
             </div>
             <div className="back-left" />
             <div className="back-right" />
-          </button>
+          </div>
         </div>
         <p>
           Tо make this experience more

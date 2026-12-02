@@ -8,6 +8,8 @@ export interface LabsState {
   preloaderPercentage: number;
   preloaderDone: boolean;
   sceneStarted: boolean;
+  sceneStartingPosition: boolean;
+  progressFinished: boolean;
   transitionDone: boolean;
   soundOn: boolean;
   jelColor: string;
@@ -24,6 +26,8 @@ export interface LabsState {
   setPreloaderPercentage: (value: number) => void;
   setPreloaderDone: (value: boolean) => void;
   setSceneStarted: (value: boolean) => void;
+  setSceneStartingPosition: (value: boolean) => void;
+  setProgressFinished: (value: boolean) => void;
   setTransitionDone: (value: boolean) => void;
   setSoundOn: (value: boolean) => void;
   setJelColor: (value: string) => void;
@@ -43,6 +47,8 @@ export const useLabsStore = create<LabsState>((set) => ({
   preloaderPercentage: 0,
   preloaderDone: false,
   sceneStarted: false,
+  sceneStartingPosition: false,
+  progressFinished: false,
   transitionDone: false,
   soundOn: true,
   jelColor: "#e392fe",
@@ -59,6 +65,8 @@ export const useLabsStore = create<LabsState>((set) => ({
   setPreloaderPercentage: (value) => set({ preloaderPercentage: Math.max(0, Math.min(100, value)) }),
   setPreloaderDone: (value) => set({ preloaderDone: value }),
   setSceneStarted: (value) => set({ sceneStarted: value }),
+  setSceneStartingPosition: (value) => set({ sceneStartingPosition: value }),
+  setProgressFinished: (value) => set({ progressFinished: value }),
   setTransitionDone: (value) => set({ transitionDone: value }),
   setSoundOn: (value) => set({ soundOn: value }),
   setJelColor: (value) => set({ jelColor: value }),

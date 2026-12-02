@@ -2,103 +2,166 @@
 
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
-import { FontLoader, type Font } from "three/examples/jsm/loaders/FontLoader.js";
+import { FontLoader } from "three/examples/jsm/loaders/FontLoader.js";
+import { MeshDiscardMaterial } from "@pmndrs/vanilla/materials/MeshDiscardMaterial.js";
+import { MeshTransmissionMaterial } from "@pmndrs/vanilla/materials/MeshTransmissionMaterial.js";
+import * as CANNON from "cannon-es";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export interface LabsSceneCallbacks {
-  onProgress?: (percentage: number) => void;
-  onReady?: () => void;
-  onScroll?: (progress: number) => void;
-  onCursor?: (text: string, blend?: "none" | "difference") => void;
-}
-
 const ASSET = {
   hdr: "/labs/hdri/photo_studio_01_1k.hdr",
-  sphereTexture: "/labs/hdri/sphere5.png",
-  patternTexture: "/labs/textures/paternWhiteBlackBack.jpg",
-  whiteTexture: "/labs/textures/whiteTexture.jpg",
+  sphereMap: "/labs/hdri/sphere5.png",
+  pattern: "/labs/textures/paternWhiteBlackBack.jpg",
+  white: "/labs/textures/whiteTexture.jpg",
   font: "/labs/fonts/Druk_Regular.json",
-  model: "/labs/models/Scene14.glb",
+  scene: "/labs/models/Scene14.glb",
+  half: "/labs/models/half4.glb",
+  seg: "/labs/models/segRoman.glb",
+  footerSphere: "/labs/models/Sphere_footer_baked.glb",
+  draco: "/labs/draco/",
 };
 
 const TEXT = "NOOMO LABS";
 
+export interface LabsSceneCallbacks {
+  onProgress?: (percentage: number) => void;
+  onReady?: () => void;
+  onSceneStartingPosition?: () => void;
+  onFinishProgress?: () => void;
+  onScrollProgress?: (progress: number) => void;
+  onCursor?: (text: string, blend?: "none" | "difference") => void;
+  onLockScroll?: (locked: boolean) => void;
+}
+
+interface Shard {
+  mesh: THREE.Object3D;
+  body: CANNON.Body;
+  attractor: THREE.Vector3;
+  restQuaternion: THREE.Quaternion;
+  scatter: THREE.Vector3;
+}
+
+interface FooterBall {
+  mesh: THREE.Object3D;
+  body: CANNON.Body;
+}
+
+interface ColorState {
+  jelColor: string;
+  jelColor2: string;
+}
+
+/** MeshTransmissionMaterial exposes some knobs as plain runtime props. */
+type TransmissionMaterial = MeshTransmissionMaterial & {
+  reflectivity: number;
+  anisotropy: number;
+  anisotropicBlur: number;
+  chromaticAberration: number;
+  temporalDistortion: number;
+  distortion: number;
+  time: number;
+  buffer: THREE.Texture | null;
+};
+
 /**
- * Vanilla Three.js port of the Noomo Labs home scene.
+ * Faithful vanilla Three.js port of the Noomo Labs home scene.
  *
- * The original ships as a minified Nuxt component; this class keeps the same
- * order of operations (environment -> flat text -> model -> background sphere)
- * so the composition and camera framing stay identical.
+ * Mirrors the original Nuxt `homeScene` component: background dome, Druk text,
+ * MeshTransmissionMaterial jelly, the physics glass-shard sphere that gates the
+ * experience, the scroll-driven GLB clips and the footer sphere cluster.
  */
 export class LabsScene {
-  private readonly host: HTMLElement;
-  private readonly cb: LabsSceneCallbacks;
+  private host: HTMLElement;
+  private cb: LabsSceneCallbacks;
 
   private renderer!: THREE.WebGLRenderer;
-  private readonly scene = new THREE.Scene();
+  private scene!: THREE.Scene;
   private camera!: THREE.PerspectiveCamera;
-  private readonly rig = new THREE.Group();
-  private readonly raycaster = new THREE.Raycaster();
-  private readonly pointer = new THREE.Vector2(-2, -2);
-
   private clock = new THREE.Clock();
-  private frameId: number | null = null;
-  private disposed = false;
+  private raycaster = new THREE.Raycaster();
+  private pointer = new THREE.Vector2();
 
-  private model?: THREE.Group;
-  private mixer?: THREE.AnimationMixer;
-  private pausedActions: THREE.AnimationAction[] = [];
-  private jellyAnimation?: THREE.AnimationAction;
+  private world = new CANNON.World();
+  private shards: Shard[] = [];
+  private footerBalls: FooterBall[] = [];
+  private footerCollider: CANNON.Body | null = null;
+  private scatterPoints: THREE.Vector3[] = [];
+  private pointerBody: CANNON.Body | null = null;
+  private pointerMesh: THREE.Mesh | null = null;
+  private pointerShape: CANNON.Sphere | null = null;
+  private holdSphere: CANNON.Body | null = null;
 
-  private textMesh?: THREE.Mesh;
-  private jellyIn?: THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>;
-  private jellyOut?: THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>;
-  private backgroundSphere?: THREE.Mesh;
+  private colors: ColorState = { jelColor: "#e392fe", jelColor2: "#d357fe" };
 
-  private cameraAnchor = new THREE.Vector3(0, 0, 20);
-  private cameraTarget = new THREE.Vector3(0, 0, 0);
+  private bgSphere: THREE.Mesh | null = null;
+  private textMesh: THREE.Mesh | null = null;
+
+  private gltfScene: THREE.Group | null = null;
+  private jellyInnerMesh: THREE.Mesh | null = null;
+  private jellyMaterial: TransmissionMaterial | null = null;
+  private jellyOuterMaterial: THREE.MeshPhysicalMaterial | null = null;
+  private jellyScale: gsap.core.Timeline | null = null;
 
   private works: THREE.Object3D[] = [];
+  private worksMeshes: THREE.Mesh[] = [];
+  private worksMaterials: TransmissionMaterial[] = [];
+  private hoveredWork: THREE.Object3D | null = null;
   private words: THREE.Object3D[] = [];
-  private scrollTriggers: ScrollTrigger[] = [];
+  private footerLogo: THREE.Object3D | null = null;
+  private footerLogoAnchor = new THREE.Vector3();
+  private footerBadge: THREE.Mesh | null = null;
 
-  private jelColor = new THREE.Color("#e392fe");
-  private jelColor2 = new THREE.Color("#d357fe");
-  private jelOpacity = 1;
-  private jelReflectivity = 0.04;
+  private mixer: THREE.AnimationMixer | null = null;
+  private clipActions: THREE.AnimationAction[] = [];
+  private jellyAction: THREE.AnimationAction | null = null;
 
-  private hovered: THREE.Object3D | null = null;
-  private reducedMotion = false;
+  private discard!: THREE.ShaderMaterial;
+  private dracoLoader: DRACOLoader | null = null;
+  private shardMaterial!: TransmissionMaterial;
+  private worksMaterial!: TransmissionMaterial;
+  private rtJelly!: THREE.WebGLRenderTarget;
+  private rtJellyBack!: THREE.WebGLRenderTarget;
+  private rtShard!: THREE.WebGLRenderTarget;
+  private rtWorks!: THREE.WebGLRenderTarget;
+
+  // camera rig
+  private cameraPos = new THREE.Vector3(0, 0, 300);
+  private anchorPos = new THREE.Vector3(0, 1.26, 20);
+  private targetPos = new THREE.Vector3(0, 0, 0);
+  private cameraAnchorNode: THREE.Object3D | null = null;
+  private cameraTargetNode: THREE.Object3D | null = null;
+  private swayX = 0;
+  private swayY = 0;
+  private swayXTo: ((v: number) => void) | null = null;
+  private swayYTo: ((v: number) => void) | null = null;
+
+  // state mirrors the original component flags
+  private introStarted = false;
+  private cameraArrived = false;
+  private finished = false;
+  private worksMode = false;
+  private footerReady = false;
+  private footerScrolled = false;
+  private pointerOnBall = false;
+  private attractStrength = 20;
+  private holdActive = false;
+  private destroyed = false;
+
+  private contexts: gsap.Context[] = [];
 
   constructor(host: HTMLElement, callbacks: LabsSceneCallbacks = {}) {
     this.host = host;
     this.cb = callbacks;
-    this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    (this.world.solver as CANNON.GSSolver).iterations = 5;
+    this.world.allowSleep = true;
   }
 
   async mount(): Promise<void> {
-    this.createRenderer();
-    this.createCamera();
-    this.bindEvents();
-
-    await this.loadEnvironment();
-    await this.loadText();
-    await this.loadModel();
-    await this.loadBackground();
-
-    this.createScrollChoreography();
-    this.cb.onProgress?.(100);
-    this.cb.onReady?.();
-    this.startLoop();
-  }
-
-  // ------------------------------------------------------------------ setup
-
-  private createRenderer(): void {
     this.renderer = new THREE.WebGLRenderer({
       powerPreference: "high-performance",
       antialias: true,
@@ -106,420 +169,970 @@ export class LabsScene {
       depth: true,
       alpha: true,
     });
-    this.renderer.setPixelRatio(window.devicePixelRatio > 1 ? 1.5 : 1);
+    const dpr = window.devicePixelRatio > 1 ? 1.5 : 1;
+    this.renderer.setPixelRatio(window.devicePixelRatio === 1 && window.innerWidth > 2560 ? 0.5 : dpr);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1;
     this.renderer.shadowMap.enabled = false;
     this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.domElement.style.width = "100%";
-    this.renderer.domElement.style.height = "100%";
-    this.renderer.domElement.style.display = "block";
     this.host.appendChild(this.renderer.domElement);
-  }
 
-  private createCamera(): void {
+    this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
     this.camera.setFocalLength(50);
-    this.camera.position.set(0, 0, 300);
-    this.rig.add(this.camera);
-    this.scene.add(this.rig);
+    this.camera.position.copy(this.cameraPos);
+
+    this.swayXTo = gsap.quickTo(this, "swayX", { duration: 0.4, ease: "power1.out" }) as unknown as (v: number) => void;
+    this.swayYTo = gsap.quickTo(this, "swayY", { duration: 0.4, ease: "power1.out" }) as unknown as (v: number) => void;
+
+    this.discard = new MeshDiscardMaterial() as unknown as THREE.ShaderMaterial;
+    this.createRenderTargets();
+    this.buildMaterials();
+
+    window.addEventListener("resize", this.onResize, false);
+    window.addEventListener("mousemove", this.onMouseMove, false);
+
+    gsap.ticker.fps(60);
+    gsap.ticker.add(this.tick);
+
+    setTimeout(() => {
+      if (this.destroyed) return;
+      if (this.footerLogo) this.footerLogo.visible = false;
+      this.cameraPos.set(0, 0, 200);
+    }, 500);
+
+    await this.loadAssets();
   }
 
-  private bindEvents(): void {
-    window.addEventListener("resize", this.onResize);
-    window.addEventListener("pointermove", this.onPointerMove, { passive: true });
-  }
-
-  private onResize = (): void => {
-    if (!this.camera) return;
-    this.camera.aspect = window.innerWidth / window.innerHeight;
-    this.camera.updateProjectionMatrix();
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
-    ScrollTrigger.refresh();
-  };
-
-  private onPointerMove = (event: PointerEvent): void => {
-    this.pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
-    this.pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
-    if (window.innerWidth > 1024) {
-      gsap.to(this.rig.rotation, {
-        x: ((event.clientY / window.innerHeight) * 2 - 1) / 30,
-        y: ((event.clientX / window.innerWidth) * 2 - 1) / 30,
-        duration: 0.4,
-        ease: "power1.out",
-        overwrite: true,
+  private createRenderTargets() {
+    const make = (size: number) =>
+      new THREE.WebGLRenderTarget(size, size, {
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+        colorSpace: THREE.SRGBColorSpace,
+        type: THREE.HalfFloatType,
       });
-    }
-  };
-
-  // ----------------------------------------------------------------- assets
-
-  private async loadEnvironment(): Promise<void> {
-    try {
-      const hdr = await new RGBELoader().loadAsync(ASSET.hdr);
-      hdr.mapping = THREE.EquirectangularReflectionMapping;
-      this.scene.environment = hdr;
-    } catch (error) {
-      console.warn("[labs] HDR environment failed to load", error);
-    }
-    this.cb.onProgress?.(12);
+    this.rtJelly = make(256);
+    this.rtJellyBack = make(256);
+    this.rtShard = make(1024);
+    this.rtWorks = make(1024);
   }
 
-  private async loadText(): Promise<void> {
-    const scale = window.innerWidth > 1024 ? 1 : 0.5;
-    try {
-      const font = await new Promise<Font>((resolve, reject) => {
-        new FontLoader().load(ASSET.font, resolve, undefined, reject);
-      });
-      const shapes = font.generateShapes(TEXT, 3.2 * scale);
-      const geometry = new THREE.ShapeGeometry(shapes);
-      geometry.computeBoundingBox();
-      const box = geometry.boundingBox;
-      if (box) geometry.translate(-0.5 * (box.max.x - box.min.x), 0, 0);
+  private buildMaterials() {
+    this.jellyMaterial = new MeshTransmissionMaterial({ samples: 4 }) as unknown as TransmissionMaterial;
+    this.jellyMaterial.anisotropy = 0.5;
+    this.jellyMaterial.reflectivity = 0.04;
+    this.jellyMaterial.color = new THREE.Color(this.colors.jelColor).convertLinearToSRGB();
+    this.jellyMaterial.buffer = this.rtJelly.texture;
 
-      const material = new THREE.MeshBasicMaterial({
-        color: 0x000000,
-        transparent: true,
-        opacity: 1,
-        side: THREE.DoubleSide,
-      });
-      const mesh = new THREE.Mesh(geometry, material);
-      mesh.position.set(-0.1 * scale, -1.5 * scale, -5 * scale);
-      this.scene.add(mesh);
-      this.textMesh = mesh;
-    } catch (error) {
-      console.warn("[labs] font failed to load", error);
-    }
-    this.cb.onProgress?.(24);
+    this.shardMaterial = new MeshTransmissionMaterial({
+      roughness: 0.001,
+      chromaticAberration: 0,
+      samples: 4,
+    }) as unknown as TransmissionMaterial;
+    this.shardMaterial.reflectivity = 0.25;
+    this.shardMaterial.chromaticAberration = 0.01;
+    this.shardMaterial.anisotropy = 0.16;
+    this.shardMaterial.anisotropicBlur = 0;
+    this.shardMaterial.attenuationDistance = 2;
+    this.shardMaterial.thickness = 1.3;
+    this.shardMaterial.buffer = this.rtShard.texture;
+
+    this.worksMaterial = this.createWorksMaterial();
   }
 
-  private async loadModel(): Promise<void> {
-    const gltf = await new GLTFLoader().loadAsync(ASSET.model);
-    const root = gltf.scene;
-    this.model = root;
-    this.scene.add(root);
-
-    // Root order from Scene14.glb:
-    // 0 camera target, 1 works, 2 text empty, 3 sphere empty, 4 jellyfish,
-    // 5 words, 6 footer spheres, 7 camera anchor, 8 footer logo.
-    const children = root.children;
-    const cameraAnchorNode = children[7];
-    const cameraTargetNode = children[0];
-    if (cameraAnchorNode) this.cameraAnchor.copy(cameraAnchorNode.position);
-    if (cameraTargetNode) this.cameraTarget.copy(cameraTargetNode.position);
-
-    const jellyRoot = children[4]?.children?.[0];
-    if (jellyRoot) {
-      this.jellyIn = (jellyRoot.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>) ?? undefined;
-      this.jellyOut = (jellyRoot.children[1] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>) ?? undefined;
-      this.applyJellyMaterials();
-    }
-
-    this.works = children[1]?.children ?? [];
-    this.words = children[5]?.children ?? [];
-    for (const item of this.works) {
-      const shape = item.children[0];
-      if (shape) this.works.push(shape);
-    }
-    // Hide reveal-only objects until the intro finishes.
-    for (const item of [...this.works, ...this.words]) item.visible = false;
-
-    if (children[8]) children[8].visible = false;
-    if (children[6]) {
-      const footerSpheres = children[6];
-      footerSpheres.scale.set(footerSpheres.scale.x * 1.2, footerSpheres.scale.y * 1.2, footerSpheres.scale.z * 1.2);
-    }
-
-    const clips = gltf.animations ?? [];
-    if (clips.length) {
-      this.mixer = new THREE.AnimationMixer(root);
-      this.pausedActions = [];
-      clips.forEach((clip, index) => {
-        const action = this.mixer!.clipAction(clip);
-        action.reset().play();
-        if (index === 2) {
-          action.paused = false;
-          this.jellyAnimation = action;
-        } else {
-          action.paused = true;
-          this.pausedActions.push(action);
-        }
-      });
-    }
-
-    this.cb.onProgress?.(80);
+  /** Each work's glass gets its own material instance, mirroring `I.clone()`. */
+  private createWorksMaterial() {
+    const material = new MeshTransmissionMaterial({
+      roughness: 0.5,
+      chromaticAberration: 0,
+      samples: 2,
+    }) as unknown as TransmissionMaterial;
+    material.reflectivity = 0.01;
+    material.chromaticAberration = 0.02;
+    material.anisotropy = 0.16;
+    material.anisotropicBlur = 15;
+    material.attenuationDistance = 2;
+    material.side = THREE.DoubleSide;
+    material.temporalDistortion = 0.3;
+    material.thickness = 0.08;
+    material.buffer = this.rtWorks.texture;
+    return material;
   }
 
-  private applyJellyMaterials(): void {
-    const inner = this.jellyIn;
-    if (inner) {
-      const material = new THREE.MeshPhysicalMaterial({
-        color: this.jelColor.clone(),
-        transmission: 1,
-        thickness: 1.4,
-        ior: 1.34,
-        roughness: 0.12,
-        metalness: 0,
-        clearcoat: 1,
-        clearcoatRoughness: 0.08,
-        attenuationColor: this.jelColor.clone(),
-        attenuationDistance: 1.1,
-        envMapIntensity: 1,
-        side: THREE.DoubleSide,
-        transparent: true,
-        opacity: this.jelOpacity,
-        depthWrite: false,
-      });
-      inner.material = material;
-      inner.renderOrder = 2;
-    }
-
-    const outer = this.jellyOut;
-    if (outer) {
-      const material = new THREE.MeshPhysicalMaterial({
-        color: this.jelColor2.clone(),
-        transmission: 0.65,
-        thickness: 0.5,
-        ior: 1.3,
-        roughness: 0.25,
-        metalness: 0,
-        clearcoat: 0.6,
-        attenuationColor: this.jelColor2.clone(),
-        attenuationDistance: 2,
-        envMapIntensity: 1,
-        side: THREE.DoubleSide,
-        transparent: true,
-        opacity: this.jelOpacity,
-        depthWrite: false,
-      });
-      outer.material = material;
-      outer.renderOrder = 3;
-    }
-    this.applyReflectivity();
+  /** GLTFLoader wired to the shared Draco decoder. */
+  private createGltfLoader() {
+    const loader = new GLTFLoader();
+    if (this.dracoLoader) loader.setDRACOLoader(this.dracoLoader);
+    return loader;
   }
 
-  private applyReflectivity(): void {
-    // "Reflectivity" in the panel maps to how polished the jelly surface looks.
-    const roughness = THREE.MathUtils.clamp(1 - this.jelReflectivity * 1.2, 0.02, 1);
-    for (const mesh of [this.jellyIn, this.jellyOut]) {
-      if (mesh?.material) mesh.material.roughness = roughness;
-    }
+  private async loadAssets() {
+    // The footer sphere GLB is Draco-compressed, mirroring the original's
+    // `DRACOLoader().setDecoderPath("/models/")` setup.
+    this.dracoLoader = new DRACOLoader();
+    this.dracoLoader.setDecoderPath(ASSET.draco);
+    const gltfLoader = this.createGltfLoader();
+    const textureLoader = new THREE.TextureLoader();
+
+    const hdr = await new RGBELoader().loadAsync(ASSET.hdr);
+    if (this.destroyed) return;
+    hdr.mapping = THREE.EquirectangularReflectionMapping;
+    this.scene.environment = hdr;
+    this.emitProgress(12);
+
+    await this.createText();
+    if (this.destroyed) return;
+    this.emitProgress(20);
+
+    await this.loadMainScene(gltfLoader);
+    if (this.destroyed) return;
+    this.emitProgress(90);
+
+    await this.loadShardSetup(gltfLoader);
+    if (this.destroyed) return;
+    this.emitProgress(95);
+
+    const [sphereMap, pattern, white] = await Promise.all([
+      textureLoader.loadAsync(ASSET.sphereMap),
+      textureLoader.loadAsync(ASSET.pattern),
+      textureLoader.loadAsync(ASSET.white),
+    ]);
+    if (this.destroyed) return;
+    this.createBackgroundSphere(sphereMap, pattern, white);
+    this.emitProgress(100);
+    this.cb.onReady?.();
   }
 
-  private async loadBackground(): Promise<void> {
-    const loader = new THREE.TextureLoader();
-    try {
-      const [sphereTexture, pattern, white] = await Promise.all([
-        loader.loadAsync(ASSET.sphereTexture),
-        loader.loadAsync(ASSET.patternTexture),
-        loader.loadAsync(ASSET.whiteTexture),
-      ]);
-      sphereTexture.colorSpace = THREE.SRGBColorSpace;
-      sphereTexture.mapping = THREE.EquirectangularReflectionMapping;
-      pattern.colorSpace = THREE.SRGBColorSpace;
-      pattern.wrapS = pattern.wrapT = THREE.RepeatWrapping;
-      pattern.repeat.set(100, 100);
-      white.colorSpace = THREE.SRGBColorSpace;
-      white.wrapS = white.wrapT = THREE.RepeatWrapping;
-      white.repeat.set(100, 100);
+  private async createText() {
+    const font = await new FontLoader().loadAsync(ASSET.font);
+    const material = new THREE.MeshBasicMaterial({
+      color: 0,
+      transparent: true,
+      opacity: 1,
+      side: THREE.DoubleSide,
+    });
+    const shapes = font.generateShapes(TEXT, 3.2);
+    const geometry = new THREE.ShapeGeometry(shapes);
+    geometry.computeBoundingBox();
+    const width = geometry.boundingBox!.max.x - geometry.boundingBox!.min.x;
+    geometry.translate(-0.5 * width, 0, 0);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(-0.1, -1.5, -5);
+    this.scene.add(mesh);
+    this.textMesh = mesh;
 
-      const geometry = new THREE.SphereGeometry(80, 64, 64);
-      // lightMap samples uv1 in three; mirror the uv set.
-      if (geometry.attributes.uv) geometry.setAttribute("uv1", geometry.attributes.uv);
-      const material = new THREE.MeshStandardMaterial({
-        map: sphereTexture,
-        side: THREE.BackSide,
-        lightMap: pattern,
-        lightMapIntensity: 1,
-        envMap: white,
-        envMapIntensity: 1,
-        transparent: false,
-      });
-      const sphere = new THREE.Mesh(geometry, material);
-      const scale = 0.6;
-      sphere.scale.set(scale, scale, scale);
-      this.scene.add(sphere);
-      this.backgroundSphere = sphere;
-    } catch (error) {
-      console.warn("[labs] background textures failed to load", error);
-    }
-    this.cb.onProgress?.(92);
-  }
-
-  private createScrollChoreography(): void {
-    const body = document.body;
-
-    if (this.textMesh) {
-      const text = this.textMesh;
-      this.scrollTriggers.push(
-        ScrollTrigger.create({
-          trigger: body,
+    const ctx = gsap.context(() => {
+      gsap.to(mesh.position, {
+        y: 0,
+        x: -15,
+        ease: "power2.inOut",
+        scrollTrigger: {
+          trigger: "body",
           start: "top top",
           end: "top+=900 top",
           scrub: true,
-          onUpdate: (self) => {
-            text.position.y = THREE.MathUtils.lerp(-1.5, 0, self.progress);
-            text.position.x = THREE.MathUtils.lerp(-0.1, -15, self.progress);
-          },
           onLeave: () => {
-            text.visible = false;
+            mesh.visible = false;
           },
           onEnterBack: () => {
-            text.visible = true;
+            mesh.visible = true;
           },
-        }),
-      );
-    }
-
-    if (this.mixer && this.pausedActions.length) {
-      const actions = this.pausedActions;
-      this.scrollTriggers.push(
-        ScrollTrigger.create({
-          trigger: body,
-          start: "top top",
-          end: "top+=10500 bottom",
-          scrub: true,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            for (const action of actions) action.time = 25 * self.progress;
-            this.cb.onScroll?.(self.progress);
-          },
-        }),
-      );
-    }
-
-    // Jellyfish colour journey (same stops as the original).
-    const stops = [
-      { start: "top top", end: "top+=1000 top", from: this.jelColor.clone(), to: new THREE.Color("#baf6fc"), from2: this.jelColor2.clone(), to2: new THREE.Color("#0061ff") },
-      { start: "top+=2000 top", end: "top+=3000 top", from: new THREE.Color("#baf6fc"), to: new THREE.Color("#fffc41"), from2: new THREE.Color("#0061ff"), to2: new THREE.Color("#fffc41") },
-      { start: "top+=3000 top", end: "top+=4000 top", from: new THREE.Color("#fffc41"), to: this.jelColor.clone(), from2: new THREE.Color("#fffc41"), to2: this.jelColor2.clone() },
-    ];
-    for (const stop of stops) {
-      this.scrollTriggers.push(
-        ScrollTrigger.create({
-          trigger: body,
-          start: stop.start,
-          end: stop.end,
-          scrub: true,
-          onUpdate: (self) => {
-            this.setJelColor(this.colorToHex(stop.from.clone().lerp(stop.to, self.progress)), { fromStop: true });
-            this.setJelColor2(this.colorToHex(stop.from2.clone().lerp(stop.to2, self.progress)), { fromStop: true });
-          },
-        }),
-      );
-    }
+        },
+      });
+    });
+    this.contexts.push(ctx);
   }
 
-  private colorToHex(color: THREE.Color): string {
-    return `#${color.getHexString()}`;
+  private async loadMainScene(loader: GLTFLoader) {
+    const gltf = await loader.loadAsync(ASSET.scene);
+    const root = gltf.scene;
+    this.gltfScene = root;
+
+    const cameraAnchor = root.children[7];
+    const cameraTarget = root.children[0];
+    this.cameraAnchorNode = cameraAnchor;
+    this.cameraTargetNode = cameraTarget;
+    this.anchorPos.copy(cameraAnchor.position);
+    this.targetPos.copy(cameraTarget.position);
+    this.cameraPos.set(0, 0, 200);
+
+    const jelly = root.children[4].children[0];
+    jelly.scale.set(3.4, 3.4, 3.4);
+    this.jellyScale = gsap.timeline({ paused: true });
+    this.jellyScale.fromTo(
+      jelly.scale,
+      { x: 3.4, y: 3.4, z: 3.4 },
+      { x: 6.185419082641602, y: 6.185419082641602, z: 6.185419082641602, ease: "none" },
+    );
+
+    const inner = jelly.children[0] as THREE.Mesh;
+    inner.material = this.jellyMaterial!;
+    this.jellyInnerMesh = inner;
+    const outer = jelly.children[1] as THREE.Mesh;
+    const outerMaterial = outer.material as THREE.MeshPhysicalMaterial;
+    outerMaterial.color = new THREE.Color(this.colors.jelColor2).convertLinearToSRGB();
+    this.jellyOuterMaterial = outerMaterial;
+
+    this.scene.add(root);
+
+    if (gltf.animations.length) {
+      this.mixer = new THREE.AnimationMixer(root);
+      for (let i = 0; i < gltf.animations.length; i++) {
+        if (i === 2) continue;
+        const action = this.mixer.clipAction(gltf.animations[i]);
+        this.clipActions.push(action);
+        action.reset().play();
+        action.paused = true;
+      }
+      this.jellyAction = this.mixer.clipAction(gltf.animations[2]);
+      this.jellyAction.reset().play();
+      this.jellyAction.paused = false;
+    }
+
+    const scrollCtx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: "body",
+        start: "top top",
+        end: "top+=10500 bottom",
+        scrub: true,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          const time = 25 * self.progress;
+          for (const action of this.clipActions) action.time = time;
+          this.mixer?.update(this.clock.getDelta());
+          this.cb.onScrollProgress?.(self.progress);
+        },
+      });
+    });
+    this.contexts.push(scrollCtx);
+
+    // colour choreography across the first four screens
+    const colorCtx = gsap.context(() => {
+      const tl = gsap.timeline();
+      tl.fromTo(
+        outerMaterial,
+        {},
+        {
+          scrollTrigger: {
+            trigger: "body",
+            start: "top top",
+            end: "top+=1000 top",
+            scrub: true,
+            onUpdate: (self) => this.setScrollColors(
+              this.colors.jelColor,
+              "#baf6fc",
+              this.colors.jelColor2,
+              "#0061ff",
+              self.progress,
+            ),
+          },
+        },
+      )
+        .fromTo(
+          outerMaterial,
+          {},
+          {
+            scrollTrigger: {
+              trigger: "body",
+              start: "top+=2000 top",
+              end: "top+=3000 top",
+              scrub: true,
+              onUpdate: (self) => this.setScrollColors(
+                "#baf6fc",
+                "#fffc41",
+                "#0061ff",
+                "#fffc41",
+                self.progress,
+              ),
+            },
+          },
+        )
+        .fromTo(
+          outerMaterial,
+          {},
+          {
+            scrollTrigger: {
+              trigger: "body",
+              start: "top+=3000 top",
+              end: "top+=4000 top",
+              scrub: true,
+              onUpdate: (self) => this.setScrollColors(
+                "#fffc41",
+                this.colors.jelColor,
+                "#fffc41",
+                this.colors.jelColor2,
+                self.progress,
+              ),
+            },
+          },
+        );
+    });
+    this.contexts.push(colorCtx);
+
+    for (const work of root.children[1].children) {
+      this.works.push(work);
+      setTimeout(() => {
+        work.visible = false;
+      }, 500);
+      const glass = work.children[0] as THREE.Mesh;
+      const material = this.createWorksMaterial();
+      glass.material = material;
+      this.worksMeshes.push(glass);
+      this.worksMaterials.push(material);
+      const decal = work.children[1] as THREE.Mesh;
+      const decalMaterial = decal.material as THREE.MeshBasicMaterial;
+      decalMaterial.transparent = true;
+      if (decalMaterial.map) {
+        const map = decalMaterial.map;
+        gsap.fromTo(
+          map.offset,
+          { x: 0 },
+          { x: 2 * Math.PI, duration: 120, repeat: -1, ease: "none" },
+        );
+      }
+    }
+    const lastWork = root.children[1].children[3] as THREE.Object3D;
+    if (lastWork?.children[1]) {
+      const mat = (lastWork.children[1] as THREE.Mesh).material as THREE.Material;
+      mat.side = THREE.DoubleSide;
+    }
+
+    for (const word of root.children[5].children) {
+      this.words.push(word);
+      word.visible = false;
+      (word as THREE.Mesh).material = new THREE.MeshBasicMaterial({
+        wireframe: false,
+        color: 0,
+        side: THREE.DoubleSide,
+      });
+    }
+
+    this.footerLogo = root.children[8];
+    this.footerLogoAnchor.set(
+      this.footerLogo.position.x - 0.3,
+      this.footerLogo.position.y,
+      this.footerLogo.position.z - 1,
+    );
+    (this.footerLogo as THREE.Mesh).material = new THREE.MeshStandardMaterial({
+      color: 0xc0c0c0,
+      roughness: 0.1,
+      metalness: 1,
+    });
+    this.footerLogo.visible = false;
+
+    root.children[6].scale.set(
+      root.children[6].scale.x * 1.2,
+      root.children[6].scale.y * 1.2,
+      root.children[6].scale.z * 1.2,
+    );
   }
 
-  // ------------------------------------------------------------------ intro
+  private setScrollColors(fromA: string, toA: string, fromB: string, toB: string, progress: number) {
+    if (!this.jellyMaterial || !this.jellyOuterMaterial) return;
+    const a = new THREE.Color(fromA).convertLinearToSRGB().lerp(new THREE.Color(toA).convertLinearToSRGB(), progress);
+    const b = new THREE.Color(fromB).convertLinearToSRGB().lerp(new THREE.Color(toB).convertLinearToSRGB(), progress);
+    this.jellyMaterial.color = a;
+    this.jellyOuterMaterial.color = b;
+  }
 
-  /** Called after the hold-to-enter progress completes. */
-  enter(): void {
-    const target = this.cameraTarget;
-    this.rig.position.copy(target);
+  private async loadShardSetup(loader: GLTFLoader) {
+    this.world.gravity.set(0, 2, 0);
+    const half = await loader.loadAsync(ASSET.half);
+    half.scene.scale.set(3, 3, 3);
+    half.scene.position.set(0, 0, 0);
+    half.scene.visible = false;
+    const halfClone = half.scene.clone();
+    this.scene.add(half.scene);
 
-    const desired = this.cameraAnchor.clone().sub(target);
-    if (desired.length() < 0.001 || desired.length() > 120) desired.set(0, 0, 20);
+    const seg = await loader.loadAsync(ASSET.seg);
+    const geometry = (halfClone.children[0] as THREE.Mesh).geometry;
+    geometry.computeVertexNormals();
+    const position = geometry.attributes.position.array as ArrayLike<number>;
+    const index = geometry.index ? (geometry.index.array as ArrayLike<number>) : undefined;
 
-    const camera = this.camera;
-    gsap.to(camera.position, {
-      x: desired.x,
-      y: desired.y,
-      z: desired.z,
-      duration: this.reducedMotion ? 0.01 : 2,
+    const q = new THREE.Vector3();
+    const p1 = new THREE.Vector3();
+    const p2 = new THREE.Vector3();
+    const normal = new THREE.Vector3();
+
+    const count = index ? index.length : position.length / 3;
+    for (let i = 0; i < count; i += 3) {
+      for (let v = 0; v < 3; v++) {
+        const offset = index ? index[i + v] * 3 : (i + v) * 3;
+        if (v === 0) q.fromArray(position, offset);
+        if (v === 1) p1.fromArray(position, offset);
+        if (v === 2) p2.fromArray(position, offset);
+      }
+      normal.crossVectors(p1.clone().sub(q), p2.clone().sub(q)).normalize();
+      const center = new THREE.Vector3().addVectors(q, p1).add(p2).divideScalar(1);
+      const edgeA = q.distanceTo(p1);
+      const edgeB = p1.distanceTo(p2);
+      const edgeC = p2.distanceTo(q);
+      const maxEdge = Math.max(edgeA, edgeB, edgeC) * 0.5;
+      const minEdge = Math.min(edgeA, edgeB, edgeC) * 0.5;
+
+      const shard = seg.scene.clone();
+      (shard.children[0] as THREE.Mesh).material = this.shardMaterial;
+      shard.scale.set(2.2, 2.2, 2.2);
+      shard.lookAt(normal.clone().add(center));
+
+      if (i % 2 === 0) {
+        this.scene.add(shard);
+        const body = new CANNON.Body({
+          mass: 0.8,
+          angularDamping: 0.1,
+          linearDamping: 0.9,
+          sleepSpeedLimit: 0.1,
+          linearFactor: new CANNON.Vec3(1, 1, 1),
+          fixedRotation: false,
+          sleepTimeLimit: 1,
+          shape: new CANNON.Box(new CANNON.Vec3(maxEdge * 1.4, minEdge * 2, 0.07)),
+        });
+        body.position.set(
+          center.x * 5 + (Math.random() * 10 - 5),
+          center.y * 5 + (Math.random() * 10 - 5),
+          center.z * 5 + (Math.random() * 10 - 5),
+        );
+        this.world.addBody(body);
+        this.shards.push({
+          mesh: shard,
+          body,
+          attractor: center.clone(),
+          restQuaternion: shard.quaternion.clone(),
+          scatter: new THREE.Vector3(
+            center.x / 2 + (Math.random() * 10 - 5),
+            center.y / 2 + (Math.random() * 10 - 5),
+            center.z / 2 + (Math.random() * 10 - 5),
+          ),
+        });
+      }
+    }
+
+    this.holdSphere = new CANNON.Body({
+      mass: 0,
+      position: new CANNON.Vec3(0, 0, 0),
+      shape: new CANNON.Sphere(2.81),
+    });
+    this.world.addBody(this.holdSphere);
+    this.attractStrength = 40;
+    setTimeout(() => {
+      if (this.destroyed) return;
+      this.attractStrength = 20;
+      for (const { body } of this.shards) this.setMass(body, 5);
+    }, 1300);
+    setTimeout(() => {
+      if (this.destroyed) return;
+      for (const { body } of this.shards) this.setMass(body, 2);
+    }, 2600);
+
+    // pointer attractor
+    const pointerGeometry = new THREE.SphereGeometry(0.7, 32, 32);
+    this.pointerMesh = new THREE.Mesh(pointerGeometry, new THREE.MeshBasicMaterial({ visible: false }));
+    this.pointerShape = new CANNON.Sphere(0.7);
+    this.pointerBody = new CANNON.Body({ mass: 0 });
+    this.pointerBody.addShape(this.pointerShape);
+    this.world.addBody(this.pointerBody);
+
+    this.halfMesh = half.scene;
+  }
+
+  private halfMesh: THREE.Object3D | null = null;
+
+  private createBackgroundSphere(
+    sphereMap: THREE.Texture,
+    pattern: THREE.Texture,
+    white: THREE.Texture,
+  ) {
+    sphereMap.mapping = THREE.EquirectangularReflectionMapping;
+    sphereMap.colorSpace = THREE.SRGBColorSpace;
+    pattern.mapping = THREE.EquirectangularReflectionMapping;
+    pattern.colorSpace = THREE.SRGBColorSpace;
+    pattern.wrapS = THREE.RepeatWrapping;
+    pattern.wrapT = THREE.RepeatWrapping;
+    pattern.repeat.set(100, 100);
+    white.mapping = THREE.EquirectangularReflectionMapping;
+    white.colorSpace = THREE.SRGBColorSpace;
+    white.wrapS = THREE.RepeatWrapping;
+    white.wrapT = THREE.RepeatWrapping;
+    white.repeat.set(100, 100);
+
+    const geometry = new THREE.SphereGeometry(80, 64, 64);
+    const material = new THREE.MeshStandardMaterial({
+      map: sphereMap,
+      side: THREE.BackSide,
+      lightMap: pattern,
+      lightMapIntensity: 1,
+      envMap: white,
+      envMapIntensity: 1,
+      transparent: false,
+    });
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.scale.set(0.3, 0.3, 0.3);
+    this.scene.add(mesh);
+    this.bgSphere = mesh;
+  }
+
+  /** Fired by the preloader START button. */
+  showScene() {
+    if (this.introStarted) return;
+    this.introStarted = true;
+    this.cb.onLockScroll?.(true);
+
+    gsap.to(this.host, { opacity: 1, duration: 0.5, delay: 0.5, ease: "none" });
+    if (this.bgSphere) {
+      gsap.to(this.bgSphere.scale, { x: 1, y: 1, z: 1, duration: 2, delay: 0.5, ease: "power2.inOut" });
+    }
+    gsap.to(this.cameraPos, {
+      x: this.anchorPos.x,
+      y: this.anchorPos.y,
+      z: this.anchorPos.z,
+      duration: 2,
+      delay: 0.5,
       ease: "power2.inOut",
       onComplete: () => {
-        camera.lookAt(0, 0, 0);
-        for (const item of this.works) item.visible = true;
-        for (const item of this.words) item.visible = true;
+        this.cameraArrived = true;
+        for (const work of this.works) work.visible = true;
+        for (const word of this.words) word.visible = true;
+        this.cb.onSceneStartingPosition?.();
       },
     });
   }
 
-  /** Called when the user leaves the intro overlay. */
-  setSceneVisibleOnCanvas(visible: boolean): void {
-    this.host.style.opacity = visible ? "1" : "0";
+  startProgress() {
+    if (this.finished) return;
+    this.holdActive = true;
+    for (const { body } of this.shards) this.setMass(body, 5);
+    if (this.holdSphere) {
+      gsap.to((this.holdSphere.shapes[0] as CANNON.Sphere), {
+        radius: 1,
+        duration: 1,
+        ease: "power2.out",
+      });
+    }
+    this.world.gravity.set(0, 0.2, 0);
+    this.attractStrength = -20;
   }
 
-  // -------------------------------------------------------------- live edits
-
-  setJelColor(hex: string, options: { fromStop?: boolean } = {}): void {
-    if (!options.fromStop) this.jelColor.set(hex);
-    this.jellyIn?.material.color.set(hex);
-    if (this.jellyIn?.material) this.jellyIn.material.attenuationColor.set(hex);
+  stopProgress() {
+    if (this.finished) return;
+    this.holdActive = false;
+    for (const { body } of this.shards) this.setMass(body, 1.5);
+    if (this.holdSphere) {
+      gsap.to((this.holdSphere.shapes[0] as CANNON.Sphere), {
+        radius: 2.81,
+        duration: 1,
+        ease: "power2.out",
+      });
+    }
+    this.world.gravity.set(0, 2, 0);
+    this.attractStrength = 20;
   }
 
-  setJelColor2(hex: string, options: { fromStop?: boolean } = {}): void {
-    if (!options.fromStop) this.jelColor2.set(hex);
-    this.jellyOut?.material.color.set(hex);
-    if (this.jellyOut?.material) this.jellyOut.material.attenuationColor.set(hex);
+  setHoldProgress(progress: number) {
+    this.jellyScale?.progress(progress);
   }
 
-  setJelOpacity(value: number): void {
-    this.jelOpacity = value;
-    if (this.jellyIn?.material) this.jellyIn.material.opacity = value;
-    if (this.jellyOut?.material) this.jellyOut.material.opacity = value;
+  finishProgress() {
+    if (this.finished) return;
+    this.finished = true;
+    this.worksMode = true;
+    this.jellyScale?.progress(1);
+    for (const { body } of this.shards) this.setMass(body, 1.5);
+    if (this.pointerBody) this.world.removeBody(this.pointerBody);
+    if (this.holdSphere) this.world.removeBody(this.holdSphere);
+    this.world.gravity.set(0, 8, -10);
+    this.attractStrength = -100;
+
+    this.cb.onFinishProgress?.();
+
+    const state = { value: -100, gravityY: 8, gravityZ: -10 };
+    gsap.to(state, {
+      duration: 3,
+      value: 0,
+      gravityY: 0,
+      gravityZ: 0,
+      ease: "power2.out",
+      onUpdate: () => {
+        this.attractStrength = state.value;
+        this.world.gravity.set(0, state.gravityY, state.gravityZ);
+      },
+      onComplete: () => {
+        this.introStarted = false;
+        this.world.gravity.set(0, 2, 0);
+        for (const { body, mesh } of this.shards) {
+          this.world.removeBody(body);
+          gsap.fromTo(
+            mesh.position,
+            { x: mesh.position.x, y: mesh.position.y, z: mesh.position.z },
+            {
+              x: mesh.position.x + Math.random() * 2 + 1,
+              y: mesh.position.y + Math.random() * 2 + 1,
+              z: mesh.position.z + Math.random() * 2 + 1,
+              duration: 15,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut",
+            },
+          );
+        }
+        void this.createFooterSpheres();
+      },
+    });
   }
 
-  setJelReflectivity(value: number): void {
-    this.jelReflectivity = value;
-    this.applyReflectivity();
+  private async createFooterSpheres() {
+    if (this.footerReady) return;
+    this.footerReady = true;
+
+    const badgeGeometry = new THREE.SphereGeometry(20, 12, 1, 1);
+    const badgeMaterial = new THREE.MeshBasicMaterial({ color: 0 });
+    this.footerBadge = new THREE.Mesh(badgeGeometry, badgeMaterial);
+    this.footerBadge.position.copy(this.footerLogoAnchor);
+    this.footerBadge.visible = false;
+    this.scene.add(this.footerBadge);
+
+    const loader = this.createGltfLoader();
+    const gltf = await loader.loadAsync(ASSET.footerSphere);
+
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: "body",
+        start: "top+=7000 top",
+        end: "top+=10000 bottom",
+        onEnter: () => {
+          this.footerScrolled = true;
+        },
+        onLeaveBack: () => {
+          this.footerScrolled = false;
+        },
+      });
+    });
+    this.contexts.push(ctx);
+
+    for (let i = 0; i < 40; i++) {
+      const scale = [0.95, 0.8, 0.75, 0.6][Math.floor(Math.random() * 4)];
+      const mesh = gltf.scene.clone();
+      mesh.position.set(
+        this.footerLogoAnchor.x + (Math.random() * 10 - 5),
+        this.footerLogoAnchor.y + (Math.random() * 10 - 5),
+        this.footerLogoAnchor.z + (Math.random() * 10 - 5),
+      );
+      mesh.rotation.set(1, 0, 0);
+      mesh.scale.set(scale * 12.5, scale * 12.5, scale * 12.5);
+      this.scene.add(mesh);
+
+      const body = new CANNON.Body({
+        mass: 0.5,
+        angularDamping: 0.1,
+        linearDamping: 0.65,
+        fixedRotation: false,
+        shape: new CANNON.Sphere(scale),
+      });
+      body.position.set(
+        this.footerLogoAnchor.x + (Math.random() * 10 - 5),
+        this.footerLogoAnchor.y + (Math.random() * 10 - 5),
+        this.footerLogoAnchor.z + (Math.random() * 10 - 5),
+      );
+      this.world.addBody(body);
+      this.footerBalls.push({ mesh, body });
+    }
+
+    const box = new CANNON.Body({
+      mass: 0,
+      angularDamping: 0.1,
+      linearDamping: 0.65,
+      fixedRotation: true,
+      shape: new CANNON.Box(new CANNON.Vec3(2.6, 0.4, 0.2)),
+    });
+    box.position.set(this.footerLogoAnchor.x, this.footerLogoAnchor.y, this.footerLogoAnchor.z + 1);
+    this.world.addBody(box);
+
+    const colliderShape = new CANNON.Sphere(2.2);
+    this.footerCollider = new CANNON.Body({ mass: 0 });
+    this.footerCollider.addShape(colliderShape);
+    this.world.addBody(this.footerCollider);
   }
 
-  // ------------------------------------------------------------------- loop
-
-  private startLoop(): void {
-    const tick = (): void => {
-      if (this.disposed) return;
-      const delta = this.clock.getDelta();
-      this.mixer?.update(delta);
-      this.updateHover();
-      if (this.backgroundSphere) this.backgroundSphere.rotation.y += delta * 0.01;
-      this.renderer.render(this.scene, this.camera);
-      this.frameId = requestAnimationFrame(tick);
-    };
-    this.frameId = requestAnimationFrame(tick);
+  private setMass(body: CANNON.Body, mass: number) {
+    body.mass = mass;
+    body.updateMassProperties();
   }
 
-  private updateHover(): void {
-    if (!this.model || this.reducedMotion) return;
-    this.raycaster.setFromCamera(this.pointer, this.camera);
-    const shapes = this.works.filter((child) => (child as THREE.Mesh).isMesh);
-    const hits = this.raycaster.intersectObjects(shapes, true);
-    if (hits.length > 0) {
-      const object = hits[0]!.object;
-      if (this.hovered !== object) {
-        this.hovered = object;
-        this.cb.onCursor?.("View<br>Case");
+  // ---------------------------------------------------------------- loop
+
+  private tick = () => {
+    if (this.destroyed) return;
+    const delta = this.clock.getDelta();
+    const elapsed = this.clock.elapsedTime;
+
+    // After the intro the camera rides the GLB's animated camera anchor and looks at
+    // its animated target node, exactly like the original OrbitControls setup.
+    if (this.cameraArrived && this.cameraAnchorNode && this.cameraTargetNode) {
+      this.cameraPos.copy(this.cameraAnchorNode.position);
+      this.targetPos.copy(this.cameraTargetNode.position);
+    }
+    if (this.cameraArrived || this.cameraPos.z > 0) this.updateCamera();
+
+    if (this.introStarted) this.updateIntroPhysics();
+    if (this.footerReady && !this.introStarted) this.updateFooterPhysics();
+
+    this.mixer?.update(delta);
+
+    if (this.jellyMaterial) this.jellyMaterial.time = elapsed;
+    if (this.jellyInnerMesh) this.renderJellyPass();
+    if (this.worksMode) this.renderWorksPass();
+    else this.renderShardPass();
+
+    this.updateWorksHover();
+
+    this.renderer.render(this.scene, this.camera);
+  };
+
+  private updateCamera() {
+    const euler = new THREE.Euler(this.swayX, this.swayY, 0, "YXZ");
+    this.camera.position.copy(this.cameraPos).applyEuler(euler);
+    this.camera.lookAt(this.targetPos);
+  }
+
+  private updateIntroPhysics() {
+    // attractor force
+    for (let i = 0; i < this.shards.length; i++) {
+      const shard = this.shards[i];
+      const target = this.holdActive ? shard.scatter : shard.attractor;
+      const force = new CANNON.Vec3(target.x, target.y, target.z);
+      const dir = force.vsub(shard.body.position);
+      dir.normalize();
+      dir.scale(this.attractStrength, dir);
+      const q = new CANNON.Quaternion().copy(shard.body.quaternion).slerp(
+        new CANNON.Quaternion(
+          shard.restQuaternion.x,
+          shard.restQuaternion.y,
+          shard.restQuaternion.z,
+          shard.restQuaternion.w,
+        ),
+        0.4,
+      );
+      shard.body.quaternion.copy(q);
+      shard.body.applyForce(dir);
+    }
+
+    // pointer attractor follows the shard sphere
+    if (this.pointerBody && this.pointerShape) {
+      this.raycaster.setFromCamera(this.pointer, this.camera);
+      const hits = this.halfMesh ? this.raycaster.intersectObject(this.halfMesh, true) : [];
+      if (hits.length > 0) {
+        if (!this.pointerOnBall) {
+          this.pointerOnBall = true;
+          this.cb.onCursor?.("Click<br> and hold", "none");
+        }
+        const point = hits[0].point;
+        this.pointerBody.position.set(point.x, point.y, point.z);
+      } else if (this.pointerOnBall) {
+        this.pointerOnBall = false;
+        this.pointerBody.position.set(0, 0, 0);
+        this.cb.onCursor?.("", "none");
       }
-    } else if (this.hovered) {
-      this.hovered = null;
-      this.cb.onCursor?.("");
+    }
+
+    this.world.step(1 / 60);
+
+    for (const { mesh, body } of this.shards) {
+      mesh.position.copy(body.position as unknown as THREE.Vector3);
+      mesh.quaternion.copy(body.quaternion as unknown as THREE.Quaternion);
     }
   }
 
-  // ---------------------------------------------------------------- cleanup
+  /**
+   * Works hover: the original raycasts the works' glass meshes every frame from
+   * the pointer (screen centre until the first mousemove), growing the hovered
+   * work to 12000 (from 10000), raising its distortion and swapping the cursor
+   * to "View Case".
+   */
+  private updateWorksHover() {
+    if (this.worksMeshes.length === 0) return;
+    if (!this.works[0]?.visible) return;
+    this.raycaster.setFromCamera(this.pointer, this.camera);
+    const hits = this.raycaster.intersectObjects(this.worksMeshes, false);
+    if (hits.length > 0) {
+      if (this.hoveredWork) return;
+      const work = hits[0].object.parent as THREE.Object3D;
+      const material = (hits[0].object as THREE.Mesh).material as TransmissionMaterial;
+      this.hoveredWork = work;
+      this.cb.onCursor?.("View<br> Case", "none");
+      gsap.to(work.scale, { x: 12000, y: 12000, z: 12000, duration: 0.5, ease: "power2.out" });
+      gsap.to(material.uniforms.distortion, { value: 15, duration: 0.5, ease: "power2.out" });
+    } else if (this.hoveredWork) {
+      const work = this.hoveredWork;
+      const material = (work.children[0] as THREE.Mesh).material as TransmissionMaterial;
+      this.hoveredWork = null;
+      this.cb.onCursor?.("", "none");
+      gsap.to(work.scale, { x: 10000, y: 10000, z: 10000, duration: 0.5, ease: "power2.out" });
+      gsap.to(material.uniforms.distortion, { value: 0, duration: 0.5, ease: "power2.out" });
+    }
+  }
 
-  dispose(): void {
-    this.disposed = true;
-    if (this.frameId !== null) cancelAnimationFrame(this.frameId);
+  private updateFooterPhysics() {
+    if (this.footerBadge && this.raycaster) {
+      this.raycaster.setFromCamera(this.pointer, this.camera);
+      const hits = this.raycaster.intersectObject(this.footerBadge, true);
+      if (hits.length > 0 && this.footerCollider) {
+        const point = hits[0].point;
+        this.footerCollider.position.set(point.x, point.y, point.z);
+      }
+    }
+
+    if (this.introStarted || !this.footerScrolled) return;
+    this.world.step(1 / 60);
+    for (const { mesh, body } of this.footerBalls) {
+      const force = new CANNON.Vec3(
+        this.footerLogoAnchor.x,
+        this.footerLogoAnchor.y,
+        this.footerLogoAnchor.z,
+      );
+      const dir = force.vsub(body.position);
+      dir.normalize();
+      dir.scale(15, dir);
+      body.applyForce(dir);
+      mesh.position.copy(body.position as unknown as THREE.Vector3);
+      mesh.quaternion.copy(body.quaternion as unknown as THREE.Quaternion);
+    }
+  }
+
+  // ------------------------------------------------------- transmission
+
+  private renderJellyPass() {
+    const mesh = this.jellyInnerMesh;
+    const material = this.jellyMaterial;
+    if (!mesh || !material) return;
+    const previousTone = this.renderer.toneMapping;
+    const previousSide = material.side;
+    this.renderer.toneMapping = THREE.NoToneMapping;
+
+    mesh.material = this.discard;
+
+    // backside buffer
+    this.renderer.setRenderTarget(this.rtJellyBack);
+    this.renderer.render(this.scene, this.camera);
+
+    mesh.material = material;
+    material.buffer = this.rtJellyBack.texture;
+    material.thickness = 1.5;
+    material.side = THREE.BackSide;
+
+    this.renderer.setRenderTarget(this.rtJelly);
+    this.renderer.render(this.scene, this.camera);
+
+    mesh.material = material;
+    material.thickness = 5;
+    material.side = previousSide;
+    material.buffer = this.rtJelly.texture;
+
+    this.renderer.setRenderTarget(null);
+    this.renderer.toneMapping = previousTone;
+  }
+
+  private renderShardPass() {
+    if (this.shards.length === 0) return;
+    const discardTarget = this.shards[0];
+    const original = discardTarget.mesh.children[0] as THREE.Mesh;
+    const originalMaterial = original.material;
+    const previousTone = this.renderer.toneMapping;
+    this.renderer.toneMapping = THREE.NoToneMapping;
+
+    original.material = this.discard;
+    this.renderer.setRenderTarget(this.rtShard);
+    this.renderer.render(this.scene, this.camera);
+    original.material = this.shardMaterial;
+
+    this.shardMaterial.time = this.clock.elapsedTime;
+    this.shardMaterial.thickness = 1.3;
+    this.shardMaterial.buffer = this.rtShard.texture;
+    void originalMaterial;
+
+    this.renderer.setRenderTarget(null);
+    this.renderer.toneMapping = previousTone;
+  }
+
+  private renderWorksPass() {
+    if (this.works.length === 0) return;
+    const previousTone = this.renderer.toneMapping;
+    this.renderer.toneMapping = THREE.NoToneMapping;
+
+    for (const mesh of this.worksMeshes) mesh.material = this.discard;
+    this.renderer.setRenderTarget(this.rtWorks);
+    this.renderer.render(this.scene, this.camera);
+
+    const elapsed = this.clock.elapsedTime;
+    for (let i = 0; i < this.worksMeshes.length; i++) {
+      const mesh = this.worksMeshes[i];
+      const material = this.worksMaterials[i];
+      material.time = elapsed;
+      material.thickness = 0.08;
+      material.buffer = this.rtWorks.texture;
+      mesh.material = material;
+    }
+
+    this.renderer.setRenderTarget(null);
+    this.renderer.toneMapping = previousTone;
+  }
+
+  // -------------------------------------------------------------- input
+
+  private onMouseMove = (event: MouseEvent) => {
+    const isDesktop = window.innerWidth > 1024;
+    const nx = (event.clientX / window.innerWidth) * 2 - 1;
+    const ny = -(event.clientY / window.innerHeight) * 2 + 1;
+    this.pointer.set(nx, ny);
+    if (isDesktop) {
+      this.swayYTo?.(nx / 30);
+      this.swayXTo?.(-ny / 30);
+    }
+  };
+
+  private onResize = () => {
+    this.camera.aspect = window.innerWidth / window.innerHeight;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+  };
+
+  private emitProgress(value: number) {
+    this.cb.onProgress?.(value);
+  }
+
+  // ---------------------------------------------------------- customiser
+
+  setJelColor(value: string) {
+    this.colors.jelColor = value;
+    if (this.jellyMaterial) {
+      this.jellyMaterial.color = new THREE.Color(value).convertLinearToSRGB();
+    }
+  }
+
+  setJelColor2(value: string) {
+    this.colors.jelColor2 = value;
+    if (this.jellyOuterMaterial) {
+      this.jellyOuterMaterial.color = new THREE.Color(value).convertLinearToSRGB();
+    }
+  }
+
+  setJelOpacity(value: number) {
+    if (this.jellyOuterMaterial) this.jellyOuterMaterial.opacity = value;
+  }
+
+  setJelReflectivity(value: number) {
+    if (this.jellyMaterial) this.jellyMaterial.reflectivity = value;
+  }
+
+  dispose() {
+    this.destroyed = true;
+    gsap.ticker.remove(this.tick);
     window.removeEventListener("resize", this.onResize);
-    window.removeEventListener("pointermove", this.onPointerMove);
-    for (const trigger of this.scrollTriggers) trigger.kill();
-    this.scrollTriggers = [];
-    this.mixer?.stopAllAction();
-    this.scene.traverse((object) => {
-      const mesh = object as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      mesh.geometry?.dispose();
-      const material = mesh.material;
-      if (Array.isArray(material)) material.forEach((m) => m.dispose());
-      else material?.dispose();
-    });
+    window.removeEventListener("mousemove", this.onMouseMove);
+    for (const ctx of this.contexts) ctx.revert();
+    this.dracoLoader?.dispose();
     this.renderer?.dispose();
-    this.renderer?.domElement.remove();
+    if (this.renderer?.domElement.parentElement === this.host) {
+      this.host.removeChild(this.renderer.domElement);
+    }
   }
 }

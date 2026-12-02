@@ -1749,3 +1749,23 @@ input {
   position: relative;
   min-height: 100vh;
 }
+
+/* Keep the decorative webgl scene free of the dev-tools badge in screenshots. */
+nextjs-portal {
+  display: none !important;
+}
+
+/* Taojia's global theme paints a dark body; the immersive landing sits on the
+   original light gradient from <html>. */
+body.index-page-body {
+  background: transparent;
+  color: #000;
+  font-family: "Source Sans Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+}
+html.labs-html {
+  background: linear-gradient(0deg, #b4cbf5, #f7faff),
+    linear-gradient(0deg, #96bbff, #edf4ff),
+    linear-gradient(0deg, #b4cbf5, #fff 111.72%);
+  background-attachment: fixed;
+}
