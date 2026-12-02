@@ -7,6 +7,7 @@ export interface Env {
   MANDATE_BOOK: DurableObjectNamespace;
   NEGOTIATION: DurableObjectNamespace;
   HOUSE: DurableObjectNamespace;
+  SCHEDULER: DurableObjectNamespace;
 
   // Non-secret vars
   ENVIRONMENT: string;

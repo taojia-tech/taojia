@@ -34,7 +34,7 @@ NONCE_TTL_SECONDS = "300"
 [[d1_databases]]
 binding = "DB"
 database_name = "taojia"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "4f4ca95c-6557-42e3-904c-714aa5cd67e7"
 migrations_dir = "migrations"
 
 # ---------------------------------------------------------------------------
@@ -52,15 +52,24 @@ class_name = "Negotiation"
 name = "HOUSE"
 class_name = "House"
 
+[[durable_objects.bindings]]
+name = "SCHEDULER"
+class_name = "Scheduler"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["MandateBook", "Negotiation", "House"]
 
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Scheduler"]
+
 # ---------------------------------------------------------------------------
-# Cron triggers: price feed every minute, chain indexer every five minutes.
+# Scheduling: the Cloudflare free plan allows only 5 Cron Triggers per account
+# and this account is already at the limit. Instead the Scheduler Durable Object
+# runs a self-rescheduling alarm (price every minute, indexer every 5 minutes).
+# No [triggers] block on purpose.
 # ---------------------------------------------------------------------------
-[triggers]
-crons = ["* * * * *", "*/5 * * * *"]
 
 [observability]
 enabled = true

@@ -20,8 +20,9 @@ import { runIndexerCron } from "./cron/indexer";
 import { MandateBook } from "./do/mandate-book";
 import { Negotiation } from "./do/negotiation";
 import { House } from "./do/house";
+import { Scheduler } from "./do/scheduler";
 
-export { MandateBook, Negotiation, House };
+export { MandateBook, Negotiation, House, Scheduler };
 
 export const CRON_PRICE = "* * * * *";
 export const CRON_INDEXER = "*/5 * * * *";
@@ -58,6 +59,12 @@ function withCors(request: Request, env: Env, response: Response): Response {
   });
 }
 
+/** Arm the self-rescheduling scheduler DO on first traffic (idempotent). */
+async function ensureScheduler(env: Env): Promise<void> {
+  const stub = env.SCHEDULER.get(env.SCHEDULER.idFromName("singleton"));
+  await stub.fetch("https://scheduler/ensure");
+}
+
 async function handleFetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   try {
     if (request.method === "OPTIONS") {
@@ -79,6 +86,10 @@ async function handleFetch(request: Request, env: Env, ctx: ExecutionContext): P
     }
 
     const url = new URL(request.url);
+
+    // Arm the self-rescheduling scheduler DO (replaces Cron Triggers; free-plan limit).
+    ctx.waitUntil(ensureScheduler(env).catch(() => undefined));
+
     const response = await router({ request, env, ctx, url, params: {} });
     return withCors(request, env, response);
   } catch (error) {
