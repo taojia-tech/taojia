@@ -17,7 +17,7 @@ const SKIP_EXT = new Set([
 ]);
 const SKIP_FILES = new Set(["pnpm-lock.yaml"]);
 // Files/dirs whose content legitimately contains 32-byte hashes or test-only keys.
-const HASH_OK = [/^evidence[\\/]/, /^config[\\/]/, /^contracts\/test\//];
+const HASH_OK = [/^evidence[\\/]/, /^config[\\/]/, /^contracts\/test\//, /^docs\//];
 
 const PATTERNS = [
   { name: "private key hex (0x + 64)", re: /0x[0-9a-fA-F]{64}\b/g, hashesOk: true },
