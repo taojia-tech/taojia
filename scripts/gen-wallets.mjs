@@ -57,12 +57,13 @@ function upsertEnv(file, exampleFile, map) {
 const w = store.wallets;
 
 upsertEnv(join(ROOT, "contracts", ".env"), join(ROOT, "contracts", ".env.example"), {
-  RPC_URL_MAINNET: "https://rpc.mainnet.chain.robinhood.com",
-  RPC_URL_TESTNET: "https://rpc.testnet.chain.robinhood.com",
+  RH_MAINNET_RPC_PRIMARY: "https://rpc.mainnet.chain.robinhood.com",
+  RH_TESTNET_RPC_PRIMARY: "https://rpc.testnet.chain.robinhood.com",
   DEPLOYER_PRIVATE_KEY: w.mainnetDeployer.privateKey,
-  TESTNET_DEPLOYER_PRIVATE_KEY: w.testnetDeployer.privateKey,
-  TREASURY_ADDRESS: w.treasury.address,
-  USDG_ADDRESS: "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+  RH_MAINNET_DEPLOYER_PRIVATE_KEY: w.mainnetDeployer.privateKey,
+  RH_TESTNET_DEPLOYER_PRIVATE_KEY: w.testnetDeployer.privateKey,
+  TAOJIA_TREASURY: w.treasury.address,
+  TAOJIA_USDG: "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
 });
 
 // Auto-generate the two non-external secrets; leave GEMINI_KEYS for the owner.

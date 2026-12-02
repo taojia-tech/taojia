@@ -593,7 +593,17 @@ Deviasi yang diterapkan (memakai hak "sesuaikan bila lebih baik"):
 - Bug OpenNext↔Next 15.5 (`Dynamic require middleware-manifest.json`) diatasi dengan patch kecil `apps/web/scripts/patch-next-middleware.mjs` (aman karena app tidak punya middleware).
 - Catatan akses: DNS ISP (XL) memblok `workers.dev`; buka lewat VPN/DoH — bukan masalah deploy.
 
-Belum bisa dikerjakan tanpa pemilik: isi secret Worker, deploy testnet + 1 deal (langkah 6), uji live kunci Gemini (langkah 7), deploy mainnet (langkah 11), beta (langkah 12).
+### Deploy kontrak (gaya BELL, 2 Des 2026)
+
+- Runner `.mjs` yang membungkus `forge script` (default **simulasi**, wajib `--broadcast`), preflight fail-closed, manifest ke `evidence/deploy/<chain>-<id>-settlement.json`:
+  - `scripts/deploy/env-loader.mjs`, `scripts/deploy/forge-args.mjs`, `scripts/deploy/deploy-settlement.mjs` (+ `env-loader.test.mjs`).
+  - `contracts/script/DeployTaojiaSettlement.s.sol` — interface `Vm` manual (tanpa forge-std), cek chain 4663/46630, roles harus beda, deploy impl + ERC1967 proxy + `initialize(treasury, admin, usdg)`.
+- Nama env gaya BELL: `RH_MAINNET_RPC_PRIMARY`, `RH_TESTNET_RPC_PRIMARY`, `DEPLOYER_PRIVATE_KEY` / `RH_*_DEPLOYER_PRIVATE_KEY`, `TAOJIA_ADMIN_SAFE`, `TAOJIA_TREASURY`, `TAOJIA_USDG`. Semua di `contracts/.env` (git-ignored).
+- Perintah: `pnpm run deploy:settlement:testnet` (simulasi) → `...:testnet:broadcast` (kirim); idem `:mainnet`.
+- Admin = Safe ⇒ allowlist token jadi aksi Safe. Admin = deployer (testnet) ⇒ allowlist ikut broadcast.
+- Catatan akses: DNS ISP juga memblok `rpc.testnet.chain.robinhood.com` sekarang; jalankan dengan VPN. Preflight menolak sebelum kirim kalau RPC tak terjangkau / role kurang.
+
+Belum bisa dikerjakan tanpa pemilik: isi secret Worker, deploy testnet + 1 deal (langkah 6, butuh VPN + faucet), uji live kunci Gemini (langkah 7), deploy mainnet (langkah 11, butuh Safe + ETH), beta (langkah 12).
 
 ### Sumber
 

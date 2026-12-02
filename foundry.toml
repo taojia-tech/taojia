@@ -17,6 +17,11 @@ remappings = [
   "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
   "@openzeppelin/contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/contracts/"
 ]
+fs_permissions = [
+  { access = "read-write", path = "evidence" },
+  { access = "read-write", path = "deployments" },
+  { access = "read", path = "config" }
+]
 
 [fmt]
 line_length = 120

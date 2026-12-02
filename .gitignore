@@ -30,3 +30,6 @@ coverage/
 .DS_Store
 Thumbs.db
 *.log
+
+# foundry dry-run staging
+evidence/deploy/.dryrun-*/
