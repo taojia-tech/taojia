@@ -1,0 +1,69 @@
+{
+  "rpc": "https://rpc.mainnet.chain.robinhood.com",
+  "token": "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9",
+  "results": [
+    {
+      "sig": "oraclePaused()",
+      "selector": "0x7706ba52",
+      "ok": true,
+      "raw": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "value": false
+    },
+    {
+      "sig": "paused()",
+      "selector": "0x5c975abb",
+      "ok": true,
+      "raw": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "value": false
+    },
+    {
+      "sig": "isPaused()",
+      "selector": "0xb187bd26",
+      "ok": false,
+      "error": "Execution reverted for an unknown reason."
+    },
+    {
+      "sig": "oraclePause()",
+      "selector": "0xd82aef05",
+      "ok": false,
+      "error": "Execution reverted for an unknown reason."
+    },
+    {
+      "sig": "isOraclePaused()",
+      "selector": "0x0079f4c8",
+      "ok": false,
+      "error": "Execution reverted for an unknown reason."
+    },
+    {
+      "sig": "oraclesPaused()",
+      "selector": "0xcba2860a",
+      "ok": false,
+      "error": "Execution reverted for an unknown reason."
+    },
+    {
+      "sig": "oraclePausedStatus()",
+      "selector": "0xb33de913",
+      "ok": false,
+      "error": "Execution reverted for an unknown reason."
+    },
+    {
+      "sig": "priceOraclePaused()",
+      "selector": "0x619e0d63",
+      "ok": false,
+      "error": "Execution reverted for an unknown reason."
+    }
+  ],
+  "found": [
+    {
+      "sig": "oraclePaused()",
+      "selector": "0x7706ba52",
+      "value": false
+    },
+    {
+      "sig": "paused()",
+      "selector": "0x5c975abb",
+      "value": false
+    }
+  ],
+  "checkedAt": "2026-12-02T15:37:11.297Z"
+}

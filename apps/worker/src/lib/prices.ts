@@ -39,6 +39,8 @@ export interface AvailabilityInput {
   hasPrice: boolean;
   /** Token `tokenPaused()` getter. */
   tokenPaused?: boolean;
+  /** Token `oraclePaused()` getter (verified getter, Plan item 18). */
+  oraclePaused?: boolean;
   /** `newUIMultiplier() != uiMultiplier()` (a change is pending). */
   multiplierPending?: boolean;
   /** Last price update (unix seconds). */
@@ -58,6 +60,7 @@ export function evaluateAvailability(input: AvailabilityInput): Availability {
   const reasons: string[] = [];
   if (input.beaconChanged) reasons.push("BeaconImplementationChanged");
   if (input.tokenPaused) reasons.push("TokenPaused");
+  if (input.oraclePaused) reasons.push("OraclePaused");
   if (input.multiplierPending) reasons.push("MultiplierPending");
   if (!input.hasPrice) reasons.push("PriceUnavailable");
   else if (input.updatedAt !== undefined && isStale(input.updatedAt, input.now, input.maxAgeSeconds)) {

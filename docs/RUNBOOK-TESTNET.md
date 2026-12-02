@@ -39,6 +39,12 @@ node scripts/e2e/testnet-deal.mjs
 ```
 Bukti: `evidence/e2e/testnet-deal.json` — semua delta saldo tepat, residual 0, gas **231.734**.
 
+## 3b. Deal lawan agent rumah
+```
+node scripts/e2e/testnet-negotiation.mjs --house
+```
+Sisi jual = wallet `HOUSE_PRIVATE_KEY`. Notional wajib ≤ `maxDealUsd` (100 USD): 1 share AAPL (~351) ditolak `DealTooLarge`, jadi pakai 0.2 share (~70). House hanya menandatangani; buyer mengirim `settle()`. Bukti: `evidence/e2e/testnet-negotiation-house.json`.
+
 ## 4. Worker testnet (sudah selesai)
 - D1: `taojia-testnet` (`9708146c-ddf8-417b-899e-6fe72fc20c55`), migrasi diterapkan.
 - Deploy (swap config otomatis + restore):

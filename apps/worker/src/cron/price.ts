@@ -28,7 +28,7 @@ const ABI_IMPLEMENTATION = parseAbi(["function implementation() view returns (ad
 
 interface BatchEntry {
   ticker: string;
-  kind: "uiMultiplier" | "newUIMultiplier" | "tokenPaused" | "feedDecimals" | "latestRoundData";
+  kind: "uiMultiplier" | "newUIMultiplier" | "tokenPaused" | "oraclePaused" | "feedDecimals" | "latestRoundData";
 }
 
 interface MulticallOutcome {
@@ -74,6 +74,8 @@ export async function runPriceCron(env: Env): Promise<void> {
     contracts.push({ address: token.address, abi: erc8056Abi, functionName: "newUIMultiplier" });
     entries.push({ ticker: token.ticker, kind: "tokenPaused" });
     contracts.push({ address: token.address, abi: erc8056Abi, functionName: "tokenPaused" });
+    entries.push({ ticker: token.ticker, kind: "oraclePaused" });
+    contracts.push({ address: token.address, abi: erc8056Abi, functionName: "oraclePaused" });
     if (token.feed) {
       entries.push({ ticker: token.ticker, kind: "feedDecimals" });
       contracts.push({ address: token.feed, abi: aggregatorAbi, functionName: "decimals" });
@@ -134,6 +136,7 @@ function buildPriceRow(input: {
   const multiplier = toBigInt(bucket.uiMultiplier);
   const newMultiplier = toBigInt(bucket.newUIMultiplier);
   const tokenPaused = bucket.tokenPaused === true;
+  const oraclePaused = bucket.oraclePaused === true;
   const multiplierPending = multiplier !== null && newMultiplier !== null && newMultiplier !== multiplier;
 
   let refPriceMicro: bigint | null = null;
@@ -153,6 +156,7 @@ function buildPriceRow(input: {
   const availability = evaluateAvailability({
     hasPrice: refPriceMicro !== null,
     tokenPaused,
+    oraclePaused,
     multiplierPending,
     updatedAt: updatedAt ?? undefined,
     now,

@@ -545,7 +545,7 @@ Tujuh belas hal di tabel ini, ditambah tiga temuan audit di bawah tabel. **Item 
 | 16 | Dua tiruan ANT benar tiruan | cocokkan dengan API aset Robinhood (205 entri) | whitelist alamat tetap |
 | 17 | 12 panggilan LLM per negosiasi | log 10 negosiasi percobaan | perbarui perkiraan kuota |
 
-Tiga temuan audit tambahan: (18) getter `oraclePaused` belum diketahui (Bagian 9); (19) mekanisme pembayaran premium belum dirancang (Bagian 8); (20) selesai, brief sudah diubah menjadi "pihak manusia mengirim"; sisa: desain pengiriman `settle()` oleh Agent rumah belum disetujui (Bagian 9).
+Tiga temuan audit tambahan: (18) **SELESAI** — getter `oraclePaused()` ditemukan (selector `0x7706ba52`, nilai false) dan sekarang dibaca cron harga; (19) mekanisme pembayaran premium belum dirancang (Bagian 8); (20) selesai, brief sudah diubah menjadi "pihak manusia mengirim"; sisa: desain pengiriman `settle()` oleh Agent rumah belum disetujui (Bagian 9).
 
 ### Tambahan plan ini yang tidak ada di brief
 

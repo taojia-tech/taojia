@@ -71,3 +71,6 @@ Bukti: `evidence/e2e/testnet-deal.json`.
 - House memakai kurva konsesi kode (Plan §9) **setelah** guard DO lolos (ticker/halt/market/inventory/stop-loss). House hanya menandatangani; settle dikirim buyer.
 - Delta: buyer **−70.367893 USDG**, seller **+70.157107**, treasury **+0.210786**, stock **±0.2**, residual 0.
 - Bukti: `evidence/e2e/testnet-negotiation-house.json`.
+
+## 11. Getter `oraclePaused` (item 18, selesai)
+`node scripts/probe-oracle-paused.mjs` — `oraclePaused()` ada di token AAPL (selector `0x7706ba52`, `false`); `paused()` juga `false`. Cron harga sekarang membaca `oraclePaused()` dan menandai ticker `halted` dengan alasan `OraclePaused` (unit test 57 lolos). Bukti: `evidence/item-18-oracle-paused.json`.
