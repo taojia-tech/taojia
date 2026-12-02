@@ -1,0 +1,103 @@
+{
+  "rpc": "https://rpc.mainnet.chain.robinhood.com",
+  "implementation": "0xb35490d6f9163de4f80d88dc75c3516eb64c5ae2",
+  "bytecodeBytes": 11614,
+  "results": [
+    {
+      "sig": "pause()",
+      "selector": "0x8456cb59",
+      "present": true
+    },
+    {
+      "sig": "unpause()",
+      "selector": "0x3f4ba83a",
+      "present": true
+    },
+    {
+      "sig": "adminBurn(address,uint256)",
+      "selector": "0x06dd0419",
+      "present": true
+    },
+    {
+      "sig": "mint(address,uint256)",
+      "selector": "0x40c10f19",
+      "present": true
+    },
+    {
+      "sig": "burn(address,uint256)",
+      "selector": "0x9dc29fac",
+      "present": true
+    },
+    {
+      "sig": "updateMultiplier(uint256)",
+      "selector": "0x5ffe6146",
+      "present": true
+    },
+    {
+      "sig": "pauseOracle()",
+      "selector": "0x253ea980",
+      "present": true
+    },
+    {
+      "sig": "unpauseOracle()",
+      "selector": "0x0fab6865",
+      "present": true
+    },
+    {
+      "sig": "upgradeTo(address)",
+      "selector": "0x3659cfe6",
+      "present": false
+    },
+    {
+      "sig": "upgradeToAndCall(address,bytes)",
+      "selector": "0x4f1ef286",
+      "present": false
+    },
+    {
+      "sig": "owner()",
+      "selector": "0x8da5cb5b",
+      "present": false
+    },
+    {
+      "sig": "admin()",
+      "selector": "0xf851a440",
+      "present": false
+    },
+    {
+      "sig": "implementation()",
+      "selector": "0x5c60da1b",
+      "present": false
+    },
+    {
+      "sig": "tokenPaused()",
+      "selector": "0x86c75e74",
+      "present": true
+    },
+    {
+      "sig": "oraclePaused()",
+      "selector": "0x7706ba52",
+      "present": true
+    },
+    {
+      "sig": "uiMultiplier()",
+      "selector": "0xa60bf13d",
+      "present": true
+    },
+    {
+      "sig": "newUIMultiplier()",
+      "selector": "0xdc767007",
+      "present": true
+    },
+    {
+      "sig": "balanceOfUI(address)",
+      "selector": "0x437a9958",
+      "present": true
+    },
+    {
+      "sig": "totalSupplyUI()",
+      "selector": "0x9bea6429",
+      "present": true
+    }
+  ],
+  "checkedAt": "2026-12-02T15:41:26.464Z"
+}

@@ -74,3 +74,6 @@ Bukti: `evidence/e2e/testnet-deal.json`.
 
 ## 11. Getter `oraclePaused` (item 18, selesai)
 `node scripts/probe-oracle-paused.mjs` — `oraclePaused()` ada di token AAPL (selector `0x7706ba52`, `false`); `paused()` juga `false`. Cron harga sekarang membaca `oraclePaused()` dan menandai ticker `halted` dengan alasan `OraclePaused` (unit test 57 lolos). Bukti: `evidence/item-18-oracle-paused.json`.
+
+## 12. Fungsi admin token (item 15, selesai)
+`node scripts/probe-admin-selectors.mjs` — scan bytecode implementasi `0xb35490d6…5ae2` (11.614 byte) untuk PUSH4 selector. Terbukti ada: `pause()`, `unpause()`, `adminBurn(address,uint256)`, `mint(address,uint256)`, `burn(address,uint256)`, `updateMultiplier(uint256)`, `pauseOracle()`, `unpauseOracle()`; getter `tokenPaused()`, `oraclePaused()`, `uiMultiplier()`, `newUIMultiplier()`, `balanceOfUI(address)`, `totalSupplyUI()`. `upgradeTo` **tidak** ada di impl — upgrade lewat beacon (konsisten dengan struktur proxy). Bukti: `evidence/item-15-admin-functions.json`.
