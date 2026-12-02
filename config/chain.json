@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "source": "Taojia Implementation Plan section 2 + step 2 onchain verification (2026-12-02). Copy, do not retype.",
+  "verification": {
+    "verifiedAt": "2026-12-02",
+    "evidence": [
+      "evidence/item-01-cancun-opcodes.json",
+      "evidence/item-02-uimultiplier-scale.json",
+      "evidence/item-03-eip712-domains.json",
+      "evidence/item-04-safe-create2.json",
+      "evidence/item-05-testnet-rpc.json",
+      "evidence/check-config.json"
+    ]
+  },
+  "chain": {
+    "name": "Robinhood Chain",
+    "mainnetChainId": 4663,
+    "testnetChainId": 46630,
+    "nativeCurrency": "ETH",
+    "vm": "Arbitrum Orbit L2 (post-Bianca, full Cancun opcodes)",
+    "evmVersion": "cancun",
+    "gasPriceGwei": 0.02,
+    "rpc": {
+      "mainnet": "https://rpc.mainnet.chain.robinhood.com",
+      "testnet": "https://rpc.testnet.chain.robinhood.com"
+    }
+  },
+  "contracts": {
+    "usdg": {
+      "address": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "decimals": 6,
+      "standard": "EIP-3009",
+      "status": "verified",
+      "eip712": {
+        "name": "Global Dollar",
+        "version": "1",
+        "chainId": 4663,
+        "verifyingContract": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+        "domainSeparator": "0x7a3d7400b27830f4f91c2c16a082486d67c1befecaec2f53b33f1f35d5b62036",
+        "versionSource": "inferred by matching DOMAIN_SEPARATOR (token does not expose eip712Domain() or version())",
+        "typehashes": {
+          "transferWithAuthorization": "0x7c7c6cdb67a18743f49ec6fa9b35f50d52ed05cbed4cc592e13b44501c1a2267",
+          "receiveWithAuthorization": "0xd099cc98ef71107a616c4f0f941f04c322d8e254fe26b3c6668db87aae413de8"
+        }
+      }
+    },
+    "permit2": {
+      "address": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+      "status": "verified-code-present"
+    },
+    "multicall3": {
+      "address": "0xcA11bde05977b3631167028862bE2a173976CA11",
+      "status": "verified-code-present"
+    },
+    "weth": {
+      "address": "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73",
+      "status": "verified-code-present"
+    },
+    "safe": {
+      "singleton_v1_3_0": "0xd9Db270c1B5E3Bd161E8c8503c55cEABeE709552",
+      "l2singleton_v1_3_0": "0x3E5c63644E683549055b9Be8653de26E0B4CD36E",
+      "proxyFactory_v1_3_0": "0xa6B71E26C5e0845f74c812102Ca7114b6a896AB2",
+      "singleton_v1_4_1": "0x41675C099F32341bf84BFc5382aF534df5C7461a",
+      "proxyFactory_v1_4_1": "0x4e1DCf7AD4e460CfD30791CCC4F9c8a4f820ec67",
+      "status": "verified-code-present",
+      "note": "Safe 2-of-3 admin is deployable on 4663; both v1.3.0 and v1.4.1 present. Canonical addresses per safe-deployments registry."
+    },
+    "create2Deployer": {
+      "arachnid": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
+      "safeSingletonFactory": "0x914d7Fec6aaC8cd542e72Bca78B30650d45643d7",
+      "status": "verified-code-present"
+    }
+  },
+  "stockToken": {
+    "standard": "ERC-8056",
+    "decimals": 18,
+    "beacon": "0xe10b6f6b275de231345c20d14ab812db62151b00",
+    "implementation": "0xb35490d6f9163de4f80d88dc75c3516eb64c5ae2",
+    "uiMultiplierScale": "1e18",
+    "uiMultiplierScaleStatus": "verified",
+    "shareBalanceFormula": "shareEquivalent = balanceOf(account) * uiMultiplier() / 1e18",
+    "selectors": {
+      "uiMultiplier": "0xa60bf13d",
+      "newUIMultiplier": "0xdc767007",
+      "tokenPaused": "0x86c75e74",
+      "balanceOfUI": "0x437a9958",
+      "totalSupplyUI": "0x9bea6429"
+    },
+    "eip712": {
+      "name": "Apple • Robinhood Token",
+      "version": "1",
+      "chainId": 4663,
+      "verifyingContractIsToken": true,
+      "nameIsPerToken": true,
+      "note": "permit domain name is the token's own name (e.g. 'Apple • Robinhood Token'); read per token at runtime",
+      "permitTypehash": "0x6e71edae12b1b97d4f1f60370fef10105fa2faae0126114a169c64845d6126c9"
+    }
+  },
+  "priceFeed": {
+    "standard": "Chainlink AggregatorV3",
+    "decimals": 8,
+    "heartbeatSeconds": 86400,
+    "deviationBps": 50,
+    "category": "High risk",
+    "tradingHours": "24/5"
+  },
+  "tokens": [
+    { "ticker": "AAPL", "address": "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9", "feed": "0x6B22A786bAa607d76728168703a39Ea9C99f2cD0" },
+    { "ticker": "NVDA", "address": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC", "feed": "0x379EC4f7C378F34a1B47E4F3cbeBCbAC3E8E9F15" },
+    { "ticker": "TSLA", "address": "0x322F0929c4625eD5bAd873c95208D54E1c003b2d", "feed": "0x4A1166a659A55625345e9515b32adECea5547C38" },
+    { "ticker": "SPY", "address": "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C", "feed": "0x319724394D3A0e3669269846abE664Cd621f9f6A" },
+    { "ticker": "QQQ", "address": "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68", "feed": "0x80901d846d5D7B030F26B480776EE3b29374C2ae" },
+    { "ticker": "MSFT", "address": "0xe93237C50D904957Cf27E7B1133b510C669c2e74", "feed": "0x45C3C877C15E6BA2EBB19eA114Ea508d14C1Af2E" },
+    { "ticker": "GOOGL", "address": "0x2e0847E8910a9732eB3fb1bb4b70a580ADAD4FE3", "feed": "0xF6f373a037c30F0e5010d854385cA89185AE638b" },
+    { "ticker": "AMZN", "address": "0x12f190a9F9d7D37a250758b26824B97CE941bF54", "feed": "0xD5a1508ceD74c084eBf3cBe853e2C968fB2a651C" },
+    { "ticker": "META", "address": "0xc0D6457C16Cc70d6790Dd43521C899C87ce02f35", "feed": "0x7C38C00C30BEe9378381E7B6135d7283356D71b1" },
+    { "ticker": "SPCX", "address": "0x4a0E65A3EcceC6dBe60AE065F2e7bb85Fae35eEa", "feed": "0xB265810950ba6c5C0Ff821c9963014a56fD8Bffb" },
+    { "ticker": "ANT", "address": "0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373", "feed": null, "priceSource": "robinhoodApi", "priceApi": "https://api.robinhood.com/rhj/prices/ANT" }
+  ],
+  "rejectedTokens": {
+    "ANT_Lookalike_Meme": "0x36c2861a1f94c6f277a388338a4f8a686e0d9b30",
+    "ANT_Lookalike_PreIPO": "0x4eb576e9c8a24b5fb11dd8eee5e5e2554ade1cf4"
+  },
+  "allowedTokenPolicy": "Whitelist by address, never by symbol."
+}

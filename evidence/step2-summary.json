@@ -1,0 +1,317 @@
+{
+  "generatedAt": "2026-12-02T07:40:33.103Z",
+  "mainnetRpc": "https://rpc.mainnet.chain.robinhood.com",
+  "testnetRpc": "https://rpc.testnet.chain.robinhood.com",
+  "items": {
+    "item1": {
+      "item": 1,
+      "claim": "Chain 4663 and testnet 46630 run Cancun opcodes",
+      "method": "eth_call with a state override that injects probe bytecode (no deploy, no key, no gas); plus block-header Cancun fields.",
+      "mainnet": {
+        "rpc": "https://rpc.mainnet.chain.robinhood.com",
+        "chainIdHex": "0x1237",
+        "stateOverrideMethod": "usable",
+        "probes": {
+          "control_stop": {
+            "supported": true
+          },
+          "control_invalid_opcode_0x0c": {
+            "supported": false,
+            "error": "eth_call: invalid opcode: opcode 0xc not defined (code -32000)"
+          },
+          "push0_eip3855": {
+            "supported": true
+          },
+          "mcopy_eip5656": {
+            "supported": true
+          },
+          "tstore_eip1153": {
+            "supported": true
+          },
+          "tload_eip1153": {
+            "supported": true
+          },
+          "blobhash_eip4844": {
+            "supported": true
+          },
+          "basefee_eip3198": {
+            "supported": true
+          }
+        },
+        "blockHeader": {
+          "number": "0x7a10565",
+          "timestamp": "0x6b0fcb72",
+          "baseFeePerGas": "0x13470f0",
+          "blobGasUsed": null,
+          "excessBlobGas": null,
+          "parentBeaconBlockRoot": null,
+          "withdrawals": null
+        },
+        "chain": "mainnet-4663"
+      },
+      "testnet": {
+        "rpc": "https://rpc.testnet.chain.robinhood.com",
+        "chainIdHex": "0xb626",
+        "stateOverrideMethod": "usable",
+        "probes": {
+          "control_stop": {
+            "supported": true
+          },
+          "control_invalid_opcode_0x0c": {
+            "supported": false,
+            "error": "eth_call: invalid opcode: opcode 0xc not defined (code -32000)"
+          },
+          "push0_eip3855": {
+            "supported": true
+          },
+          "mcopy_eip5656": {
+            "supported": true
+          },
+          "tstore_eip1153": {
+            "supported": true
+          },
+          "tload_eip1153": {
+            "supported": true
+          },
+          "blobhash_eip4844": {
+            "supported": true
+          },
+          "basefee_eip3198": {
+            "supported": true
+          }
+        },
+        "blockHeader": {
+          "number": "0x98ac165",
+          "timestamp": "0x6b0fcb75",
+          "baseFeePerGas": "0x989680",
+          "blobGasUsed": null,
+          "excessBlobGas": null,
+          "parentBeaconBlockRoot": null,
+          "withdrawals": null
+        },
+        "chain": "testnet-46630"
+      }
+    },
+    "item2": {
+      "item": 2,
+      "claim": "uiMultiplier scale is 1e18 (1e18 = 1 share per token)",
+      "method": "read decimals(), uiMultiplier(), probe balanceOfUI(), compare balanceOf vs balanceOfUI on a real holder",
+      "impliedScale": "consistent with 1e18 (values near 1.0 raw = a share multiplier)",
+      "tokens": {
+        "AAPL": {
+          "address": "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9",
+          "decimals": "18",
+          "uiMultiplier": "1001090616965388660",
+          "uiMultiplierUi": 1.0010906169653886,
+          "newUIMultiplier": "1001090616965388660",
+          "totalSupply": "9444005996750000000000",
+          "tokenPaused": false,
+          "errors": []
+        },
+        "SPY": {
+          "address": "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C",
+          "decimals": "18",
+          "uiMultiplier": "1001717991187472003",
+          "uiMultiplierUi": 1.001717991187472,
+          "newUIMultiplier": "1001717991187472003",
+          "totalSupply": "27888888974480000000000",
+          "tokenPaused": false,
+          "errors": []
+        },
+        "NVDA": {
+          "address": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+          "decimals": "18",
+          "uiMultiplier": "1001881931119260730",
+          "uiMultiplierUi": 1.0018819311192606,
+          "newUIMultiplier": "1001881931119260730",
+          "totalSupply": "132779674578740000000000",
+          "tokenPaused": false,
+          "errors": []
+        }
+      },
+      "holderCheck": {
+        "note": "balanceOf vs balanceOfUI on one AAPL holder (Plan item 2 method)",
+        "holder": "0x8bb3514e2204e1cdf3ac149efee7ff04d91b719f",
+        "balanceOf": "71106934820838389586",
+        "balanceOfUI": "71184485250310781590",
+        "ratio": 1.0010906169653886,
+        "errors": [],
+        "uiMultiplier": 1.0010906169653886,
+        "expectedUI": "71184485250310781590",
+        "formulaMatches": true
+      },
+      "selectors": {
+        "uiMultiplier": "0xa60bf13d",
+        "newUIMultiplier": "0xdc767007",
+        "tokenPaused": "0x86c75e74",
+        "balanceOfUI": "0x437a9958",
+        "totalSupplyUI": "0x9bea6429"
+      }
+    },
+    "item3": {
+      "item": 3,
+      "claim": "EIP-712 permit domain for the stock token and EIP-3009 domain for USDG (name, version, 3009 typehash)",
+      "method": "eip712Domain()/DOMAIN_SEPARATOR() on the AAPL proxy and USDG; recompute the domain separator and compare; probe 3009 typehash getters",
+      "computedTypehashes": {
+        "EIP712Domain": "0x8b73c3c69bb8fe3d512ecc4cf759cc79239f7b179b0ffacaa9a75d522b39400f",
+        "Permit": "0x6e71edae12b1b97f4d1f60370fef10105fa2faae0126114a169c64845d6126c9",
+        "TransferWithAuthorization": "0x7c7c6cdb67a18743f49ec6fa9b35f50d52ed05cbed4cc592e13b44501c1a2267",
+        "ReceiveWithAuthorization": "0xd099cc98ef71107a616c4f0f941f04c322d8e254fe26b3c6668db87aae413de8"
+      },
+      "stockTokenAAPL": {
+        "label": "stockToken AAPL",
+        "address": "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9",
+        "eip712Domain": {
+          "fields": "0x0f",
+          "name": "Apple • Robinhood Token",
+          "version": "1",
+          "chainId": "4663",
+          "verifyingContract": "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9",
+          "salt": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "name": "Apple • Robinhood Token",
+        "version": "1",
+        "domainSeparator": "0xddc20599e9f8b3f5f24eea08e26e58b564138e2a2a0dbd21bf8374048ebf4424",
+        "computedSeparator": "0xddc20599e9f8b3f5f24eea08e26e58b564138e2a2a0dbd21bf8374048ebf4424",
+        "separatorMatches": true,
+        "errors": []
+      },
+      "usdg": {
+        "label": "USDG",
+        "address": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+        "eip712Domain": null,
+        "name": "Global Dollar",
+        "version": "1",
+        "domainSeparator": "0x7a3d7400b27830f4f91c2c16a082486d67c1befecaec2f53b33f1f35d5b62036",
+        "computedSeparator": null,
+        "separatorMatches": true,
+        "errors": [
+          "eip712Domain(): eth_call: execution reverted (code 3)",
+          "version(): eth_call: execution reverted (code 3)"
+        ],
+        "versionInferred": "1"
+      },
+      "usdgTypehashGetters": [
+        {
+          "label": "USDG TRANSFER_WITH_AUTHORIZATION_TYPEHASH",
+          "selector": "0xa0cc6a68",
+          "present": true,
+          "value": "0x7c7c6cdb67a18743f49ec6fa9b35f50d52ed05cbed4cc592e13b44501c1a2267",
+          "expected": "0x7c7c6cdb67a18743f49ec6fa9b35f50d52ed05cbed4cc592e13b44501c1a2267",
+          "matches": true
+        },
+        {
+          "label": "USDG RECEIVE_WITH_AUTHORIZATION_TYPEHASH",
+          "selector": "0x7f2eecc3",
+          "present": true,
+          "value": "0xd099cc98ef71107a616c4f0f941f04c322d8e254fe26b3c6668db87aae413de8",
+          "expected": "0xd099cc98ef71107a616c4f0f941f04c322d8e254fe26b3c6668db87aae413de8",
+          "matches": true
+        }
+      ]
+    },
+    "item4": {
+      "item": 4,
+      "claim": "Safe and CREATE2 deployer (and Permit2/Multicall3/WETH) exist on chain 4663",
+      "results": [
+        {
+          "label": "permit2",
+          "address": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+          "hasCode": true,
+          "bytes": 9152
+        },
+        {
+          "label": "multicall3",
+          "address": "0xcA11bde05977b3631167028862bE2a173976CA11",
+          "hasCode": true,
+          "bytes": 3808
+        },
+        {
+          "label": "weth",
+          "address": "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73",
+          "hasCode": true,
+          "bytes": 2202
+        },
+        {
+          "label": "safeSingleton_v1_4_1",
+          "address": "0x41675C099F32341bf84BFc5382aF534df5C7461a",
+          "hasCode": true,
+          "bytes": 23579
+        },
+        {
+          "label": "safeSingleton_v1_3_0",
+          "address": "0xd9Db270c1B5E3Bd161E8c8503c55cEABeE709552",
+          "hasCode": true,
+          "bytes": 22958
+        },
+        {
+          "label": "safeL2Singleton_v1_3_0",
+          "address": "0x3E5c63644E683549055b9Be8653de26E0B4CD36E",
+          "hasCode": true,
+          "bytes": 23800
+        },
+        {
+          "label": "safeProxyFactory_v1_3_0",
+          "address": "0xa6B71E26C5e0845f74c812102Ca7114b6a896AB2",
+          "hasCode": true,
+          "bytes": 3774
+        },
+        {
+          "label": "safeProxyFactory_v1_4_1",
+          "address": "0x4e1DCf7AD4e460CfD30791CCC4F9c8a4f820ec67",
+          "hasCode": true,
+          "bytes": 3054
+        },
+        {
+          "label": "safeSingletonFactory_deterministic",
+          "address": "0x914d7Fec6aaC8cd542e72Bca78B30650d45643d7",
+          "hasCode": true,
+          "bytes": 69
+        },
+        {
+          "label": "arachnid_create2_deployer",
+          "address": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
+          "hasCode": true,
+          "bytes": 69
+        },
+        {
+          "label": "stockToken_beacon",
+          "address": "0xe10b6f6b275de231345c20d14ab812db62151b00",
+          "hasCode": true,
+          "bytes": 2332
+        },
+        {
+          "label": "stockToken_implementation",
+          "address": "0xb35490d6f9163de4f80d88dc75c3516eb64c5ae2",
+          "hasCode": true,
+          "bytes": 11614
+        }
+      ],
+      "beaconImplementation": {
+        "address": "0xb35490d6f9163de4f80d88dc75c3516eb64c5ae2",
+        "matchesConfig": true
+      }
+    },
+    "item5": {
+      "item": 5,
+      "claim": "Testnet RPC 46630 is reachable and has gas",
+      "method": "eth_chainId, eth_gasPrice, eth_blockNumber on both chains",
+      "mainnet-4663": {
+        "chainIdHex": "0x1237",
+        "chainIdDec": "4663",
+        "gasPriceWei": "20014000",
+        "gasPriceGwei": 0.020014,
+        "blockNumber": "127993355",
+        "errors": []
+      },
+      "testnet-46630": {
+        "chainIdHex": "0xb626",
+        "chainIdDec": "46630",
+        "gasPriceWei": "10000000",
+        "gasPriceGwei": 0.01,
+        "blockNumber": "160088508",
+        "errors": []
+      }
+    }
+  }
+}

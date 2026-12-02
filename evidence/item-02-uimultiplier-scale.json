@@ -1,0 +1,56 @@
+{
+  "item": 2,
+  "claim": "uiMultiplier scale is 1e18 (1e18 = 1 share per token)",
+  "method": "read decimals(), uiMultiplier(), probe balanceOfUI(), compare balanceOf vs balanceOfUI on a real holder",
+  "impliedScale": "consistent with 1e18 (values near 1.0 raw = a share multiplier)",
+  "tokens": {
+    "AAPL": {
+      "address": "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9",
+      "decimals": "18",
+      "uiMultiplier": "1001090616965388660",
+      "uiMultiplierUi": 1.0010906169653886,
+      "newUIMultiplier": "1001090616965388660",
+      "totalSupply": "9444005996750000000000",
+      "tokenPaused": false,
+      "errors": []
+    },
+    "SPY": {
+      "address": "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C",
+      "decimals": "18",
+      "uiMultiplier": "1001717991187472003",
+      "uiMultiplierUi": 1.001717991187472,
+      "newUIMultiplier": "1001717991187472003",
+      "totalSupply": "27888888974480000000000",
+      "tokenPaused": false,
+      "errors": []
+    },
+    "NVDA": {
+      "address": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+      "decimals": "18",
+      "uiMultiplier": "1001881931119260730",
+      "uiMultiplierUi": 1.0018819311192606,
+      "newUIMultiplier": "1001881931119260730",
+      "totalSupply": "132779674578740000000000",
+      "tokenPaused": false,
+      "errors": []
+    }
+  },
+  "holderCheck": {
+    "note": "balanceOf vs balanceOfUI on one AAPL holder (Plan item 2 method)",
+    "holder": "0x8bb3514e2204e1cdf3ac149efee7ff04d91b719f",
+    "balanceOf": "71106934820838389586",
+    "balanceOfUI": "71184485250310781590",
+    "ratio": 1.0010906169653886,
+    "errors": [],
+    "uiMultiplier": 1.0010906169653886,
+    "expectedUI": "71184485250310781590",
+    "formulaMatches": true
+  },
+  "selectors": {
+    "uiMultiplier": "0xa60bf13d",
+    "newUIMultiplier": "0xdc767007",
+    "tokenPaused": "0x86c75e74",
+    "balanceOfUI": "0x437a9958",
+    "totalSupplyUI": "0x9bea6429"
+  }
+}

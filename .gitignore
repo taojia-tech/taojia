@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+
+# env / secrets - never commit
+.env
+.env.*
+!.env.example
+*.keystore
+contracts/.secrets/
+
+# foundry
+contracts/out/
+contracts/cache/
+contracts/broadcast/**/dry-run/
+
+# node / workers / next
+dist/
+.next/
+.turbo/
+.wrangler/
+coverage/
+
+# os / editor
+.DS_Store
+Thumbs.db
+*.log

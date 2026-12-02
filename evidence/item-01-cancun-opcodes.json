@@ -1,0 +1,89 @@
+{
+  "item": 1,
+  "claim": "Chain 4663 and testnet 46630 run Cancun opcodes",
+  "method": "eth_call with a state override that injects probe bytecode (no deploy, no key, no gas); plus block-header Cancun fields.",
+  "mainnet": {
+    "rpc": "https://rpc.mainnet.chain.robinhood.com",
+    "chainIdHex": "0x1237",
+    "stateOverrideMethod": "usable",
+    "probes": {
+      "control_stop": {
+        "supported": true
+      },
+      "control_invalid_opcode_0x0c": {
+        "supported": false,
+        "error": "eth_call: invalid opcode: opcode 0xc not defined (code -32000)"
+      },
+      "push0_eip3855": {
+        "supported": true
+      },
+      "mcopy_eip5656": {
+        "supported": true
+      },
+      "tstore_eip1153": {
+        "supported": true
+      },
+      "tload_eip1153": {
+        "supported": true
+      },
+      "blobhash_eip4844": {
+        "supported": true
+      },
+      "basefee_eip3198": {
+        "supported": true
+      }
+    },
+    "blockHeader": {
+      "number": "0x7a10565",
+      "timestamp": "0x6b0fcb72",
+      "baseFeePerGas": "0x13470f0",
+      "blobGasUsed": null,
+      "excessBlobGas": null,
+      "parentBeaconBlockRoot": null,
+      "withdrawals": null
+    },
+    "chain": "mainnet-4663"
+  },
+  "testnet": {
+    "rpc": "https://rpc.testnet.chain.robinhood.com",
+    "chainIdHex": "0xb626",
+    "stateOverrideMethod": "usable",
+    "probes": {
+      "control_stop": {
+        "supported": true
+      },
+      "control_invalid_opcode_0x0c": {
+        "supported": false,
+        "error": "eth_call: invalid opcode: opcode 0xc not defined (code -32000)"
+      },
+      "push0_eip3855": {
+        "supported": true
+      },
+      "mcopy_eip5656": {
+        "supported": true
+      },
+      "tstore_eip1153": {
+        "supported": true
+      },
+      "tload_eip1153": {
+        "supported": true
+      },
+      "blobhash_eip4844": {
+        "supported": true
+      },
+      "basefee_eip3198": {
+        "supported": true
+      }
+    },
+    "blockHeader": {
+      "number": "0x98ac165",
+      "timestamp": "0x6b0fcb75",
+      "baseFeePerGas": "0x989680",
+      "blobGasUsed": null,
+      "excessBlobGas": null,
+      "parentBeaconBlockRoot": null,
+      "withdrawals": null
+    },
+    "chain": "testnet-46630"
+  }
+}

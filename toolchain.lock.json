@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "status": "SCAFFOLD_ONLY_NOT_A_COMPATIBILITY_LOCK",
+  "observed": {
+    "node": "24.15.0",
+    "pnpm": "9.15.0",
+    "python": "3.11.9",
+    "uv": "0.11.21",
+    "git": "2.49.0.windows.1",
+    "wrangler": "4.112.0",
+    "foundry": "1.7.1",
+    "forgeBinary": "@foundry-rs/forge-win32-amd64@1.7.1",
+    "solc": "0.8.26"
+  },
+  "lockedWorkspacePackages": {
+    "viem": "2.57.11",
+    "vitest": "5.0.5",
+    "@cloudflare/vitest-plugin": "1.4.7",
+    "wrangler": "4.112.0"
+  },
+  "foundry": {
+    "solidity": "0.8.26",
+    "evmVersion": "cancun",
+    "evmVersionNote": "cancun: Plan section 13 item 1 proven on 2026-12-02 (evidence/item-01-cancun-opcodes.json); Robinhood Chain is a post-Bianca Orbit L2."
+  },
+  "dependencyCandidates": {
+    "openzeppelinContracts": {
+      "version": null,
+      "commit": null,
+      "note": "locked at `forge install`; record the resolved commit here once installed (Plan section 3, pending)."
+    },
+    "openzeppelinContractsUpgradeable": {
+      "version": null,
+      "commit": null,
+      "note": "locked at `forge install`; pending."
+    }
+  },
+  "unresolved": [
+    "robinhoodChainEvmCompatibility -> RESOLVED 2026-12-02 (Cancun proven, evidence/item-01)",
+    "uiMultiplierScale -> RESOLVED 2026-12-02 (1e18 proven, evidence/item-02)",
+    "eip712Domains -> RESOLVED 2026-12-02 (AAPL + USDG domains verified, evidence/item-03)",
+    "safeAndCreate2OnChain4663 -> RESOLVED 2026-12-02 (available, evidence/item-04)",
+    "testnetRpc46630 -> RESOLVED 2026-12-02 (reachable, evidence/item-05)",
+    "openzeppelinDependencyCommits (pending forge install)"
+  ],
+  "note": "Observed versions are not a compatibility lock. Do not claim reproducible builds until exact dependency commits are selected and verified."
+}

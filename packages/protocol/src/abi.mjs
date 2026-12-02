@@ -1,0 +1,162 @@
+// ABIs used by contract tests, the worker, and the web app. Kept in sync with the sources.
+export const TAOJIA_SETTLEMENT_ABI = [
+  // --- settle ---
+  {
+    type: "function",
+    name: "settle",
+    stateMutability: "nonpayable",
+    inputs: [
+      {
+        name: "d",
+        type: "tuple",
+        components: [
+          { name: "dealId", type: "bytes32" },
+          { name: "buyer", type: "address" },
+          { name: "seller", type: "address" },
+          { name: "stockToken", type: "address" },
+          { name: "rawAmount", type: "uint256" },
+          { name: "multiplier", type: "uint256" },
+          { name: "priceUsdg", type: "uint256" },
+          { name: "usdgAmount", type: "uint256" },
+          { name: "feeBpsEach", type: "uint16" },
+          { name: "deadline", type: "uint64" },
+        ],
+      },
+      { name: "sigBuyer", type: "bytes" },
+      { name: "sigSeller", type: "bytes" },
+      {
+        name: "p",
+        type: "tuple",
+        components: [
+          { name: "deadline", type: "uint256" },
+          { name: "v", type: "uint8" },
+          { name: "r", type: "bytes32" },
+          { name: "s", type: "bytes32" },
+        ],
+      },
+      {
+        name: "a",
+        type: "tuple",
+        components: [
+          { name: "validAfter", type: "uint256" },
+          { name: "validBefore", type: "uint256" },
+          { name: "nonce", type: "bytes32" },
+          { name: "v", type: "uint8" },
+          { name: "r", type: "bytes32" },
+          { name: "s", type: "bytes32" },
+        ],
+      },
+    ],
+    outputs: [],
+  },
+  {
+    type: "function",
+    name: "cancel",
+    stateMutability: "nonpayable",
+    inputs: [
+      {
+        name: "d",
+        type: "tuple",
+        components: [
+          { name: "dealId", type: "bytes32" },
+          { name: "buyer", type: "address" },
+          { name: "seller", type: "address" },
+          { name: "stockToken", type: "address" },
+          { name: "rawAmount", type: "uint256" },
+          { name: "multiplier", type: "uint256" },
+          { name: "priceUsdg", type: "uint256" },
+          { name: "usdgAmount", type: "uint256" },
+          { name: "feeBpsEach", type: "uint16" },
+          { name: "deadline", type: "uint64" },
+        ],
+      },
+    ],
+    outputs: [],
+  },
+  { type: "function", name: "used", stateMutability: "view", inputs: [{ name: "", type: "bytes32" }], outputs: [{ type: "bool" }] },
+  { type: "function", name: "paused", stateMutability: "view", inputs: [], outputs: [{ type: "bool" }] },
+  { type: "function", name: "allowedToken", stateMutability: "view", inputs: [{ name: "", type: "address" }], outputs: [{ type: "bool" }] },
+  { type: "function", name: "treasury", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
+  { type: "function", name: "maxDealUsdg", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+  { type: "function", name: "maxFeeBps", stateMutability: "view", inputs: [], outputs: [{ type: "uint16" }] },
+  { type: "function", name: "setPaused", stateMutability: "nonpayable", inputs: [{ name: "p", type: "bool" }], outputs: [] },
+  { type: "function", name: "setTokenAllowed", stateMutability: "nonpayable", inputs: [{ name: "t", type: "address" }, { name: "ok", type: "bool" }], outputs: [] },
+  { type: "function", name: "setTreasury", stateMutability: "nonpayable", inputs: [{ name: "t", type: "address" }], outputs: [] },
+  { type: "function", name: "initialize", stateMutability: "nonpayable", inputs: [{ name: "treasury_", type: "address" }, { name: "admin_", type: "address" }, { name: "usdg_", type: "address" }], outputs: [] },
+  { type: "function", name: "proxiableUUID", stateMutability: "view", inputs: [], outputs: [{ type: "bytes32" }] },
+  // events
+  { type: "event", name: "Settled", inputs: [
+    { name: "dealId", type: "bytes32", indexed: true },
+    { name: "buyer", type: "address", indexed: true },
+    { name: "seller", type: "address", indexed: true },
+    { name: "stockToken", type: "address", indexed: false },
+    { name: "rawAmount", type: "uint256", indexed: false },
+    { name: "usdgAmount", type: "uint256", indexed: false },
+    { name: "feeTotal", type: "uint256", indexed: false },
+  ] },
+  { type: "event", name: "Cancelled", inputs: [{ name: "dealId", type: "bytes32", indexed: true }, { name: "by", type: "address", indexed: true }] },
+  { type: "event", name: "Paused", inputs: [{ name: "p", type: "bool", indexed: false }] },
+  { type: "event", name: "TokenAllowed", inputs: [{ name: "token", type: "address", indexed: true }, { name: "ok", type: "bool", indexed: false }] },
+  // errors
+  { type: "error", name: "Expired", inputs: [] },
+  { type: "error", name: "DeadlineTooFar", inputs: [] },
+  { type: "error", name: "DealUsed", inputs: [] },
+  { type: "error", name: "BadSignature", inputs: [] },
+  { type: "error", name: "TokenNotAllowed", inputs: [] },
+  { type: "error", name: "TokenPaused", inputs: [] },
+  { type: "error", name: "MultiplierChanged", inputs: [] },
+  { type: "error", name: "AmountMismatch", inputs: [] },
+  { type: "error", name: "OverCap", inputs: [] },
+  { type: "error", name: "FeeTooHigh", inputs: [] },
+  { type: "error", name: "NonZeroResidual", inputs: [] },
+  { type: "error", name: "NotAuthorized", inputs: [] },
+  { type: "error", name: "IsPaused", inputs: [] },
+];
+
+export const ERC8056_ABI = [
+  { type: "function", name: "uiMultiplier", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+  { type: "function", name: "newUIMultiplier", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+  { type: "function", name: "tokenPaused", stateMutability: "view", inputs: [], outputs: [{ type: "bool" }] },
+  { type: "function", name: "balanceOfUI", stateMutability: "view", inputs: [{ name: "account", type: "address" }], outputs: [{ type: "uint256" }] },
+  { type: "function", name: "totalSupplyUI", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+  { type: "function", name: "decimals", stateMutability: "view", inputs: [], outputs: [{ type: "uint8" }] },
+  { type: "function", name: "balanceOf", stateMutability: "view", inputs: [{ name: "account", type: "address" }], outputs: [{ type: "uint256" }] },
+  { type: "function", name: "permit", stateMutability: "nonpayable", inputs: [
+    { name: "owner", type: "address" },
+    { name: "spender", type: "address" },
+    { name: "value", type: "uint256" },
+    { name: "deadline", type: "uint256" },
+    { name: "v", type: "uint8" },
+    { name: "r", type: "bytes32" },
+    { name: "s", type: "bytes32" },
+  ], outputs: [] },
+];
+
+export const USDG_ABI = [
+  { type: "function", name: "decimals", stateMutability: "view", inputs: [], outputs: [{ type: "uint8" }] },
+  { type: "function", name: "balanceOf", stateMutability: "view", inputs: [{ name: "account", type: "address" }], outputs: [{ type: "uint256" }] },
+  { type: "function", name: "name", stateMutability: "view", inputs: [], outputs: [{ type: "string" }] },
+  { type: "function", name: "DOMAIN_SEPARATOR", stateMutability: "view", inputs: [], outputs: [{ type: "bytes32" }] },
+  { type: "function", name: "receiveWithAuthorization", stateMutability: "nonpayable", inputs: [
+    { name: "from", type: "address" },
+    { name: "to", type: "address" },
+    { name: "value", type: "uint256" },
+    { name: "validAfter", type: "uint256" },
+    { name: "validBefore", type: "uint256" },
+    { name: "nonce", type: "bytes32" },
+    { name: "v", type: "uint8" },
+    { name: "r", type: "bytes32" },
+    { name: "s", type: "bytes32" },
+  ], outputs: [] },
+];
+
+export const AGGREGATOR_V3_ABI = [
+  { type: "function", name: "decimals", stateMutability: "view", inputs: [], outputs: [{ type: "uint8" }] },
+  { type: "function", name: "latestRoundData", stateMutability: "view", inputs: [], outputs: [
+    { name: "roundId", type: "uint80" },
+    { name: "answer", type: "int256" },
+    { name: "startedAt", type: "uint256" },
+    { name: "updatedAt", type: "uint256" },
+    { name: "answeredInRound", type: "uint80" },
+  ] },
+];

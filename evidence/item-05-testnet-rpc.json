@@ -1,0 +1,21 @@
+{
+  "item": 5,
+  "claim": "Testnet RPC 46630 is reachable and has gas",
+  "method": "eth_chainId, eth_gasPrice, eth_blockNumber on both chains",
+  "mainnet-4663": {
+    "chainIdHex": "0x1237",
+    "chainIdDec": "4663",
+    "gasPriceWei": "20014000",
+    "gasPriceGwei": 0.020014,
+    "blockNumber": "127993355",
+    "errors": []
+  },
+  "testnet-46630": {
+    "chainIdHex": "0xb626",
+    "chainIdDec": "46630",
+    "gasPriceWei": "10000000",
+    "gasPriceGwei": 0.01,
+    "blockNumber": "160088508",
+    "errors": []
+  }
+}

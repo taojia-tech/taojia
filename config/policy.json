@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "source": "Taojia Developer Brief (Final) + Implementation Plan. Design numbers come from the owner's brief decisions.",
+  "settlement": {
+    "maxDealUsdg": "1000000000",
+    "maxDealUsdgNote": "beta cap 1000 USDG (6 decimals)",
+    "feeBpsEach": 15,
+    "maxFeeBps": 50,
+    "deadlineSeconds": 900,
+    "deadlineMaxSeconds": 900,
+    "funder": "human-party",
+    "funderNote": "platform never pays gas; buyer sends settle() when both parties are human, seller sends it when house agent is the buyer"
+  },
+  "negotiation": {
+    "maxOffers": 8,
+    "offersPerSide": 4,
+    "turnTimeoutSeconds": 20,
+    "sessionTimeoutSeconds": 300,
+    "anchorPct": 15,
+    "anchorFreshSeconds": 86400,
+    "concessionFactorNumerator": 1,
+    "concessionFactorDenominator": 4,
+    "messageMaxChars": 240,
+    "minFillPctDefault": 50,
+    "schemaFailureLimit": 2,
+    "solveRounding": "midpoint, floor to 6 decimals"
+  },
+  "matching": {
+    "perTicker": true,
+    "requireOppositeSide": true,
+    "requirePriceOverlap": true,
+    "requireMinFillBothSides": true,
+    "selectByLargestOverlap": true,
+    "tieBreak": "oldest mandate",
+    "partialFill": true
+  },
+  "house": {
+    "tickers": ["AAPL", "NVDA", "TSLA", "SPY", "QQQ", "MSFT", "GOOGL", "AMZN", "META", "SPCX"],
+    "quoteSpreadPct": 0.25,
+    "reserveSpreadPct": 0.10,
+    "maxInventoryUsdPerTicker": 300,
+    "maxDealUsd": 100,
+    "dailyStopLossUsd": 20,
+    "usesLlm": false,
+    "usesLlmNote": "house agent uses the code concession curve, not the LLM (plan addition, pending owner sign-off)"
+  },
+  "tiers": {
+    "free": { "activeMandates": 3 },
+    "premium": { "activeMandates": 20, "priceUsdg": 10, "periodDays": 30 }
+  },
+  "geo": {
+    "blocked": ["US", "CA", "GB", "CH", "CU", "BY", "IR", "KP", "RU", "SY", "UA", "SS", "SD", "MM", "VE"],
+    "requireNonUsPersonAttestation": true
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "item": 3,
+  "claim": "EIP-712 permit domain for the stock token and EIP-3009 domain for USDG (name, version, 3009 typehash)",
+  "method": "eip712Domain()/DOMAIN_SEPARATOR() on the AAPL proxy and USDG; recompute the domain separator and compare; probe 3009 typehash getters",
+  "computedTypehashes": {
+    "EIP712Domain": "0x8b73c3c69bb8fe3d512ecc4cf759cc79239f7b179b0ffacaa9a75d522b39400f",
+    "Permit": "0x6e71edae12b1b97f4d1f60370fef10105fa2faae0126114a169c64845d6126c9",
+    "TransferWithAuthorization": "0x7c7c6cdb67a18743f49ec6fa9b35f50d52ed05cbed4cc592e13b44501c1a2267",
+    "ReceiveWithAuthorization": "0xd099cc98ef71107a616c4f0f941f04c322d8e254fe26b3c6668db87aae413de8"
+  },
+  "stockTokenAAPL": {
+    "label": "stockToken AAPL",
+    "address": "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9",
+    "eip712Domain": {
+      "fields": "0x0f",
+      "name": "Apple • Robinhood Token",
+      "version": "1",
+      "chainId": "4663",
+      "verifyingContract": "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9",
+      "salt": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "name": "Apple • Robinhood Token",
+    "version": "1",
+    "domainSeparator": "0xddc20599e9f8b3f5f24eea08e26e58b564138e2a2a0dbd21bf8374048ebf4424",
+    "computedSeparator": "0xddc20599e9f8b3f5f24eea08e26e58b564138e2a2a0dbd21bf8374048ebf4424",
+    "separatorMatches": true,
+    "errors": []
+  },
+  "usdg": {
+    "label": "USDG",
+    "address": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+    "eip712Domain": null,
+    "name": "Global Dollar",
+    "version": "1",
+    "domainSeparator": "0x7a3d7400b27830f4f91c2c16a082486d67c1befecaec2f53b33f1f35d5b62036",
+    "computedSeparator": null,
+    "separatorMatches": true,
+    "errors": [
+      "eip712Domain(): eth_call: execution reverted (code 3)",
+      "version(): eth_call: execution reverted (code 3)"
+    ],
+    "versionInferred": "1"
+  },
+  "usdgTypehashGetters": [
+    {
+      "label": "USDG TRANSFER_WITH_AUTHORIZATION_TYPEHASH",
+      "selector": "0xa0cc6a68",
+      "present": true,
+      "value": "0x7c7c6cdb67a18743f49ec6fa9b35f50d52ed05cbed4cc592e13b44501c1a2267",
+      "expected": "0x7c7c6cdb67a18743f49ec6fa9b35f50d52ed05cbed4cc592e13b44501c1a2267",
+      "matches": true
+    },
+    {
+      "label": "USDG RECEIVE_WITH_AUTHORIZATION_TYPEHASH",
+      "selector": "0x7f2eecc3",
+      "present": true,
+      "value": "0xd099cc98ef71107a616c4f0f941f04c322d8e254fe26b3c6668db87aae413de8",
+      "expected": "0xd099cc98ef71107a616c4f0f941f04c322d8e254fe26b3c6668db87aae413de8",
+      "matches": true
+    }
+  ]
+}

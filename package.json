@@ -1,0 +1,21 @@
+{
+  "name": "taojia",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Taojia - AI agent OTC negotiation for Robinhood Chain Stock Tokens, non-custodial atomic settlement.",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "check": "pnpm run check:secrets && pnpm run check:syntax",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "check:syntax": "node scripts/check-syntax.mjs",
+    "check:config": "node scripts/check-config.mjs",
+    "verify:onchain": "node scripts/verify-onchain.mjs"
+  },
+  "devDependencies": {
+    "@foundry-rs/forge-win32-amd64": "1.7.1",
+    "viem": "2.57.11"
+  }
+}
