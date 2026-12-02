@@ -1,0 +1,80 @@
+// Human-facing formatting helpers. Display only; never use these values for signing or settlement.
+
+export function formatUnitsString(value: bigint | string, decimals: number, maxFractionDigits = 6): string {
+  const v = typeof value === "bigint" ? value : BigInt(value);
+  const negative = v < 0n;
+  const abs = negative ? -v : v;
+  const base = 10n ** BigInt(decimals);
+  const whole = abs / base;
+  const frac = (abs % base).toString().padStart(decimals, "0");
+  const trimmed = maxFractionDigits >= decimals ? frac : frac.slice(0, maxFractionDigits);
+  const head = whole.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const tail = trimmed.replace(/0+$/, "");
+  return `${negative ? "-" : ""}${head}${tail ? "." + tail : ""}`;
+}
+
+/** USDG base units (6 decimals) to a display string. */
+export function formatUsdg(value: bigint | string, maxFractionDigits = 2): string {
+  return formatUnitsString(value, 6, maxFractionDigits);
+}
+
+/** USDG per base share (6 decimals) to a display string. */
+export function formatPrice(value: bigint | string): string {
+  return formatUnitsString(value, 6, 6);
+}
+
+/** Raw token units (18 decimals) to a base-share display string. */
+export function formatShares(value: bigint | string): string {
+  return formatUnitsString(value, 18, 6);
+}
+
+export function shortAddress(address: string | null | undefined, size = 4): string {
+  if (!address) return "-";
+  if (address.length <= size * 2 + 2) return address;
+  return `${address.slice(0, size + 2)}…${address.slice(-size)}`;
+}
+
+/** Human age of a data point. "?" when unknown. */
+export function ageLabel(seconds: number | null | undefined): string {
+  if (seconds === null || seconds === undefined || Number.isNaN(seconds)) return "tidak diketahui";
+  if (seconds < 0) return "baru saja";
+  if (seconds < 60) return `${Math.round(seconds)} detik`;
+  const minutes = seconds / 60;
+  if (minutes < 60) return `${minutes.toFixed(minutes < 10 ? 1 : 0)} menit`;
+  const hours = minutes / 60;
+  if (hours < 48) return `${hours.toFixed(hours < 10 ? 1 : 0)} jam`;
+  return `${(hours / 24).toFixed(1)} hari`;
+}
+
+export function secondsUntil(iso: string | number | null | undefined, nowMs = Date.now()): number | null {
+  if (iso === null || iso === undefined) return null;
+  const target = typeof iso === "number" ? iso * 1000 : Date.parse(iso);
+  if (Number.isNaN(target)) return null;
+  return Math.floor((target - nowMs) / 1000);
+}
+
+export function formatDate(input: string | number | null | undefined): string {
+  if (input === null || input === undefined) return "-";
+  const ms = typeof input === "number" ? input * 1000 : Date.parse(input);
+  if (Number.isNaN(ms)) return "-";
+  return new Date(ms).toLocaleString("id-ID", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+export function formatPercent(value: number, digits = 2): string {
+  if (!Number.isFinite(value)) return "-";
+  return `${value.toFixed(digits)}%`;
+}
+
+/** Difference of an amount versus a reference, in basis points. Null when either side is missing. */
+export function basisPointDiff(actual: bigint, reference: bigint): number | null {
+  if (reference === 0n) return null;
+  const diff = Number(actual - reference) / Number(reference);
+  return diff * 10_000;
+}
+
+export function isZeroHex(sig: string | null | undefined): boolean {
+  return !sig || /^0x0+$/.test(sig);
+}

@@ -1,6 +1,109 @@
-// Cloudflare Worker: API, Durable Objects, cron, D1. Built in Plan section 12 step 8. Scaffold placeholder only.
-export default {
-  async fetch(): Promise<Response> {
-    return new Response("taojia worker: not implemented", { status: 501 });
-  },
+// Taojia Cloudflare Worker entry point (Plan section 8).
+//
+// Responsibilities: HTTP API routing, SIWE auth, edge geo-block, D1 access, and the
+// two cron handlers. Durable Objects are exported alongside; the platform never holds
+// user keys and never pays gas.
+import { GEO_BLOCKED } from "./config";
+import type { Env } from "./env";
+import { ApiError, forbidden, serverError } from "./lib/errors";
+import { geoDecision } from "./lib/geo";
+import { createRouter, errorResponse, json, route, withHeaders, type Route } from "./lib/http";
+import { authRoutes } from "./routes/auth";
+import { tokenRoutes } from "./routes/tokens";
+import { mandateRoutes } from "./routes/mandates";
+import { negotiationRoutes } from "./routes/negotiations";
+import { dealRoutes } from "./routes/deals";
+import { historyRoutes } from "./routes/history";
+import { houseRoutes } from "./routes/house";
+import { runPriceCron } from "./cron/price";
+import { runIndexerCron } from "./cron/indexer";
+import { MandateBook } from "./do/mandate-book";
+import { Negotiation } from "./do/negotiation";
+import { House } from "./do/house";
+
+export { MandateBook, Negotiation, House };
+
+export const CRON_PRICE = "* * * * *";
+export const CRON_INDEXER = "*/5 * * * *";
+
+const routes: Route[] = [
+  route("GET", "/health", () => json({ ok: true, service: "taojia-worker" })),
+  ...authRoutes,
+  ...tokenRoutes,
+  ...mandateRoutes,
+  ...negotiationRoutes,
+  ...dealRoutes,
+  ...historyRoutes,
+  ...houseRoutes,
+];
+
+const router = createRouter(routes);
+
+function allowedOrigin(request: Request, env: Env): string | null {
+  const origin = request.headers.get("origin");
+  if (!origin) return null;
+  const stripScheme = (value: string): string => value.replace(/^https?:\/\//i, "").replace(/\/$/, "").toLowerCase();
+  const configured = env.SIWE_DOMAIN;
+  if (!configured) return env.ENVIRONMENT === "production" ? null : origin;
+  return stripScheme(origin) === stripScheme(configured) ? origin : null;
+}
+
+function withCors(request: Request, env: Env, response: Response): Response {
+  const origin = allowedOrigin(request, env);
+  if (!origin) return response;
+  return withHeaders(response, {
+    "access-control-allow-origin": origin,
+    "access-control-allow-credentials": "true",
+    vary: "Origin",
+  });
+}
+
+async function handleFetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  try {
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          "access-control-allow-methods": "GET,POST,DELETE,OPTIONS",
+          "access-control-allow-headers": "content-type",
+          "access-control-max-age": "86400",
+        },
+      });
+    }
+
+    // Geo-block runs before any other logic (Plan section 8).
+    const allowUnknown = env.ENVIRONMENT !== "production" || env.GEOFENCE_ALLOW_UNKNOWN === "true";
+    const decision = geoDecision(request.headers.get("CF-IPCountry"), GEO_BLOCKED, allowUnknown);
+    if (decision.blocked) {
+      throw forbidden("GeoBlocked", `requests from ${decision.country ?? "an unknown region"} are not permitted`);
+    }
+
+    const url = new URL(request.url);
+    const response = await router({ request, env, ctx, url, params: {} });
+    return withCors(request, env, response);
+  } catch (error) {
+    const apiError =
+      error instanceof ApiError ? error : serverError("Internal", error instanceof Error ? error.message : "unexpected error");
+    return withCors(request, env, errorResponse(apiError));
+  }
+}
+
+async function handleScheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+  if (controller.cron === CRON_PRICE) {
+    ctx.waitUntil(runPriceCron(env));
+    return;
+  }
+  if (controller.cron === CRON_INDEXER) {
+    ctx.waitUntil(runIndexerCron(env));
+    return;
+  }
+  ctx.waitUntil(runPriceCron(env));
+  ctx.waitUntil(runIndexerCron(env));
+}
+
+const worker: ExportedHandler<Env> = {
+  fetch: handleFetch,
+  scheduled: handleScheduled,
 };
+
+export default worker;

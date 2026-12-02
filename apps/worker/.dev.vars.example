@@ -1,0 +1,17 @@
+# Taojia Worker local dev vars. NAMES ONLY. Never commit real values.
+# Copy to `.dev.vars` for `wrangler dev` (that file is git-ignored).
+# In production these are Worker secrets: `wrangler secret put <NAME>`.
+
+# Comma-separated Gemini API keys from DIFFERENT Google Cloud projects.
+# Google rate limits are per project; rotating keys from one project adds nothing.
+GEMINI_KEYS=
+
+# 32-byte AES-GCM key (hex or base64) for mandate reserve encryption.
+RESERVE_ENC_KEY=
+
+# HMAC key for signing the httpOnly SIWE session cookie.
+SESSION_SECRET=
+
+# House agent wallet (small balance, owner-created). Signing only; the house
+# never pays gas. Leave empty to disable house-agent deals in local dev.
+HOUSE_PRIVATE_KEY=

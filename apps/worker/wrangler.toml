@@ -1,0 +1,66 @@
+# Taojia Cloudflare Worker (Plan section 8).
+# Secret VALUES never live here. Only secret NAMES are documented, in .dev.vars.example.
+# Set real values with: wrangler secret put <NAME>
+
+name = "taojia"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+workers_dev = true
+
+# ---------------------------------------------------------------------------
+# Non-secret configuration. Mirrors config/chain.json + config/policy.json
+# (single source of truth is the repo config; these are deploy-time overrides).
+# ---------------------------------------------------------------------------
+[vars]
+ENVIRONMENT = "development"
+CHAIN_ID = "4663"
+CHAIN_NAME = "Robinhood Chain"
+RPC_URL = "https://rpc.mainnet.chain.robinhood.com"
+# Deployed TaojiaSettlement proxy (UUPS). Placeholder until step 4 of the runbook.
+SETTLEMENT_ADDRESS = "0x00000000000000000000000000000000000000AA"
+GEMINI_MODEL = "gemini-4-hydrogen"
+# Geo-block: unknown CF-IPCountry is blocked unless this is "true" (local dev only).
+GEOFENCE_ALLOW_UNKNOWN = "false"
+SESSION_TTL_SECONDS = "86400"
+NONCE_TTL_SECONDS = "300"
+# Optional: the web app origin accepted for SIWE + CORS (e.g. "https://app.example").
+# SIWE_DOMAIN = ""
+
+# ---------------------------------------------------------------------------
+# D1 database (users, mandates, negotiations, offers, deals, prices, indexer_state)
+# ---------------------------------------------------------------------------
+[[d1_databases]]
+binding = "DB"
+database_name = "taojia"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# ---------------------------------------------------------------------------
+# Durable Objects (SQLite-backed)
+# ---------------------------------------------------------------------------
+[[durable_objects.bindings]]
+name = "MANDATE_BOOK"
+class_name = "MandateBook"
+
+[[durable_objects.bindings]]
+name = "NEGOTIATION"
+class_name = "Negotiation"
+
+[[durable_objects.bindings]]
+name = "HOUSE"
+class_name = "House"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MandateBook", "Negotiation", "House"]
+
+# ---------------------------------------------------------------------------
+# Cron triggers: price feed every minute, chain indexer every five minutes.
+# ---------------------------------------------------------------------------
+[triggers]
+crons = ["* * * * *", "*/5 * * * *"]
+
+[observability]
+enabled = true

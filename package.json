@@ -12,7 +12,17 @@
     "check:secrets": "node scripts/check-secrets.mjs",
     "check:syntax": "node scripts/check-syntax.mjs",
     "check:config": "node scripts/check-config.mjs",
-    "verify:onchain": "node scripts/verify-onchain.mjs"
+    "check:all": "pnpm run check && pnpm run test && pnpm run contracts:test && pnpm run worker:test && pnpm run worker:typecheck && pnpm run web:typecheck",
+    "test": "node --test packages/protocol/test/deal.test.mjs packages/engine/test/engine.test.mjs",
+    "contracts:build": "forge build",
+    "contracts:test": "forge test",
+    "contracts:coverage": "forge coverage",
+    "worker:test": "pnpm --filter @taojia/worker test",
+    "worker:typecheck": "pnpm --filter @taojia/worker typecheck",
+    "web:typecheck": "pnpm --filter @taojia/web typecheck",
+    "web:build": "pnpm --filter @taojia/web build",
+    "verify:onchain": "node scripts/verify-onchain.mjs",
+    "gen:deal-vectors": "node scripts/gen-deal-vectors.mjs"
   },
   "devDependencies": {
     "@foundry-rs/forge-win32-amd64": "1.7.1",

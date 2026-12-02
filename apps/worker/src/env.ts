@@ -1,0 +1,31 @@
+// Worker runtime bindings (wrangler.toml) plus the secret names.
+// Secret values are supplied by the platform at runtime; they never live in the repo.
+
+export interface Env {
+  // Bindings
+  DB: D1Database;
+  MANDATE_BOOK: DurableObjectNamespace;
+  NEGOTIATION: DurableObjectNamespace;
+  HOUSE: DurableObjectNamespace;
+
+  // Non-secret vars
+  ENVIRONMENT: string;
+  CHAIN_ID: string;
+  CHAIN_NAME: string;
+  RPC_URL: string;
+  SETTLEMENT_ADDRESS: string;
+  GEMINI_MODEL: string;
+  GEOFENCE_ALLOW_UNKNOWN?: string;
+  SESSION_TTL_SECONDS?: string;
+  NONCE_TTL_SECONDS?: string;
+  /** Optional extra SIWE domain accepted at /auth/verify (web app origin). */
+  SIWE_DOMAIN?: string;
+
+  // Secrets (names only here)
+  GEMINI_KEYS?: string;
+  RESERVE_ENC_KEY?: string;
+  SESSION_SECRET?: string;
+  HOUSE_PRIVATE_KEY?: string;
+}
+
+export type Address = `0x${string}`;

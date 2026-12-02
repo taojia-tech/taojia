@@ -16,8 +16,8 @@ const SKIP_EXT = new Set([
   ".ttf", ".otf", ".pdf", ".zip", ".gz", ".mp4", ".wasm", ".so", ".dll", ".exe",
 ]);
 const SKIP_FILES = new Set(["pnpm-lock.yaml"]);
-// Files/dirs whose content legitimately contains 32-byte hashes (evidence, chain config).
-const HASH_OK = [/^evidence[\\/]/, /^config[\\/]/];
+// Files/dirs whose content legitimately contains 32-byte hashes or test-only keys.
+const HASH_OK = [/^evidence[\\/]/, /^config[\\/]/, /^contracts\/test\//];
 
 const PATTERNS = [
   { name: "private key hex (0x + 64)", re: /0x[0-9a-fA-F]{64}\b/g, hashesOk: true },
@@ -44,7 +44,7 @@ function isHashOk(rel) {
 function walk(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.isDirectory()) {
-      if (SKIP_DIRS.has(entry.name)) continue;
+      if (entry.name.startsWith(".") || SKIP_DIRS.has(entry.name)) continue;
       walk(join(dir, entry.name));
       continue;
     }

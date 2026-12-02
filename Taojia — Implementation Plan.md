@@ -564,6 +564,26 @@ Pemilik menyerahkan keputusan ke penyusun pada 2 Des 2026; semua di bawah kini *
 - **`evm_version = "cancun"`**: item 1 terbukti + korroborasi eksternal (Arbitrum Nitro penuh Cancun sejak ArbOS 32 "Bianca").
 - **USDG tidak mengekspos `version()`/`eip712Domain()`**; versi domain "1" ditetapkan dengan mencocokkan DOMAIN_SEPARATOR onchain.
 
+### Status implementasi (2 Des 2026, end-to-end)
+
+Dibangun dan diuji lokal; belum deploy (butuh kunci/gas/D1 dari pemilik).
+
+- `packages/protocol` (`.mjs`, node:test, 5 tes) — tipe `Deal`, `DEAL_TYPEHASH`, domain, `usdgAmount`, ABI; 5 vektor di `evidence/deal-vectors.json`.
+- `packages/engine` (`.mjs`, node:test, 10 tes) — skema tawaran, validator, kurva konsesi, `matchQueue`, batas sesi, `buildPrompt` (tanpa reserve).
+- `contracts/` (Foundry) — `TaojiaSettlement` UUPS + interface + mock + **61 tes hijau**, coverage `TaojiaSettlement` 100% baris / 89.5% cabang; cross-check 5 vektor EIP-712 lolos di Solidity.
+- `apps/worker` (Cloudflare) — API + SIWE + geo-block + DO (MandateBook/Negotiation/House) + D1 + cron harga/indexer + klien Gemini rotasi kunci; `tsc` bersih, **52 tes vitest hijau**, `wrangler deploy --dry-run` lolos.
+- `apps/web` (Next.js 15) — 8 halaman brief; typecheck + build lolos (9 route).
+
+Deviasi yang diterapkan (memakai hak "sesuaikan bila lebih baik"):
+- Foundry root dipindah ke `foundry.toml` di akar repo (`forge install` menaruh `lib/` di root); OZ v5.4.0 + forge-std sebagai lib.
+- `packages/protocol` & `packages/engine` memakai `.mjs` + `node:test` (bukan TS/vitest) agar bisa diuji tanpa langkah build.
+- Worker menulis parser SIWE sendiri (paket `siwe` tidak diinstal) + verifikasi via viem.
+- Residual USDG dicek `== saldo sebelum` (bukan `== 0`) supaya kiriman paksa 1 unit tidak mem-`brick` `settle()` (anti-DoS).
+- Klien Gemini `structured output` tetap di belakang parse + validator engine (Plan §7).
+- Rute `GET /house`, `GET /auth/session`, `POST /auth/logout`, `POST /auth/attest` ditambahkan agar klien web jalan.
+
+Belum bisa dikerjakan tanpa pemilik: deploy testnet (langkah 6), uji live kunci Gemini (langkah 7), buat D1 + isi `database_id`, deploy Worker, deploy mainnet (langkah 11), beta (langkah 12).
+
 ### Sumber
 
 - Brief: Taojia — Developer Brief (Final).

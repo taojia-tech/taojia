@@ -16,6 +16,7 @@ contracts/broadcast/**/dry-run/
 # node / workers / next
 dist/
 .next/
+.next-bak/
 .turbo/
 .wrangler/
 coverage/
