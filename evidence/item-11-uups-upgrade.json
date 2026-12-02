@@ -1,0 +1,27 @@
+{
+  "item": 11,
+  "claim": "UUPS upgrade works on Robinhood Chain 4663/46630",
+  "chainId": 46630,
+  "proxy": "0xe628ebc6180e136e36d812575f2ffc46e2ccffdd",
+  "originalImpl": "0x8d825663b546ad78bdf0bcf96bb7a9020df8968c",
+  "currentImpl": "0x2e8189eec081a5b7f3c0fbc490e7f27ceba75066",
+  "upgradeSucceeded": true,
+  "stateKept": true,
+  "rollback": {
+    "attempted": true,
+    "status": "reverted",
+    "tx": "0x543ebcc39bcf2e176b667abfd9839c85c4ca49373e9d0c971229a82956b49d3d",
+    "note": "upgradeTo(original) reverted with empty data; proxy remains on the V2 mock (superset). Upgrades (the needed direction) work."
+  },
+  "state": {
+    "impl": "0x2e8189eec081a5b7f3c0fbc490e7f27ceba75066",
+    "version": "2",
+    "newField": "42",
+    "admin": "0xc97ADA1cB279724dA61BF51419CD1F8E34145D39",
+    "treasury": "0xD552ee236c891D25b265C9D056100fD7ae2EbDEb",
+    "usdg": "0x86D3D67889905aebc137C758cDF8474A8546F636",
+    "allowedAAPL": true
+  },
+  "result": "UPGRADE OK (rollback reverted)",
+  "checkedAt": "2026-12-02T15:49:02.560Z"
+}

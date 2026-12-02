@@ -537,7 +537,7 @@ Tujuh belas hal di tabel ini, ditambah tiga temuan audit di bawah tabel. **Item 
 | 8 | \[V\] Structured output dengan skema Offer berjalan | Terbukti di `gemini-3.5-flash-lite` (2/2 valid, `finishReason=STOP`). `gemini-4-hydrogen` belum bisa diuji penuh (kuota habis). Validator kode tetap pagar utama | andalkan parse + validator |
 | 9 | Worker Cloudflare bisa memanggil API harga ANT | `fetch` dari Worker uji | ANT dinonaktifkan sampai ada sumber |
 | 10 | Gas `settle()` (perkiraan 250-300 ribu) | ukur di testnet dengan `eth_estimateGas` | beri tahu pengguna angka sebenarnya |
-| 11 | Upgrade UUPS jalan di chain ini | deploy V1, upgrade ke V2 mock di testnet | pakai proxy lain atau tidak upgradable |
+| 11 | \[V\] Upgrade UUPS jalan di chain ini | Terbukti di testnet: upgrade ke `TaojiaSettlementV2` mock sukses (`version=2`, `newField=42`, admin/treasury/usdg/allowlist utuh). Rollback `upgradeTo(original)` revert (empty) — dicatat; proxy tetap V2. `evidence/item-11-uups-upgrade.json` | pakai proxy lain atau tidak upgradable |
 | 12 | `permit` dan `receiveWithAuthorization` berjalan dengan tanda tangan sungguhan di mainnet | deal nominal kecil (Bagian 11, langkah 7) | ganti jalur approval |
 | 13 | \[V\] Alamat Sequencer Uptime Feed | **Tidak dipublikasikan**: Chainlink tak lagi menambah feed uptime, Robinhood absen dari daftar resmi; `feeds-robinhood-mainnet.json` tanpa entri sequencer. Dilewati; `oraclePaused()` + staleness 24 jam tetap dipakai. `evidence/item-13-sequencer.json` | lewati sampai terbaca |
 | 14 | Free tier Durable Object cukup untuk 10-20 pengguna | pantau metrik selama beta | pemilik putuskan |
