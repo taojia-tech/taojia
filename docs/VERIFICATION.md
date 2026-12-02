@@ -80,3 +80,9 @@ Bukti: `evidence/e2e/testnet-deal.json`.
 
 ## 13. Sequencer Uptime Feed (item 13)
 Tidak dipublikasikan: Chainlink tak lagi menambah L2 Sequencer Uptime Feed, Robinhood tidak ada di daftar resmi, dan `feeds-robinhood-mainnet.json` tidak memuat entri sequencer. Sesuai Plan item 13 ("lewati sampai terbaca"), feed ini dilewati; worker tetap memakai `oraclePaused()` (item 18) + staleness 24 jam. Bukti: `evidence/item-13-sequencer.json`.
+
+## 14. Upgrade UUPS di testnet (item 11)
+`node scripts/e2e/testnet-upgrade.mjs` — deploy `TaojiaSettlementV2` lalu `upgradeToAndCall` pada proxy dari admin (deployer).
+- Upgrade **sukses**: impl `0x2e81…5066`, `version()=2`, `newField=42`, admin/treasury/usdg/allowlist **utuh**.
+- Rollback `upgradeTo(impl asli)` **revert** (empty reason) — dicatat; proxy tetap di V2 (superset V1).
+- Bukti: `evidence/item-11-uups-upgrade.json`. Manifest testnet diperbarui ke impl V2.
