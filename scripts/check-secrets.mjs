@@ -41,6 +41,13 @@ function isHashOk(rel) {
   return HASH_OK.some((re) => re.test(rel));
 }
 
+/** Local, git-ignored secret files (they are supposed to contain keys). Examples are still scanned. */
+function isLocalSecretFile(name) {
+  if (name.startsWith(".dev.vars")) return !name.endsWith(".example");
+  if (name === ".env" || name.startsWith(".env.")) return !name.endsWith(".example");
+  return false;
+}
+
 function walk(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.isDirectory()) {
@@ -49,6 +56,7 @@ function walk(dir) {
       continue;
     }
     if (!entry.isFile()) continue;
+    if (isLocalSecretFile(entry.name)) continue;
     if (SKIP_FILES.has(entry.name)) continue;
     if (SKIP_EXT.has(extname(entry.name).toLowerCase())) continue;
     const full = join(dir, entry.name);

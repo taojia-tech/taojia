@@ -22,7 +22,8 @@
     "web:typecheck": "pnpm --filter @taojia/web typecheck",
     "web:build": "pnpm --filter @taojia/web build",
     "verify:onchain": "node scripts/verify-onchain.mjs",
-    "gen:deal-vectors": "node scripts/gen-deal-vectors.mjs"
+    "gen:deal-vectors": "node scripts/gen-deal-vectors.mjs",
+    "gen:wallets": "node scripts/gen-wallets.mjs"
   },
   "devDependencies": {
     "@foundry-rs/forge-win32-amd64": "1.7.1",
