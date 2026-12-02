@@ -28,12 +28,13 @@ interface VmTestnet {
 contract DeployTaojiaTestnet {
     VmTestnet private constant vm = VmTestnet(address(uint160(uint256(keccak256("hevm cheat code")))));
     uint256 internal constant TESTNET_CHAIN_ID = 46630;
+    uint256 internal constant ELYSIUM_CHAIN_ID = 99801;
 
     uint256 internal constant USDG_MINT = 100_000 * 1e6;
     uint256 internal constant STOCK_MINT = 1_000 * 1e18;
 
     function run() external {
-        require(block.chainid == TESTNET_CHAIN_ID, "testnet 46630 only");
+        require(block.chainid == TESTNET_CHAIN_ID || block.chainid == ELYSIUM_CHAIN_ID, "testnet 46630 or elysium 99801 only");
         uint256 pk = vm.envOr("RH_TESTNET_DEPLOYER_PRIVATE_KEY", vm.envOr("DEPLOYER_PRIVATE_KEY", uint256(0)));
         require(pk != 0, "missing testnet deployer key");
         address deployer = vm.addr(pk);

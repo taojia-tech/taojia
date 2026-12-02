@@ -1,0 +1,56 @@
+{
+  "checkedAt": "2026-12-02T17:50:15.803Z",
+  "negotiationId": "neg_2a8286c9fc372d86955ae1c287cdd9b2",
+  "dealId": "0x38aa700efc37cb36e93df9bc5e6d413629211427ca6e1f4e07c9b9012e504404",
+  "txHash": "0x9cce301d11ed96d67a18daf099bc1533700536ad49fa297b0332f77c5cc3115e",
+  "gasUsed": "231746",
+  "status": "awaiting_signatures",
+  "offers": [
+    {
+      "turn": 0,
+      "side": "buyer",
+      "action": "offer",
+      "price": "351500000",
+      "message": "Hello, I am interested in acquiring AAPL. Given the current reference around 351.46 USDG, I would like to open our negotiation right here at 351.50 USDG per share.",
+      "source": "llm",
+      "valid": true,
+      "reason": "Offer",
+      "createdAt": 1796233782
+    },
+    {
+      "turn": 1,
+      "side": "seller",
+      "action": "offer",
+      "price": "351750000",
+      "message": "Thanks for your opening bid. Let's move this closer to fair value at 351.75 USDG per share.",
+      "source": "llm",
+      "valid": true,
+      "reason": "Offer",
+      "createdAt": 1796233792
+    },
+    {
+      "turn": 2,
+      "side": "buyer",
+      "action": "offer",
+      "price": "351750000",
+      "message": "Thanks for the adjustment. To show movement and bridge the gap further, I am raising my bid to 351.75 USDG per share. Let's lock this in.",
+      "source": "llm",
+      "valid": true,
+      "reason": "Offer",
+      "createdAt": 1796233796
+    }
+  ],
+  "deal": {
+    "dealId": "0x38aa700efc37cb36e93df9bc5e6d413629211427ca6e1f4e07c9b9012e504404",
+    "buyer": "0xc97ADA1cB279724dA61BF51419CD1F8E34145D39",
+    "seller": "0xF52AB895cC2a40c816909cE2FC3Fdea2Fe6b9d04",
+    "stockToken": "0x2195B6cF0b0c05f4B4541f48de6369F41FF6F807",
+    "rawAmount": "1000000000000000000",
+    "multiplier": "1000000000000000000",
+    "priceUsdg": "351750000",
+    "usdgAmount": "351750000",
+    "feeBpsEach": "15",
+    "deadline": "1796234696"
+  },
+  "result": "OK"
+}

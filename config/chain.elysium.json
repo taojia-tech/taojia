@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "source": "Elysium testnet deployment 2026-12-03 (evidence/deploy/elysium-99801-settlement.json). Mock tokens; no Chainlink; prices seeded into D1.",
+  "profile": "elysium",
+  "chain": {
+    "name": "Elysium Testnet",
+    "mainnetChainId": 99801,
+    "testnetChainId": 99801,
+    "nativeCurrency": "HYPE",
+    "vm": "Arbitrum Orbit L2 on Hyperliquid",
+    "evmVersion": "cancun",
+    "rpc": {
+      "mainnet": "https://testnet-rpc.elysium.kinetiq.xyz",
+      "testnet": "https://testnet-rpc.elysium.kinetiq.xyz"
+    }
+  },
+  "contracts": {
+    "settlement": {
+      "proxy": "0x446b05957a5f59152414ef9cb4ea40bc9b11dc58",
+      "implementation": "0xfee52a2d486f7f99ab8c417bf1faff339a18b335"
+    },
+    "usdg": {
+      "address": "0xce82b6116ac7e2cef5c73c9e551f8848530c6908",
+      "decimals": 6,
+      "standard": "mock-eip3009"
+    },
+    "permit2": { "address": "0x000000000022D473030F116dDEE9F6B43aC78BA3" },
+    "multicall3": { "address": "0xcA11bde05977b3631167028862bE2a173976CA11" }
+  },
+  "stockToken": {
+    "standard": "mock-erc8056",
+    "decimals": 18,
+    "beacon": "0x0000000000000000000000000000000000000000",
+    "implementation": "0x0000000000000000000000000000000000000000",
+    "uiMultiplierScale": "1e18"
+  },
+  "priceFeed": {
+    "standard": "none",
+    "decimals": 8,
+    "heartbeatSeconds": 86400,
+    "deviationBps": 0,
+    "category": "mock",
+    "tradingHours": "24/7",
+    "note": "No Chainlink feeds on Elysium; the worker reads seeded D1 prices."
+  },
+  "tokens": [
+    { "ticker": "AAPL", "address": "0x2195b6cf0b0c05f4b4541f48de6369f41ff6f807", "feed": null, "priceSource": "mock" },
+    { "ticker": "NVDA", "address": "0x72bcf980926f70cadbb7ceb20e8eaddc7e8d6a88", "feed": null, "priceSource": "mock" },
+    { "ticker": "TSLA", "address": "0xd34dec1f1fc8acb99163e62e284e58d4f229f5cc", "feed": null, "priceSource": "mock" },
+    { "ticker": "SPY", "address": "0xc2f12ab8eda9a5aef6df05e7978ffb1ba43aa171", "feed": null, "priceSource": "mock" },
+    { "ticker": "QQQ", "address": "0x2a099d626d281231def45165a996c53260f6f4b6", "feed": null, "priceSource": "mock" },
+    { "ticker": "MSFT", "address": "0xb877364f02931377cc75c1682a06b4bc0b2b450b", "feed": null, "priceSource": "mock" },
+    { "ticker": "GOOGL", "address": "0xdec77a9e740130201a254dbeb3be0eed3db12f81", "feed": null, "priceSource": "mock" },
+    { "ticker": "AMZN", "address": "0x5a1d07d86cbf39f92628a965d9c6f782fb201847", "feed": null, "priceSource": "mock" },
+    { "ticker": "META", "address": "0x902310ee11989c0ef96792e19adc57a86aeaa935", "feed": null, "priceSource": "mock" },
+    { "ticker": "SPCX", "address": "0xa5e21d8ebc36b8ce1dfe7cf1002ac4637e2d6073", "feed": null, "priceSource": "mock" },
+    { "ticker": "ANT", "address": "0xe6c34296ea79e26caf5fe0f6a5f0ee5d392e2212", "feed": null, "priceSource": "mock" }
+  ],
+  "allowedTokenPolicy": "Whitelist by address, never by symbol."
+}

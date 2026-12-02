@@ -12,12 +12,12 @@ import { loadEnvFile } from "../deploy/env-loader.mjs";
 
 const API = process.env.TAOJIA_API || "https://taojia-testnet.asysyifaq25.workers.dev";
 const API_HOST = new URL(API).host;
-const RPC = "https://rpc.testnet.chain.robinhood.com";
-const CHAIN_ID = 46630;
+const RPC = process.env.TAOJIA_RPC || "https://rpc.testnet.chain.robinhood.com";
+const CHAIN_ID = Number(process.env.TAOJIA_CHAIN_ID || 46630);
 const chain = { id: CHAIN_ID, name: "Robinhood Chain Testnet", nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }, rpcUrls: { default: { http: [RPC] } } };
 const pub = createPublicClient({ chain, transport: http() });
 
-const manifest = JSON.parse(readFileSync("evidence/deploy/testnet-46630-settlement.json", "utf8"));
+const manifest = JSON.parse(readFileSync(process.env.TAOJIA_MANIFEST || "evidence/deploy/testnet-46630-settlement.json", "utf8"));
 const wallets = JSON.parse(readFileSync("contracts/.secrets/wallets.json", "utf8")).wallets;
 const env = loadEnvFile({ filePath: "contracts/.env" });
 const settlement = manifest.proxy;
@@ -228,7 +228,7 @@ for (const [label, b, a, expected] of rows) {
   console.log(`| ${label} | ${delta} | ${expected} | ${delta === expected ? "yes" : "NO"} |`);
 }
 mkdirSync("evidence/e2e", { recursive: true });
-writeFileSync(`evidence/e2e/testnet-negotiation-${houseMode ? "house" : "human"}.json`, JSON.stringify({
+writeFileSync(`evidence/e2e/negotiation-${houseMode ? "house" : "human"}-${CHAIN_ID}.json`, JSON.stringify({
   checkedAt: new Date().toISOString(), negotiationId, dealId: deal.dealId, txHash: hash, gasUsed: rc.gasUsed?.toString(),
   status: negotiation.status, offers: transcript.offers, deal: Object.fromEntries(Object.entries(deal).map(([k, v]) => [k, v.toString()])),
   result: ok ? "OK" : "MISMATCH",

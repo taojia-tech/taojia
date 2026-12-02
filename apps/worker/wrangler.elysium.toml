@@ -1,0 +1,56 @@
+# Taojia ELYSIUM Worker (chain 99801). Separate Worker + D1.
+# Deploy with: node scripts/deploy/deploy-worker-elysium.mjs
+name = "taojia-elysium"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+workers_dev = true
+
+[vars]
+ENVIRONMENT = "development"
+CHAIN_ID = "99801"
+CHAIN_NAME = "Elysium Testnet"
+RPC_URL = "https://testnet-rpc.elysium.kinetiq.xyz"
+SETTLEMENT_ADDRESS = "0x446b05957a5f59152414ef9cb4ea40bc9b11dc58"
+GEMINI_MODEL = "gemini-4-hydrogen"
+GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
+GEOFENCE_ALLOW_UNKNOWN = "true"
+GEOFENCE_DISABLED = "true"
+SESSION_TTL_SECONDS = "86400"
+NONCE_TTL_SECONDS = "300"
+SCHEDULER_FALLBACK = "false"
+SIWE_DOMAIN = "taojia-web-elysium.asysyifaq25.workers.dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "taojia-elysium"
+database_id = "0e4b144f-03e2-4092-8066-7e4d5849e16c"
+migrations_dir = "migrations"
+
+[[durable_objects.bindings]]
+name = "MANDATE_BOOK"
+class_name = "MandateBook"
+
+[[durable_objects.bindings]]
+name = "NEGOTIATION"
+class_name = "Negotiation"
+
+[[durable_objects.bindings]]
+name = "HOUSE"
+class_name = "House"
+
+[[durable_objects.bindings]]
+name = "SCHEDULER"
+class_name = "Scheduler"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MandateBook", "Negotiation", "House"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Scheduler"]
+
+[observability]
+enabled = true

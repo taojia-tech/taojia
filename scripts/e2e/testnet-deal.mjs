@@ -11,8 +11,8 @@ import { privateKeyToAccount } from "viem/accounts";
 import { loadEnvFile } from "../deploy/env-loader.mjs";
 import { TAOJIA_SETTLEMENT_ABI } from "../../packages/protocol/src/abi.mjs";
 
-const RPC = "https://rpc.testnet.chain.robinhood.com";
-const CHAIN_ID = 46630;
+const RPC = process.env.TAOJIA_RPC || "https://rpc.testnet.chain.robinhood.com";
+const CHAIN_ID = Number(process.env.TAOJIA_CHAIN_ID || 46630);
 const chain = {
   id: CHAIN_ID,
   name: "Robinhood Chain Testnet",
@@ -20,7 +20,7 @@ const chain = {
   rpcUrls: { default: { http: [RPC] } },
 };
 
-const manifest = JSON.parse(readFileSync("evidence/deploy/testnet-46630-settlement.json", "utf8"));
+const manifest = JSON.parse(readFileSync(process.env.TAOJIA_MANIFEST || "evidence/deploy/testnet-46630-settlement.json", "utf8"));
 const wallets = JSON.parse(readFileSync("contracts/.secrets/wallets.json", "utf8")).wallets;
 const env = loadEnvFile({ filePath: "contracts/.env" });
 

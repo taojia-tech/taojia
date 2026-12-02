@@ -1,0 +1,45 @@
+{
+  "checkedAt": "2026-12-02T17:51:12.334Z",
+  "negotiationId": "neg_fe83c10b98a5aef09da5118097c2b792",
+  "dealId": "0xb703c879ba51979ea4997bb3e6ca58e61ba82070344982a0a45c4fa5f329a69f",
+  "txHash": "0xc42270fe27f6676972f4607c6bb2130aa6fb7116c4fe278e4d85fd3e321c7c78",
+  "gasUsed": "197570",
+  "status": "awaiting_signatures",
+  "offers": [
+    {
+      "turn": 0,
+      "side": "buyer",
+      "action": "offer",
+      "price": "351500000",
+      "message": "Hello, looking to pick up some AAPL. Let's get things moving near the reference rate.",
+      "source": "llm",
+      "valid": true,
+      "reason": "Offer",
+      "createdAt": 1796233852
+    },
+    {
+      "turn": 1,
+      "side": "seller",
+      "action": "offer",
+      "price": "351125000",
+      "message": "Automated concession.",
+      "source": "house",
+      "valid": true,
+      "reason": "Offer",
+      "createdAt": 1796233857
+    }
+  ],
+  "deal": {
+    "dealId": "0xb703c879ba51979ea4997bb3e6ca58e61ba82070344982a0a45c4fa5f329a69f",
+    "buyer": "0xc97ADA1cB279724dA61BF51419CD1F8E34145D39",
+    "seller": "0x10179151638989F21a416C042fcb37DEB5694abd",
+    "stockToken": "0x2195B6cF0b0c05f4B4541f48de6369F41FF6F807",
+    "rawAmount": "200000000000000000",
+    "multiplier": "1000000000000000000",
+    "priceUsdg": "351312500",
+    "usdgAmount": "70262500",
+    "feeBpsEach": "15",
+    "deadline": "1796234757"
+  },
+  "result": "OK"
+}

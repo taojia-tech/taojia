@@ -29,3 +29,16 @@ Wallet testnet: lihat `docs/RUNBOOK-TESTNET.md` (private key hanya di `contracts
 ## Catatan
 - Cron trigger akun sudah 5/5 → Taojia mainnet pakai 1 slot (hasil merge cron `keuangan-bot`); worker testnet **tanpa cron** (harga di-seed).
 - `SETTLEMENT_ADDRESS` worker mainnet masih placeholder sampai deploy mainnet.
+
+## Elysium Testnet — 99801 (3 Des 2026)
+| Item | Nilai |
+|---|---|
+| Settlement proxy | `0x446b05957a5f59152414ef9cb4ea40bc9b11dc58` |
+| Implementation | `0xfee52a2d486f7f99ab8c417bf1faff339a18b335` |
+| MockUSDG (6dp) | `0xce82b6116ac7e2cef5c73c9e551f8848530c6908` |
+| Mock stocks | 11 (tAAPL…tANT), lihat `evidence/deploy/elysium-99801-settlement.json` |
+| Worker | `https://taojia-elysium.asysyifaq25.workers.dev` |
+| Web | `https://taojia-web-elysium.asysyifaq25.workers.dev` |
+| D1 | `taojia-elysium` (`0e4b144f-03e2-4092-8066-7e4d5849e16c`) |
+| RPC / gas | `https://testnet-rpc.elysium.kinetiq.xyz` / HYPE |
+| Bukti | `evidence/e2e/elysium-deal.json`, `negotiation-human-99801.json`, `negotiation-house-99801.json` |

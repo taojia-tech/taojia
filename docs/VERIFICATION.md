@@ -86,3 +86,11 @@ Tidak dipublikasikan: Chainlink tak lagi menambah L2 Sequencer Uptime Feed, Robi
 - Upgrade **sukses**: impl `0x2e81…5066`, `version()=2`, `newField=42`, admin/treasury/usdg/allowlist **utuh**.
 - Rollback `upgradeTo(impl asli)` **revert** (empty reason) — dicatat; proxy tetap di V2 (superset V1).
 - Bukti: `evidence/item-11-uups-upgrade.json`. Manifest testnet diperbarui ke impl V2.
+
+## 15. Elysium testnet (99801, 3 Des 2026)
+Migrasi ke Elysium (Kinetiq Orbit L2 di Hyperliquid), gas HYPE.
+- Deploy mocks + settlement: proxy `0x446b05957a5f59152414ef9cb4ea40bc9b11dc58`, USDG `0xce82b6116ac7e2cef5c73c9e551f8848530c6908`, 11 mock stock.
+- E2E settle langsung: tx `0xb4f64c28…98b1`, gas 231.734, delta tepat (`evidence/e2e/elysium-deal.json`).
+- Worker `taojia-elysium` (chainId 99801, harga mock) + web `taojia-web-elysium`.
+- Negosiasi E2E: deal `0x38aa700e…`, settle `0x9cce301d…`, gas 231.746; house: settle `0xc42270fe…`, gas 197.570 (`evidence/e2e/negotiation-human-99801.json`, `negotiation-house-99801.json`).
+- Dana: 0.02 HYPE dari key BELL `LP_TEST_PRIVATE_KEY` → deployer Taojia (`0xb5d402c8…`).

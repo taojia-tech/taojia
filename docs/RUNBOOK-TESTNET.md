@@ -100,3 +100,23 @@ wrangler d1 execute taojia-testnet --remote --config wrangler.testnet.toml --fil
 ## 8. Rollback
 - Worker: `wrangler rollback --name taojia-testnet` / `--name taojia-web-testnet`.
 - Kontrak: `setPaused(true)` oleh admin (di testnet admin = deployer).
+
+## 9. Elysium testnet (99801, 3 Des 2026)
+```
+# deploy mocks + settlement (dry-run default)
+node scripts/deploy/deploy-elysium.mjs
+node scripts/deploy/deploy-elysium.mjs --broadcast
+
+# worker + D1 + secrets + seed harga mock
+node scripts/deploy/deploy-worker-elysium.mjs
+cd apps/worker && wrangler secret bulk .dev.vars --name taojia-elysium
+wrangler d1 execute taojia-elysium --remote --config wrangler.elysium.toml --file seed/testnet-prices.sql
+
+# E2E (kontrak + negosiasi + house)
+$env:TAOJIA_RPC="https://testnet-rpc.elysium.kinetiq.xyz"; $env:TAOJIA_CHAIN_ID="99801"; $env:TAOJIA_MANIFEST="evidence/deploy/elysium-99801-settlement.json"
+node scripts/e2e/testnet-deal.mjs
+$env:TAOJIA_API="https://taojia-elysium.asysyifaq25.workers.dev"
+node scripts/e2e/testnet-negotiation.mjs
+node scripts/e2e/testnet-negotiation.mjs --house
+```
+Web: build dengan `NEXT_PUBLIC_CHAIN_ID=99801`, RPC Elysium, USDG mock, `NEXT_PUBLIC_REGISTRY`=proxy, `NEXT_PUBLIC_TOKENS_JSON` mock; deploy `wrangler deploy --config wrangler.elysium.jsonc`.

@@ -68,6 +68,7 @@ const w = store.wallets;
 upsertEnv(join(ROOT, "contracts", ".env"), join(ROOT, "contracts", ".env.example"), {
   RH_MAINNET_RPC_PRIMARY: "https://rpc.mainnet.chain.robinhood.com",
   RH_TESTNET_RPC_PRIMARY: "https://rpc.testnet.chain.robinhood.com",
+  ELYSIUM_RPC: "https://testnet-rpc.elysium.kinetiq.xyz",
   // mainnet (owner fills):
   DEPLOYER_PRIVATE_KEY: "",
   RH_MAINNET_DEPLOYER_PRIVATE_KEY: "",
