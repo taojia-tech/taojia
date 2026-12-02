@@ -66,11 +66,13 @@ export async function verifySession(env: Env, token: string, now = Math.floor(Da
 }
 
 export function sessionCookieHeader(token: string, maxAgeSeconds: number): string {
-  return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAgeSeconds}`;
+  // SameSite=None so the web app (a different origin) can send the session cookie;
+  // Secure is required with None and the Worker is HTTPS-only.
+  return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=None; Max-Age=${maxAgeSeconds}`;
 }
 
 export function clearSessionCookieHeader(): string {
-  return `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
+  return `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=None; Max-Age=0`;
 }
 
 /** Read the caller's address or null (public routes). */

@@ -2,6 +2,8 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Required by @opennextjs/cloudflare so Next emits the standalone server it patches/bundles.
+  output: "standalone",
   webpack: (config) => {
     // wagmi/connectors re-exports the Base Account connector, which dynamically imports
     // @base-org/account -> @coinbase/cdp-sdk -> optional @x402/* peers that are not installed.

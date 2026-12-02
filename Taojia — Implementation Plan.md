@@ -589,6 +589,9 @@ Deviasi yang diterapkan (memakai hak "sesuaikan bila lebih baik"):
 - **Cron trigger natif** `* * * * *` (harga tiap menit, indexer tiap 5 menit). Slot free-tier (5/5) dibebaskan dengan menggabungkan 2 cron `keuangan-bot` menjadi `0 0,16 * * *` (perilaku tetap; handler-nya bercabang berdasarkan jam Asia/Jakarta). Scheduler DO tetap ada tapi inert (`SCHEDULER_FALLBACK=false`). `/tokens` terisi; ANT `halted` karena API ANT tidak terjangkau dari Worker (sesuai `[?]` item 9) — tidak dipalsukan.
 - Secret Worker belum diisi oleh pemilik (`SESSION_SECRET`, `RESERVE_ENC_KEY`, `GEMINI_KEYS`, `HOUSE_PRIVATE_KEY`) → `/auth/verify` baru berfungsi setelah `wrangler secret put`.
 - `SETTLEMENT_ADDRESS` masih placeholder sampai kontrak dideploy (langkah 6/11).
+- **Web** (OpenNext di Workers) live di `https://taojia-web.asysyifaq25.workers.dev`; 8 rute 200, CORS + cookie `SameSite=None` + `SIWE_DOMAIN` disetel agar sesi lintas-origin jalan.
+- Bug OpenNext↔Next 15.5 (`Dynamic require middleware-manifest.json`) diatasi dengan patch kecil `apps/web/scripts/patch-next-middleware.mjs` (aman karena app tidak punya middleware).
+- Catatan akses: DNS ISP (XL) memblok `workers.dev`; buka lewat VPN/DoH — bukan masalah deploy.
 
 Belum bisa dikerjakan tanpa pemilik: isi secret Worker, deploy testnet + 1 deal (langkah 6), uji live kunci Gemini (langkah 7), deploy mainnet (langkah 11), beta (langkah 12).
 

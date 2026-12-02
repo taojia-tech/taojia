@@ -28,7 +28,7 @@ SCHEDULER_FALLBACK = "false"
 SESSION_TTL_SECONDS = "86400"
 NONCE_TTL_SECONDS = "300"
 # Optional: the web app origin accepted for SIWE + CORS (e.g. "https://app.example").
-# SIWE_DOMAIN = ""
+SIWE_DOMAIN = "taojia-web.asysyifaq25.workers.dev"
 
 # ---------------------------------------------------------------------------
 # D1 database (users, mandates, negotiations, offers, deals, prices, indexer_state)
