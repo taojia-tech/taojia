@@ -488,7 +488,7 @@ export function OverlayChrome() {
 }
 
 function Customizer() {
-  const [activeMenu, setActiveMenu] = useState(0);
+  const [activeMenu, setActiveMenu] = useState(-1);
   const progressFinished = useLabsStore((state) => state.progressFinished);
   const jelColor = useLabsStore((state) => state.jelColor);
   const jelColor2 = useLabsStore((state) => state.jelColor2);
@@ -503,6 +503,10 @@ function Customizer() {
     opacity: activeMenu === index ? 1 : 0,
     pointerEvents: (activeMenu === index ? "auto" : "none") as "auto" | "none",
   });
+
+  const toggleMenu = (index: number) => {
+    setActiveMenu((current) => (current === index ? -1 : index));
+  };
 
   return (
     <div className={`ar-mode${progressFinished ? " active" : ""}`}>
@@ -572,16 +576,16 @@ function Customizer() {
       <div className="selected-menu">
         <div className="top">
           <div className="options">
-            <button type="button" className="item color-item" aria-label="Inner colour" onClick={() => setActiveMenu(0)}>
+            <button type="button" className="item color-item" aria-label="Inner colour" onClick={() => toggleMenu(0)}>
               <div className="color" style={{ backgroundColor: jelColor }} />
             </button>
-            <button type="button" className="item color-item" aria-label="Outer colour" onClick={() => setActiveMenu(1)}>
+            <button type="button" className="item color-item" aria-label="Outer colour" onClick={() => toggleMenu(1)}>
               <div className="color" style={{ backgroundColor: jelColor2 }} />
             </button>
-            <button type="button" className="item" aria-label="Opacity" onClick={() => setActiveMenu(2)}>
+            <button type="button" className="item" aria-label="Opacity" onClick={() => toggleMenu(2)}>
               <img alt="pattern" className="pattern" src="/landing/images/icons/patternCus1.png" />
             </button>
-            <button type="button" className="item" aria-label="Reflectivity" onClick={() => setActiveMenu(3)}>
+            <button type="button" className="item" aria-label="Reflectivity" onClick={() => toggleMenu(3)}>
               <img alt="pattern" className="pattern" src="/landing/images/icons/patternCus2.png" />
             </button>
           </div>
