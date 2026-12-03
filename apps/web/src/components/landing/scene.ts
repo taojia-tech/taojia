@@ -1214,6 +1214,10 @@ function drawTickerCard(canvas: HTMLCanvasElement, card: TickerCard, fontsReady:
   // transparent background (0% white pixels). Keep the band fully transparent
   // so the refracted glass shows through, and paint only black typography --
   // no white or frosted fill.
+  // Restore the solid black frame (top/bottom border) the ticker band had.
+  ctx.fillStyle = ink;
+  ctx.fillRect(0, 0, W, 5);
+  ctx.fillRect(0, H - 5, W, 5);
 
   // The front of the cylinder samples u = 0.75, so phase the blocks around it.
   for (let repeat = -1; repeat <= REPEATS; repeat += 1) {
