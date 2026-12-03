@@ -18,9 +18,16 @@ export function formatUsdg(value: bigint | string, maxFractionDigits = 2): strin
   return formatUnitsString(value, 6, maxFractionDigits);
 }
 
-/** USDG per base share (6 decimals) to a display string. */
+/** USDG per base share to a display string.
+ *  Callers pass `priceUsdg` from the API, which is ALREADY a decimal string ("351.46").
+ *  A bigint is treated as base units (6 decimals). A plain digit string is treated as a
+ *  decimal value, not base units, because that is what the API returns. */
 export function formatPrice(value: bigint | string): string {
-  return formatUnitsString(value, 6, 6);
+  if (typeof value === "bigint") return formatUnitsString(value, 6, 6);
+  const text = String(value).trim();
+  if (text === "" || Number.isNaN(Number(text))) return "-";
+  const n = Number(text);
+  return n.toLocaleString("en-US", { maximumFractionDigits: 6 });
 }
 
 /** Raw token units (18 decimals) to a base-share display string. */
@@ -34,16 +41,16 @@ export function shortAddress(address: string | null | undefined, size = 4): stri
   return `${address.slice(0, size + 2)}…${address.slice(-size)}`;
 }
 
-/** Human age of a data point. "?" when unknown. */
+/** Human age of a data point. "unknown" when missing. */
 export function ageLabel(seconds: number | null | undefined): string {
-  if (seconds === null || seconds === undefined || Number.isNaN(seconds)) return "tidak diketahui";
-  if (seconds < 0) return "baru saja";
-  if (seconds < 60) return `${Math.round(seconds)} detik`;
+  if (seconds === null || seconds === undefined || Number.isNaN(seconds)) return "unknown";
+  if (seconds < 0) return "just now";
+  if (seconds < 60) return `${Math.round(seconds)}s`;
   const minutes = seconds / 60;
-  if (minutes < 60) return `${minutes.toFixed(minutes < 10 ? 1 : 0)} menit`;
+  if (minutes < 60) return `${minutes.toFixed(minutes < 10 ? 1 : 0)}m`;
   const hours = minutes / 60;
-  if (hours < 48) return `${hours.toFixed(hours < 10 ? 1 : 0)} jam`;
-  return `${(hours / 24).toFixed(1)} hari`;
+  if (hours < 48) return `${hours.toFixed(hours < 10 ? 1 : 0)}h`;
+  return `${(hours / 24).toFixed(1)}d`;
 }
 
 export function secondsUntil(iso: string | number | null | undefined, nowMs = Date.now()): number | null {
@@ -57,7 +64,7 @@ export function formatDate(input: string | number | null | undefined): string {
   if (input === null || input === undefined) return "-";
   const ms = typeof input === "number" ? input * 1000 : Date.parse(input);
   if (Number.isNaN(ms)) return "-";
-  return new Date(ms).toLocaleString("id-ID", {
+  return new Date(ms).toLocaleString("en-US", {
     dateStyle: "medium",
     timeStyle: "short",
   });
