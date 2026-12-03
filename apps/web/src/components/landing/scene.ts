@@ -113,6 +113,7 @@ export class LabsScene {
   private worksMaterials: TransmissionMaterial[] = [];
   private decalMeshes: THREE.Mesh[] = [];
   private decalCanvases: (HTMLCanvasElement | null)[] = [];
+  private decalTweens: gsap.core.Tween[] = [];
   private tickerCards: TickerCard[] = [];
   private fontsReadyForCards = false;
   private hoveredWork: THREE.Object3D | null = null;
@@ -1136,7 +1137,19 @@ export class LabsScene {
         material.map = texture;
         material.color.set(0xffffff);
         material.transparent = true;
+        // Let the refracted glass read through the card so the cylinder keeps
+        // Noomo's glassmorphism instead of looking like flat paper.
+        material.opacity = 0.82;
         material.needsUpdate = true;
+        // Noomo spins the artwork by scrolling the decal map's UVs 0 -> 2PI
+        // over 120s (linear, infinite). Recreate that rotation for the tickers.
+        this.decalTweens.push(
+          gsap.fromTo(
+            texture.offset,
+            { x: 0 },
+            { x: Math.PI * 2, duration: 120, repeat: -1, ease: "none" },
+          ),
+        );
       }
       drawTickerCard(canvas, card, this.fontsReadyForCards);
       (material.map as THREE.CanvasTexture).needsUpdate = true;
@@ -1173,6 +1186,7 @@ export class LabsScene {
     window.removeEventListener("resize", this.onResize);
     window.removeEventListener("mousemove", this.onMouseMove);
     for (const ctx of this.contexts) ctx.revert();
+    for (const tween of this.decalTweens) tween.kill();
     this.dracoLoader?.dispose();
     this.renderer?.dispose();
     if (this.renderer?.domElement.parentElement === this.host) {
