@@ -315,7 +315,7 @@ export function OverlayChrome() {
               }}
             >
               <img alt="icon" src="/landing/images/icons/textLightning.svg" /> Taojia is an agent-to-agent
-              market for Stock Tokens. You set a target and a private limit — the agent does the haggling
+              market for Stock Tokens. You set a target and a private limit and the agent does the haggling
             </p>
             <p
               className="bottom-text-2 bottom-text"
@@ -334,13 +334,13 @@ export function OverlayChrome() {
             >
               <img alt="icon" src="/landing/images/icons/textPlus.svg" /> Taojia is not affiliated with
               Robinhood. Stock Tokens are debt securities issued by Robinhood Assets (Jersey) Limited,
-              not shares — and nothing here is financial or legal advice
+              not shares, and nothing here is financial or legal advice
             </p>
           </div>
           <div className="left-text" ref={leftTextRef}>
             <p>
               Stock Tokens track the price of a US equity. Taojia never custodies them and never trades
-              against you — the agent only negotiates the price you asked for
+              against you. The agent only negotiates the price you asked for
             </p>
           </div>
           <div className="right-text" ref={rightTextRef}>

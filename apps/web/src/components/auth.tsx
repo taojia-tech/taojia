@@ -20,11 +20,11 @@ import {
 } from "wagmi";
 import { SiweMessage } from "siwe";
 import { attestNonUsPerson, getNonce, getSession, logout, verifySiwe } from "@/lib/api";
-import { CHAIN_ID, robinhoodChain } from "@/lib/chain";
+import { CHAIN_ID } from "@/lib/chain";
 import { SIWE_STATEMENT } from "@/lib/config";
 import { shortAddress } from "@/lib/format";
 import type { Session } from "@/lib/types";
-import { Badge, Card, Notice, Spinner } from "./ui";
+import { Badge, Notice, Panel, Spinner } from "./ui";
 
 interface AuthContextValue {
   session: Session | null;
@@ -56,8 +56,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   const signIn = useCallback(async () => {
-    if (!address) throw new Error("Hubungkan wallet dulu.");
-    if (typeof window === "undefined") throw new Error("SIWE hanya berjalan di browser.");
+    if (!address) throw new Error("Connect a wallet first.");
+    if (typeof window === "undefined") throw new Error("SIWE only runs in the browser.");
     setSigningIn(true);
     try {
       const { nonce } = await getNonce(address);
@@ -111,7 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth harus dipakai di dalam AuthProvider.");
+  if (!ctx) throw new Error("useAuth must be used inside AuthProvider.");
   return ctx;
 }
 
@@ -123,46 +123,36 @@ export function ConnectButton() {
   const { switchChain, isPending: switching } = useSwitchChain();
   const { disconnect } = useDisconnect();
   const { isAuthed, signingIn, signIn, signOut } = useAuth();
-  const [showSignIn, setShowSignIn] = useState(false);
-  const [localError, setLocalError] = useState<string | null>(null);
 
   const wrongChain = chainId !== CHAIN_ID;
 
   if (!isConnected) {
     return (
-      <div className="flex items-center gap-2">
+      <div className="tj-row">
         {connectors.map((connector) => (
           <button
             key={connector.uid}
             type="button"
-            className="tj-btn tj-btn-primary"
+            className="tj-btn tj-btn--solid"
             disabled={isPending}
             onClick={() => connect({ connector })}
           >
-            {isPending ? "Menghubungkan…" : `Hubungkan ${connector.name}`}
+            {isPending ? "Connecting…" : `Connect ${connector.name}`}
           </button>
         ))}
-        {error && <span className="text-xs text-rose-300">{error.message}</span>}
+        {error && (
+          <span style={{ fontSize: 11, color: "var(--down)" }}>{error.message}</span>
+        )}
       </div>
     );
   }
 
-  const runSignIn = async () => {
-    setLocalError(null);
-    try {
-      await signIn();
-      setShowSignIn(false);
-    } catch (cause) {
-      setLocalError(cause instanceof Error ? cause.message : "Gagal masuk.");
-    }
-  };
-
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2">
+    <div className="tj-row">
       <Badge tone={wrongChain ? "bad" : "good"}>
-        {wrongChain ? `Chain ${chainId} — salah` : robinhoodChain.name}
+        {wrongChain ? `Chain ${chainId}, wrong` : `Chain ${CHAIN_ID}`}
       </Badge>
-      <span className="tj-mono text-slate-300" title={address}>
+      <span className="tj-mono" title={address} style={{ color: "var(--ink-70)" }}>
         {shortAddress(address)}
       </span>
 
@@ -173,104 +163,120 @@ export function ConnectButton() {
           disabled={switching}
           onClick={() => switchChain({ chainId: CHAIN_ID })}
         >
-          {switching ? "Berganti…" : "Ganti ke 4663"}
+          {switching ? "Switching…" : `Switch to ${CHAIN_ID}`}
         </button>
       ) : isAuthed ? (
         <button type="button" className="tj-btn" onClick={() => void signOut()}>
-          Keluar
+          Sign out
         </button>
       ) : (
-        <button type="button" className="tj-btn tj-btn-primary" disabled={signingIn} onClick={() => void runSignIn()}>
-          {signingIn ? "Menunggu tanda tangan…" : "Masuk (SIWE)"}
+        <button
+          type="button"
+          className="tj-btn tj-btn--solid"
+          disabled={signingIn}
+          onClick={() => void signIn()}
+        >
+          {signingIn ? "Awaiting signature…" : "Sign in"}
         </button>
       )}
 
-      <button type="button" className="tj-btn" onClick={() => disconnect()} title="Putuskan wallet">
-        Putus
+      <button type="button" className="tj-btn" onClick={() => disconnect()}>
+        Disconnect
       </button>
-
-      {showSignIn && localError && <span className="w-full text-right text-xs text-rose-300">{localError}</span>}
     </div>
   );
 }
 
 /** A prompt shown when a gated page needs an authenticated wallet. */
 function AuthPrompt({ reason }: { reason: string }) {
-  const { address, isConnected, isAuthed, signingIn, signIn, error } = useAuth();
+  const { address, isConnected, signingIn, signIn, error } = useAuth();
   const chainId = useChainId();
   const { switchChain, isPending: switching } = useSwitchChain();
   const [localError, setLocalError] = useState<string | null>(null);
 
   if (error) {
     return (
-      <Notice tone="error" title="Tidak bisa menghubungi API">
+      <Notice tone="bad" title="Can't reach the API">
         <p>{error}</p>
-        <p>Pastikan Worker berjalan dan NEXT_PUBLIC_API_BASE benar, lalu coba lagi.</p>
+        <p>
+          Make sure the worker is running and <span className="tj-mono">NEXT_PUBLIC_API_BASE</span>{" "}
+          is correct, then retry.
+        </p>
       </Notice>
     );
   }
 
   if (!isConnected) {
     return (
-      <Notice tone="warn" title="Wallet belum terhubung">
-        <p>{reason} Hubungkan wallet lewat tombol di kanan atas.</p>
-      </Notice>
+      <Panel title="Wallet required" subtitle="Connect a wallet">
+        <p style={{ margin: 0, fontSize: 12.5, color: "var(--ink-70)" }}>
+          {reason} Use <strong>Connect wallet</strong> in the top bar: MetaMask, Rabby,
+          Coinbase, OKX, Phantom, or Trust.
+        </p>
+      </Panel>
     );
   }
 
   if (chainId !== CHAIN_ID) {
     return (
-      <Notice tone="warn" title="Jaringan salah">
-        <p>Halaman ini hanya bekerja di Robinhood Chain (chain ID 4663).</p>
+      <Panel title="Wrong network" subtitle={`Switch to chain ${CHAIN_ID}`}>
+        <p style={{ margin: 0, fontSize: 12.5, color: "var(--ink-70)" }}>
+          This page only works on Robinhood Chain ({CHAIN_ID}).
+        </p>
         <button
           type="button"
-          className="tj-btn mt-2"
+          className="tj-btn tj-btn--solid"
+          style={{ marginTop: 10 }}
           disabled={switching}
           onClick={() => switchChain({ chainId: CHAIN_ID })}
         >
-          {switching ? "Berganti…" : "Ganti ke chain 4663"}
+          {switching ? "Switching…" : `Switch to ${CHAIN_ID}`}
         </button>
-      </Notice>
+      </Panel>
     );
   }
 
-  if (!isAuthed) {
-    return (
-      <Notice tone="info" title="Perlu masuk dengan Ethereum (SIWE)">
-        <p>{reason}</p>
-        <button
-          type="button"
-          className="tj-btn tj-btn-primary mt-2"
-          disabled={signingIn}
-          onClick={async () => {
-            setLocalError(null);
-            try {
-              await signIn();
-            } catch (cause) {
-              setLocalError(cause instanceof Error ? cause.message : "Gagal masuk.");
-            }
-          }}
-        >
-          {signingIn ? "Menunggu tanda tangan…" : "Masuk dengan Ethereum"}
-        </button>
-        {localError && <p className="mt-1 text-rose-200">{localError}</p>}
-        <p className="mt-1 text-xs text-slate-300">
-          Wallet: <span className="tj-mono">{shortAddress(address)}</span>
-        </p>
-      </Notice>
-    );
-  }
-
-  return null;
+  return (
+    <Panel title="Sign in to continue" subtitle="Prove you own this wallet">
+      <p style={{ margin: 0, fontSize: 12.5, color: "var(--ink-70)" }}>
+        {reason} Signing is free. It proves you own this wallet and moves no funds.
+      </p>
+      <button
+        type="button"
+        className="tj-btn tj-btn--solid"
+        style={{ marginTop: 10 }}
+        disabled={signingIn}
+        onClick={async () => {
+          setLocalError(null);
+          try {
+            await signIn();
+          } catch (cause) {
+            setLocalError(cause instanceof Error ? cause.message : "Sign-in failed.");
+          }
+        }}
+      >
+        {signingIn ? "Awaiting signature…" : "Sign in with Ethereum"}
+      </button>
+      {localError && (
+        <p style={{ margin: "8px 0 0", fontSize: 11, color: "var(--down)" }}>{localError}</p>
+      )}
+      <p
+        className="tj-mono"
+        style={{ margin: "8px 0 0", fontSize: 10, color: "var(--ink-40)" }}
+      >
+        {shortAddress(address)}
+      </p>
+    </Panel>
+  );
 }
 
 export function RequireAuth({ reason, children }: { reason: string; children: ReactNode }) {
   const { isAuthed, isLoading } = useAuth();
   if (isLoading) {
     return (
-      <Card>
-        <Spinner label="Memeriksa sesi…" />
-      </Card>
+      <Panel>
+        <Spinner label="Checking session…" />
+      </Panel>
     );
   }
   if (!isAuthed) {

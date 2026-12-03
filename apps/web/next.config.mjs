@@ -1,10 +1,14 @@
 /** @type {import('next').NextConfig} */
+const isProd = process.env.NODE_ENV === "production";
+
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   devIndicators: false,
   // Required by @opennextjs/cloudflare so Next emits the standalone server it patches/bundles.
-  output: "standalone",
+  // Build only: in Next 15.5 dev mode, enabling standalone output stops the server from
+  // writing .next/routes-manifest.json, which makes every route return 500.
+  ...(isProd ? { output: "standalone" } : {}),
   webpack: (config) => {
     // wagmi/connectors re-exports the Base Account connector, which dynamically imports
     // @base-org/account -> @coinbase/cdp-sdk -> optional @x402/* peers that are not installed.

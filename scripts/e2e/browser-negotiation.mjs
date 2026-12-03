@@ -11,7 +11,7 @@ const API = process.env.TAOJIA_API || "https://taojia-testnet.asysyifaq25.worker
 const wallets = JSON.parse(readFileSync("contracts/.secrets/wallets.json", "utf8")).wallets;
 const account = privateKeyToAccount(wallets.testnetDeployer.privateKey);
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined });
 const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
 const page = await context.newPage();
 const consoleErrors = [];
@@ -52,22 +52,30 @@ const record = (name, ok, detail) => {
 };
 
 try {
-  await page.goto(WEB, { waitUntil: "networkidle", timeout: 60_000 });
-  record("home loads", (await page.title()) !== "", await page.title());
+  await page.goto(WEB, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  const homeText = await page.locator("body").innerText().catch(() => "");
+  record("home loads", homeText.length > 100, `${homeText.length} chars`);
+  record("no client-side crash", !/client-side exception/i.test(homeText));
 
-  const tickerVisible = await page.getByText("AAPL", { exact: false }).first().isVisible().catch(() => false);
+  // The ticker table lives on the terminal/mandates surface, not the landing page.
+  await page.goto(`${WEB}/mandates/new`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await page.waitForTimeout(4000);
+  const formText = await page.locator("body").innerText().catch(() => "");
+  const tickerVisible = /AAPL/.test(formText);
   record("ticker list rendered", tickerVisible);
 
-  await page.goto(`${WEB}/mandates`, { waitUntil: "networkidle", timeout: 60_000 });
+  await page.goto(`${WEB}/mandates`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   record("mandates page loads", (await page.locator("body").innerText()).length > 0);
 
-  await page.goto(`${WEB}/mandates/new`, { waitUntil: "networkidle", timeout: 60_000 });
+  await page.goto(`${WEB}/mandates/new`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   const bodyText = await page.locator("body").innerText();
   record("mandate form renders", /reserve|mandat/i.test(bodyText));
 
-  // Connect wallet if a connect button is present.
+  // Connect wallet if a connect button is present (rendered by the app shell header).
+  await page.waitForTimeout(3000);
   const connect = page.getByRole("button", { name: /connect|sambung|hubungkan/i }).first();
-  if (await connect.isVisible().catch(() => false)) {
+  const connectVisible = await connect.isVisible().catch(() => false);
+  if (connectVisible) {
     await connect.click();
     await page.waitForTimeout(2500);
     record("wallet connect clicked", true);
@@ -75,11 +83,11 @@ try {
     record("wallet connect button found", false, "no connect button visible");
   }
 
-  await page.goto(`${WEB}/house`, { waitUntil: "networkidle", timeout: 60_000 });
+  await page.goto(`${WEB}/house`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   const houseText = await page.locator("body").innerText();
   record("house transparency page", /agent rumah|inventory|inventori/i.test(houseText));
 
-  await page.goto(`${WEB}/history`, { waitUntil: "networkidle", timeout: 60_000 });
+  await page.goto(`${WEB}/history`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   record("history page loads", (await page.locator("body").innerText()).length > 0);
 
   record("API reachable from browser", await page.evaluate(async (api) => {

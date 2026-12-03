@@ -5,16 +5,16 @@ import { Providers } from "./providers";
 
 export const metadata: Metadata = {
   title: {
-    default: "Taojia — negosiasi Stock Token lewat agent",
-    template: "%s · Taojia",
+    default: "Taojia: negotiate Stock Tokens with agents",
+    template: "%s / Taojia",
   },
   description:
-    "Taojia adalah agent AI yang menawar harga Stock Token untukmu: kamu menetapkan target dan batas harga rahasia, agent bernegosiasi, dan kamu menyetujui hasilnya. Settlement atomik di Robinhood Chain (chain 4663). Taojia tidak berafiliasi dengan Robinhood.",
+    "Taojia is an AI agent that negotiates Stock Token prices for you: set a target and a secret reserve, the agents negotiate, and you approve the outcome. Atomic settlement on Robinhood Chain (chain 4663). Taojia is not affiliated with Robinhood.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id">
+    <html lang="en">
       <body className="antialiased">
         <Providers>{children}</Providers>
       </body>

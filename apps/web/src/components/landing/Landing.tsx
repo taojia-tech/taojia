@@ -120,7 +120,7 @@ export function Landing() {
   }, []);
 
   // START starts the music (if sound is on) and, 2s later, the glass sphere collision
-  // sound — the same schedule as the original `showScene` action.
+  // sound - the same schedule as the original `showScene` action.
   useEffect(() => {
     if (!sceneStarted) return;
     if (useLabsStore.getState().soundOn) {

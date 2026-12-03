@@ -5,56 +5,58 @@ import { AddressView, Badge, EmptyState } from "./ui";
 
 function statusBadges(token: TokenStatus) {
   const badges = [];
-  if (token.halted) badges.push(<Badge key="halt" tone="bad">halt</Badge>);
+  if (token.halted) badges.push(<Badge key="halt" tone="bad">halted</Badge>);
   if (token.tokenPaused) badges.push(<Badge key="paused" tone="bad">paused</Badge>);
-  if (token.multiplierChanged) badges.push(<Badge key="mult" tone="warn">multiplier tertunda</Badge>);
+  if (token.multiplierChanged) badges.push(<Badge key="mult" tone="warn">pending multiplier</Badge>);
   if (!token.halted && !token.tokenPaused && !token.multiplierChanged) {
-    badges.push(<Badge key="ok" tone="good">negosiasi aktif</Badge>);
+    badges.push(<Badge key="ok" tone="good">negotiable</Badge>);
   }
-  if (token.priceUsdg === null) badges.push(<Badge key="noprice" tone="warn">harga tidak tersedia</Badge>);
+  if (token.priceUsdg === null) badges.push(<Badge key="noprice" tone="warn">no price</Badge>);
   return badges;
 }
 
 export function TokenTable({ tokens }: { tokens: TokenStatus[] }) {
   if (tokens.length === 0) {
-    return <EmptyState title="Belum ada data ticker.">Coba muat ulang sebentar lagi.</EmptyState>;
+    return <EmptyState title="No ticker data yet">Try loading again in a moment.</EmptyState>;
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] border-collapse text-sm">
-        <caption className="sr-only">Daftar ticker Stock Token dengan harga referensi dan status</caption>
+    <div className="tj-scroll">
+      <table className="tj-table" style={{ minWidth: 660 }}>
+        <caption>Stock Token tickers with reference price and status</caption>
         <thead>
-          <tr className="border-b border-slate-700 text-left text-xs uppercase tracking-wide text-slate-400">
-            <th scope="col" className="py-2 pr-3">Ticker</th>
-            <th scope="col" className="py-2 pr-3">Harga referensi (USDG/saham)</th>
-            <th scope="col" className="py-2 pr-3">Umur data</th>
-            <th scope="col" className="py-2 pr-3">Sumber</th>
-            <th scope="col" className="py-2">Status</th>
+          <tr>
+            <th scope="col">Ticker</th>
+            <th scope="col">Reference (USDG/share)</th>
+            <th scope="col">Data age</th>
+            <th scope="col">Source</th>
+            <th scope="col">Status</th>
           </tr>
         </thead>
         <tbody>
           {tokens.map((token) => (
-            <tr key={token.address} className="border-b border-slate-800/70 align-top">
-              <th scope="row" className="py-2.5 pr-3 text-left">
-                <span className="font-semibold text-slate-100">{token.ticker}</span>
-                <div className="mt-0.5">
+            <tr key={token.address}>
+              <th scope="row">
+                <span className="tj-druk" style={{ fontSize: 16 }}>{token.ticker}</span>
+                <div style={{ marginTop: 2 }}>
                   <AddressView address={token.address} label=" " />
                 </div>
               </th>
-              <td className="py-2.5 pr-3 font-semibold text-slate-100">
-                {token.priceUsdg ? formatPrice(token.priceUsdg) : "—"}
+              <td className="tj-mono" style={{ fontWeight: 500 }}>
+                {token.priceUsdg ? formatPrice(token.priceUsdg) : "-"}
               </td>
-              <td className="py-2.5 pr-3 text-slate-300">{ageLabel(token.priceAgeSeconds)}</td>
-              <td className="py-2.5 pr-3 text-slate-400">
+              <td className="tj-mono" style={{ color: "var(--ink-70)" }}>
+                {ageLabel(token.priceAgeSeconds)}
+              </td>
+              <td className="tj-mono" style={{ fontSize: 10, color: "var(--ink-40)" }}>
                 {token.priceSource === "chainlink"
-                  ? "Chainlink feed"
+                  ? "Chainlink"
                   : token.priceSource === "robinhoodApi"
-                    ? "API harga Robinhood"
-                    : "—"}
+                    ? "Robinhood API"
+                    : "-"}
               </td>
-              <td className="py-2.5">
-                <div className="flex flex-wrap gap-1">{statusBadges(token)}</div>
+              <td>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>{statusBadges(token)}</div>
               </td>
             </tr>
           ))}

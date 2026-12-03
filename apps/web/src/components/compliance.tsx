@@ -3,38 +3,58 @@
 
 export function NonAffiliation({ className }: { className?: string }) {
   return (
-    <p className={className}>
-      Taojia <strong>tidak berafiliasi dengan Robinhood</strong> dan tidak disponsori, didukung, atau
-      dioperasikan oleh Robinhood.
+    <p className={className} style={{ margin: 0 }}>
+      Taojia is <strong>not affiliated with Robinhood</strong> and is not sponsored,
+      endorsed, or operated by Robinhood.
     </p>
   );
 }
 
 export function TokenDisclosure({ className }: { className?: string }) {
   return (
-    <p className={className}>
-      Stock Token adalah <strong>surat utang (debt obligation)</strong> yang diterbitkan Robinhood
-      Assets (Jersey) Limited, <strong>bukan saham atau ekuitas</strong>, dan tidak memberi hak
-      kepemilikan, dividen, atau hak suara. Penerbit dapat <strong>menjeda (pause)</strong> token,
-      membakarnya, atau <strong>mengubah multiplier</strong> token kapan saja; settle akan gagal bila
-      hal itu terjadi.
+    <p className={className} style={{ margin: 0 }}>
+      Stock Tokens are <strong>debt obligations</strong> issued by Robinhood Assets
+      (Jersey) Limited, <strong>not shares or equity</strong>, and carry no ownership,
+      dividend, or voting rights. The issuer may <strong>pause</strong> a token, burn
+      it, or <strong>change its multiplier</strong> at any time; settlement fails if
+      that happens.
     </p>
   );
 }
 
+/** Compact strip above the app chrome. Mirrors the landing's legal line. */
 export function RiskBanner() {
   return (
-    <div className="border-b border-amber-500/30 bg-amber-500/10">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 text-xs text-amber-100">
-        <span aria-hidden>⚠</span>
-        <NonAffiliation className="m-0" />
-        <span className="text-amber-200/70">·</span>
-        <span>
-          Stock Token = surat utang Robinhood Assets (Jersey) Limited, bukan saham; penerbit dapat
-          menjeda atau mengubah multiplier.
+    <div
+      className="tj-app"
+      style={{
+        background: "var(--ink)",
+        color: "var(--paper)",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: "0.15rem 0.5rem",
+          padding: "0.4rem 0.9rem",
+          fontFamily: "TjMono, monospace",
+          fontSize: 8.5,
+          letterSpacing: "0.13em",
+          textTransform: "uppercase",
+          lineHeight: 1.6,
+        }}
+      >
+        <span aria-hidden>■</span>
+        <span>Not affiliated with Robinhood</span>
+        <span aria-hidden style={{ opacity: 0.4 }}>/</span>
+        <span style={{ opacity: 0.75 }}>
+          Stock Tokens are debt obligations of Robinhood Assets (Jersey) Limited, not
+          shares
         </span>
-        <span className="text-amber-200/70">·</span>
-        <span>Bukan nasihat keuangan atau hukum.</span>
+        <span aria-hidden style={{ opacity: 0.4 }}>/</span>
+        <span style={{ opacity: 0.75 }}>Not financial or legal advice</span>
       </div>
     </div>
   );

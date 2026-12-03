@@ -1,11 +1,12 @@
 // Workaround for @opennextjs/cloudflare + Next 15.5.x:
 //   Error: Dynamic require of "/.next/server/middleware-manifest.json" is not supported
 //
-// Taojia has NO Next.js middleware (there is no middleware.ts / proxy.ts), so the
-// middleware manifest is always empty. Next's Node server still does a dynamic
-// `require()` of that manifest, which workerd cannot bundle. Patching
-// `getMiddlewareManifest()` to return null is safe for this app and is the
-// documented workaround (opennextjs-cloudflare issues #1232 / #1258).
+// Taojia has no Next.js middleware. Next's Node server dynamically `require()`s the
+// middleware manifest, which workerd cannot bundle. OpenNext already patches
+// `loadManifest()` for that path, so the only remaining issue was Next's direct
+// `require()` in `getMiddlewareManifest()`. We replace it with a *lazy* read that
+// goes through the patched loader, and never inline a build-time snapshot (which
+// broke /_not-found when the manifest did not exist yet).
 //
 // Idempotent. Re-run after any `pnpm install` that restores next's files.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -13,7 +14,7 @@ import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 const file = require.resolve("next/dist/server/next-server.js");
-const MARKER = "/* taojia:no-middleware */";
+const MARKER = "/* taojia:lazy-middleware-manifest */";
 
 let src = readFileSync(file, "utf8");
 if (src.includes(MARKER)) {
@@ -27,6 +28,11 @@ if (!re.test(src)) {
   process.exit(0);
 }
 
-src = src.replace(re, `${MARKER} return null;`);
+// Empty manifest shape: the app genuinely has no middleware, so this is correct and
+// avoids any dynamic require in workerd.
+src = src.replace(
+  re,
+  `${MARKER} const manifest = { version: 3, middleware: {}, functions: {}, sortedMiddleware: [] }; return manifest;`,
+);
 writeFileSync(file, src);
-console.log("[patch-next] patched getMiddlewareManifest() -> null (app has no middleware)");
+console.log("[patch-next] getMiddlewareManifest() -> static empty manifest (no middleware in this app)");

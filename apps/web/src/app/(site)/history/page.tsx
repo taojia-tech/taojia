@@ -5,45 +5,64 @@ import { getHistory } from "@/lib/api";
 import { explorerTxUrl } from "@/lib/chain";
 import { formatDate, formatShares, formatUsdg, shortAddress } from "@/lib/format";
 import type { HistoryDeal } from "@/lib/types";
-import { NonAffiliation } from "@/components/compliance";
-import { Badge, Card, EmptyState, Notice, Spinner } from "@/components/ui";
+import { Badge, EmptyState, Notice, PageHead, Panel, Spinner, Stat, StatGrid } from "@/components/ui";
 
 function partyLabel(address: string, isHouse: boolean): string {
-  return isHouse ? "Agent rumah" : shortAddress(address);
+  return isHouse ? "House desk" : shortAddress(address);
 }
 
 function HistoryRow({ deal }: { deal: HistoryDeal }) {
   const url = explorerTxUrl(deal.txHash);
   return (
-    <tr className="border-b border-slate-800/70 align-top">
-      <td className="py-3 pr-3">
-        <div className="font-semibold text-slate-100">{deal.ticker}</div>
-        <div className="text-xs text-slate-500">{formatDate(deal.settledAt)}</div>
+    <tr>
+      <th scope="row">
+        <div className="tj-druk" style={{ fontSize: 17 }}>
+          {deal.ticker}
+        </div>
+        <div className="tj-mono" style={{ fontSize: 9.5, color: "var(--ink-40)" }}>
+          {formatDate(deal.settledAt)}
+        </div>
+      </th>
+      <td>
+        <div className="tj-kicker" style={{ fontSize: 8 }}>
+          Size
+        </div>
+        <span className="tj-mono">{formatShares(deal.rawAmount)}</span>
       </td>
-      <td className="py-3 pr-3 text-slate-200">
-        <div className="text-xs text-slate-400">jumlah</div>
-        {formatShares(deal.rawAmount)} saham dasar
+      <td>
+        <div className="tj-kicker" style={{ fontSize: 8 }}>
+          Total
+        </div>
+        <span className="tj-mono">{formatUsdg(deal.usdgAmount, 2)} USDG</span>
+        <div className="tj-mono" style={{ fontSize: 9.5, color: "var(--ink-40)" }}>
+          fee {formatUsdg(deal.feeTotal, 4)}
+        </div>
       </td>
-      <td className="py-3 pr-3 text-slate-200">
-        <div className="text-xs text-slate-400">total</div>
-        {formatUsdg(deal.usdgAmount, 2)} USDG
-        <div className="text-xs text-slate-500">fee {formatUsdg(deal.feeTotal, 4)}</div>
-      </td>
-      <td className="py-3 pr-3 text-slate-300">
-        <div>{partyLabel(deal.buyer, deal.buyerIsHouse)} → {partyLabel(deal.seller, deal.sellerIsHouse)}</div>
+      <td>
+        <div className="tj-mono" style={{ fontSize: 10.5 }}>
+          {partyLabel(deal.buyer, deal.buyerIsHouse)} → {partyLabel(deal.seller, deal.sellerIsHouse)}
+        </div>
         {(deal.buyerIsHouse || deal.sellerIsHouse) && (
-          <div className="mt-1">
-            <Badge tone="neutral">lawan: Agent rumah</Badge>
+          <div style={{ marginTop: 4 }}>
+            <Badge tone="warn">house</Badge>
           </div>
         )}
       </td>
-      <td className="py-3">
+      <td>
         {url ? (
-          <a className="underline" href={url} target="_blank" rel="noopener noreferrer nofollow">
-            Explorer
+          <a
+            className="tj-btn"
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            style={{ padding: "0.2rem 0.5rem", fontSize: 8.5 }}
+          >
+            Explorer ↗
           </a>
         ) : (
-          <span className="tj-mono text-xs">{shortAddress(deal.txHash, 6)}</span>
+          <span className="tj-mono" style={{ fontSize: 10 }}>
+            {shortAddress(deal.txHash, 6)}
+          </span>
         )}
       </td>
     </tr>
@@ -58,58 +77,107 @@ export default function HistoryPage() {
   });
 
   const deals = data?.deals ?? [];
+  const notional = deals.reduce((sum, d) => {
+    try {
+      return sum + Number(BigInt(d.usdgAmount)) / 1e6;
+    } catch {
+      return sum;
+    }
+  }, 0);
+  const fees = deals.reduce((sum, d) => {
+    try {
+      return sum + Number(BigInt(d.feeTotal)) / 1e6;
+    } catch {
+      return sum;
+    }
+  }, 0);
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-50">Riwayat</h1>
-          <p className="max-w-3xl text-slate-300">
-            Deal yang sudah selesai, dibaca dari event <span className="tj-mono">Settled</span> oleh indexer.
-            Setiap baris punya tautan transaksi di explorer.
-          </p>
-        </div>
-        <button type="button" className="tj-btn" onClick={() => void refetch()} disabled={isFetching}>
-          {isFetching ? "Menyegarkan…" : "Segarkan"}
-        </button>
-      </header>
+    <div>
+      <PageHead
+        label="Trade"
+        title="History"
+        lede={
+          <>
+            Settled deals read from the <span className="tj-mono">Settled</span> event by the
+            indexer. Every row links to its transaction on the explorer.
+          </>
+        }
+        actions={
+          <button type="button" className="tj-btn" onClick={() => void refetch()} disabled={isFetching}>
+            {isFetching ? "Refreshing…" : "Refresh"}
+          </button>
+        }
+      />
 
-      <Card>
-        {isLoading && <Spinner label="Memuat riwayat…" />}
-        {!isLoading && error && (
-          <Notice tone="error" title="Gagal memuat riwayat">
-            <p>{error instanceof Error ? error.message : "Terjadi kesalahan."}</p>
-          </Notice>
-        )}
-        {!isLoading && !error && deals.length === 0 && (
-          <EmptyState title="Belum ada deal yang selesai.">
-            Deal akan muncul di sini setelah transaksi <span className="tj-mono">settle()</span> terkonfirmasi.
-          </EmptyState>
-        )}
-        {deals.length > 0 && (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] border-collapse text-sm">
-              <caption className="sr-only">Riwayat deal yang sudah settled</caption>
-              <thead>
-                <tr className="border-b border-slate-700 text-left text-xs uppercase tracking-wide text-slate-400">
-                  <th scope="col" className="py-2 pr-3">Ticker</th>
-                  <th scope="col" className="py-2 pr-3">Jumlah</th>
-                  <th scope="col" className="py-2 pr-3">Total</th>
-                  <th scope="col" className="py-2 pr-3">Pihak</th>
-                  <th scope="col" className="py-2">Transaksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {deals.map((deal) => (
-                  <HistoryRow key={deal.dealId} deal={deal} />
-                ))}
-              </tbody>
-            </table>
+      <div className="tj-stack" style={{ marginTop: 26 }}>
+        <StatGrid>
+          <Stat label="Deals" value={String(deals.length).padStart(2, "0")} />
+          <Stat
+            label="Notional"
+            value={notional.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+            hint="USDG settled"
+          />
+          <Stat
+            label="Fees"
+            value={fees.toLocaleString("en-US", { maximumFractionDigits: 2 })}
+            hint="USDG to treasury"
+          />
+          <Stat label="Status" value={isLoading ? "…" : error ? "stale" : "live"} />
+        </StatGrid>
+
+        <Panel flush>
+          <div className="tj-panel-head">
+            <h2 className="tj-panel-title">Settled tape</h2>
+            <span className="tj-kicker">newest first</span>
           </div>
-        )}
-      </Card>
 
-      <NonAffiliation className="text-xs text-slate-400" />
+          {isLoading && (
+            <div className="tj-panel-body">
+              <Spinner label="Loading history…" />
+            </div>
+          )}
+
+          {!isLoading && error && (
+            <div className="tj-panel-body">
+              <Notice tone="bad" title="Could not load history">
+                <p>{error instanceof Error ? error.message : "Something went wrong."}</p>
+              </Notice>
+            </div>
+          )}
+
+          {!isLoading && !error && deals.length === 0 && (
+            <div className="tj-panel-body">
+              <EmptyState title="No settled deals yet">
+                Deals appear here once a <span className="tj-mono">settle()</span> transaction
+                is confirmed.
+              </EmptyState>
+            </div>
+          )}
+
+          {deals.length > 0 && (
+            <div className="tj-scroll">
+              <table className="tj-table" style={{ minWidth: 760 }}>
+                <caption>Settled deal history</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Ticker</th>
+                    <th scope="col">Size</th>
+                    <th scope="col">Total</th>
+                    <th scope="col">Parties</th>
+                    <th scope="col">Tx</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {deals.map((deal) => (
+                    <HistoryRow key={deal.dealId} deal={deal} />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Panel>
+      </div>
     </div>
   );
 }

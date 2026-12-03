@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { cancelMandate, getMandates } from "@/lib/api";
 import { RequireAuth } from "@/components/auth";
 import { NegotiationLiveStatus } from "@/components/negotiation";
-import { Badge, Card, EmptyState, Notice, Spinner } from "@/components/ui";
+import { Badge, EmptyState, Notice, PageHead, Spinner, Stat, StatGrid } from "@/components/ui";
 import { formatDate, formatPrice } from "@/lib/format";
 import type { Mandate, MandateStatus } from "@/lib/types";
 
-const STATUS_TONE: Record<MandateStatus, "neutral" | "good" | "warn" | "bad" | "info"> = {
-  open: "info",
+const STATUS_TONE: Record<MandateStatus, "neutral" | "good" | "warn" | "bad" | "solid"> = {
+  open: "solid",
   negotiating: "neutral",
   filled: "good",
   cancelled: "warn",
@@ -25,15 +26,26 @@ function sizeLabel(mandate: Mandate): string {
       const shares = (BigInt(mandate.qtyRaw) * BigInt(mandate.multiplier)) / WAD;
       const whole = shares / WAD;
       const frac = (shares % WAD).toString().padStart(18, "0").replace(/0+$/, "");
-      return `${whole}${frac ? "." + frac.slice(0, 6) : ""} saham dasar`;
+      return `${whole}${frac ? "." + frac.slice(0, 4) : ""}`;
     }
-    return `${BigInt(mandate.qtyRaw)} unit mentah (18 desimal)`;
+    return `${BigInt(mandate.qtyRaw)} raw`;
   } catch {
     return mandate.qtyRaw;
   }
 }
 
-function MandateCard({ mandate }: { mandate: Mandate }) {
+/** One line of the blotter. Expands in place instead of opening a new page. */
+function BlotterRow({
+  mandate,
+  index,
+  open,
+  onToggle,
+}: {
+  mandate: Mandate;
+  index: number;
+  open: boolean;
+  onToggle: () => void;
+}) {
   const queryClient = useQueryClient();
   const cancel = useMutation({
     mutationFn: () => cancelMandate(mandate.id),
@@ -43,130 +55,205 @@ function MandateCard({ mandate }: { mandate: Mandate }) {
   const cancellable = mandate.status === "open" || mandate.status === "negotiating";
 
   return (
-    <Card as="article" className="space-y-3">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-lg font-semibold text-slate-100">{mandate.ticker}</h3>
-            <Badge tone={mandate.side === "buyer" ? "info" : "warn"}>
-              {mandate.side === "buyer" ? "Beli" : "Jual"}
-            </Badge>
-            <Badge tone={STATUS_TONE[mandate.status]}>{mandate.status}</Badge>
-            {mandate.counterpartyIsHouse && <Badge tone="neutral">lawan: Agent rumah</Badge>}
+    <div className="tj-row-item" data-open={open || undefined}>
+      <button
+        type="button"
+        className="tj-row-btn"
+        onClick={onToggle}
+        aria-expanded={open}
+        aria-controls={`mandate-${mandate.id}`}
+      >
+        <span className="tj-row-idx">{String(index + 1).padStart(2, "0")}</span>
+
+        <span className="tj-row-main">
+          <span style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
+            <span className="tj-druk" style={{ fontSize: 22, lineHeight: 1 }}>
+              {mandate.ticker}
+            </span>
+            <span className="tj-mono" style={{ fontSize: 10, opacity: 0.6 }}>
+              {mandate.side === "buyer" ? "BUY" : "SELL"} {sizeLabel(mandate)}
+              {mandate.targetPrice ? ` @ ${formatPrice(mandate.targetPrice)}` : ""}
+            </span>
+          </span>
+        </span>
+
+        <span className="tj-row-side">
+          <Badge tone={STATUS_TONE[mandate.status]}>{mandate.status}</Badge>
+          <span className="tj-mono" style={{ fontSize: 11, opacity: 0.4 }}>
+            {open ? "−" : "+"}
+          </span>
+        </span>
+      </button>
+
+      {open && (
+        <div className="tj-row-detail" id={`mandate-${mandate.id}`}>
+          <dl style={{ margin: 0 }}>
+            <div className="tj-kv">
+              <dt>Side</dt>
+              <dd>{mandate.side === "buyer" ? "Buy" : "Sell"}</dd>
+            </div>
+            <div className="tj-kv">
+              <dt>Base shares</dt>
+              <dd className="tj-mono">{sizeLabel(mandate)}</dd>
+            </div>
+            {mandate.targetPrice && (
+              <div className="tj-kv">
+                <dt>Target</dt>
+                <dd className="tj-mono">{formatPrice(mandate.targetPrice)} USDG</dd>
+              </div>
+            )}
+            <div className="tj-kv">
+              <dt>Min fill</dt>
+              <dd className="tj-mono">{mandate.minFillPct}%</dd>
+            </div>
+            <div className="tj-kv">
+              <dt>Expires</dt>
+              <dd className="tj-mono">{formatDate(mandate.expiresAt)}</dd>
+            </div>
+            {mandate.counterpartyIsHouse && (
+              <div className="tj-kv">
+                <dt>Counterparty</dt>
+                <dd>House desk</dd>
+              </div>
+            )}
+          </dl>
+
+          <p style={{ margin: 0, fontSize: 10.5, color: "inherit", opacity: 0.55 }}>
+            Your secret reserve is encrypted at rest and is never shown here or anywhere else.
+          </p>
+
+          {mandate.negotiationId && mandate.status === "negotiating" && (
+            <NegotiationLiveStatus negotiationId={mandate.negotiationId} />
+          )}
+
+          <div className="tj-row">
+            {mandate.negotiationId && (
+              <Link href={`/negotiations/${mandate.negotiationId}`} className="tj-btn">
+                Open transcript →
+              </Link>
+            )}
+            {cancellable && (
+              <button
+                type="button"
+                className="tj-btn tj-btn--danger"
+                disabled={cancel.isPending}
+                onClick={() => {
+                  if (typeof window !== "undefined" && !window.confirm("Cancel this mandate?")) return;
+                  cancel.mutate();
+                }}
+              >
+                {cancel.isPending ? "Cancelling…" : "Cancel mandate"}
+              </button>
+            )}
           </div>
-          <p className="mt-1 text-sm text-slate-400">
-            {sizeLabel(mandate)} · minimum fill {mandate.minFillPct}%
-            {mandate.targetPrice ? ` · target ${formatPrice(mandate.targetPrice)} USDG` : ""}
-          </p>
-          <p className="text-xs text-slate-500">
-            Batas harga rahasia tersimpan terenkripsi dan tidak ditampilkan di sini. Kadaluarsa:{" "}
-            {formatDate(mandate.expiresAt)}
-          </p>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {mandate.negotiationId && (
-            <Link href={`/negotiations/${mandate.negotiationId}`} className="tj-btn">
-              Lihat negosiasi
-            </Link>
+          {cancel.error && (
+            <p style={{ margin: 0, fontSize: 11, color: "var(--down)" }}>
+              {cancel.error instanceof Error ? cancel.error.message : "Could not cancel."}
+            </p>
           )}
-          {cancellable && (
-            <button
-              type="button"
-              className="tj-btn tj-btn-danger"
-              disabled={cancel.isPending}
-              onClick={() => {
-                if (typeof window !== "undefined" && !window.confirm("Batalkan mandat ini?")) return;
-                cancel.mutate();
-              }}
-            >
-              {cancel.isPending ? "Membatalkan…" : "Batalkan"}
-            </button>
-          )}
-        </div>
-      </div>
-
-      {mandate.negotiationId && mandate.status === "negotiating" && (
-        <div className="rounded-lg border border-slate-800 bg-slate-900/40 px-3 py-2">
-          <NegotiationLiveStatus negotiationId={mandate.negotiationId} />
-        </div>
-      )}
-
-      {cancel.error && (
-        <p className="text-xs text-rose-300">
-          {cancel.error instanceof Error ? cancel.error.message : "Gagal membatalkan."}
-        </p>
-      )}
-    </Card>
-  );
-}
-
-function MandatesList() {
-  const { data, isLoading, error, refetch, isFetching } = useQuery({
-    queryKey: ["mandates"],
-    queryFn: getMandates,
-    refetchInterval: 10_000,
-  });
-
-  if (isLoading) return <Spinner label="Memuat mandat…" />;
-
-  if (error) {
-    return (
-      <Notice tone="error" title="Gagal memuat mandat">
-        <p>{error instanceof Error ? error.message : "Terjadi kesalahan."}</p>
-        <button type="button" className="tj-btn mt-2" onClick={() => void refetch()}>
-          Coba lagi
-        </button>
-      </Notice>
-    );
-  }
-
-  const mandates = data?.mandates ?? [];
-
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-slate-400">{mandates.length} mandat</p>
-        <button type="button" className="tj-btn" onClick={() => void refetch()} disabled={isFetching}>
-          {isFetching ? "Menyegarkan…" : "Segarkan"}
-        </button>
-      </div>
-
-      {mandates.length === 0 ? (
-        <EmptyState title="Belum ada mandat.">
-          <Link className="underline" href="/mandates/new">
-            Buat mandat pertama
-          </Link>
-          .
-        </EmptyState>
-      ) : (
-        <div className="space-y-4">
-          {mandates.map((mandate) => (
-            <MandateCard key={mandate.id} mandate={mandate} />
-          ))}
         </div>
       )}
     </div>
   );
 }
 
+function MandatesList() {
+  const [openId, setOpenId] = useState<string | null>(null);
+
+  const { data, isLoading, error, refetch, isFetching } = useQuery({
+    queryKey: ["mandates"],
+    queryFn: getMandates,
+    refetchInterval: 10_000,
+  });
+
+  if (isLoading) return <Spinner label="Loading mandates…" />;
+
+  if (error) {
+    return (
+      <Notice tone="bad" title="Could not load mandates">
+        <p>{error instanceof Error ? error.message : "Something went wrong."}</p>
+        <button type="button" className="tj-btn" style={{ marginTop: 8 }} onClick={() => void refetch()}>
+          Retry
+        </button>
+      </Notice>
+    );
+  }
+
+  const mandates = data?.mandates ?? [];
+  const open = mandates.filter((m) => m.status === "open").length;
+  const live = mandates.filter((m) => m.status === "negotiating").length;
+  const filled = mandates.filter((m) => m.status === "filled").length;
+
+  return (
+    <div className="tj-stack">
+      <StatGrid>
+        <Stat label="Book" value={String(mandates.length).padStart(2, "0")} hint="all mandates" />
+        <Stat label="Open" value={String(open).padStart(2, "0")} hint="awaiting match" />
+        <Stat label="Live" value={String(live).padStart(2, "0")} hint="negotiating now" />
+        <Stat label="Filled" value={String(filled).padStart(2, "0")} hint="settled" />
+      </StatGrid>
+
+      <section>
+        <div className="tj-panel-head">
+          <h2 className="tj-panel-title">Blotter</h2>
+          <div className="tj-row" style={{ gap: 10 }}>
+            <span className="tj-kicker">tap a line</span>
+            <button type="button" className="tj-btn tj-btn--bare" onClick={() => void refetch()} disabled={isFetching}>
+              {isFetching ? "Refreshing…" : "Refresh"}
+            </button>
+          </div>
+        </div>
+
+        {mandates.length === 0 ? (
+          <EmptyState title="No mandates on the book">
+            <Link className="tj-btn tj-btn--solid" href="/mandates/new">
+              Create your first mandate
+            </Link>
+          </EmptyState>
+        ) : (
+          <div className="tj-blotter">
+            {mandates.map((mandate, i) => (
+              <BlotterRow
+                key={mandate.id}
+                mandate={mandate}
+                index={i}
+                open={openId === mandate.id}
+                onToggle={() => setOpenId(openId === mandate.id ? null : mandate.id)}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
 export default function MandatesPage() {
   return (
-    <div className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-50">Dashboard mandat</h1>
-        <p className="max-w-3xl text-slate-300">
-          Semua mandat milikmu dengan status negosiasi live. Kamu bisa membatalkan mandat yang belum
-          selesai. Batas harga rahasia tidak pernah ditampilkan di halaman mana pun.
-        </p>
-        <Link href="/mandates/new" className="tj-btn tj-btn-primary">
-          Buat mandat baru
-        </Link>
-      </header>
+    <div>
+      <PageHead
+        label="Trade"
+        title="Mandates"
+        lede={
+          <>
+            Every order you have put on the book, with live negotiation state. Expand a line
+            to see its terms, or cancel anything that has not filled. Your secret reserve is
+            never displayed on any page, not even here.
+          </>
+        }
+        actions={
+          <Link href="/mandates/new" className="tj-btn tj-btn--solid tj-btn--lg">
+            New mandate
+          </Link>
+        }
+      />
 
-      <RequireAuth reason="Kamu perlu masuk untuk melihat mandatmu.">
-        <MandatesList />
-      </RequireAuth>
+      <div style={{ marginTop: 26 }}>
+        <RequireAuth reason="Sign in to see your mandates.">
+          <MandatesList />
+        </RequireAuth>
+      </div>
     </div>
   );
 }

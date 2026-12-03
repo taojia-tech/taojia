@@ -1,15 +1,38 @@
 import { test, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { houseDecision } from "../src/lib/house";
+import { POLICY } from "../src/config";
 
-const policy = JSON.parse(readFileSync(new URL("../../../config/policy.json", import.meta.url), "utf8"));
+interface Step {
+  houseSide: "buyer" | "seller";
+  notionalUsd: number;
+  pnlUsd: number;
+}
+
+interface HouseState {
+  inventory: Record<string, number>;
+  dailyPnlUsd: number;
+  stopped: boolean;
+  stoppedReason: string | null;
+}
+
+interface DayRow {
+  i: number;
+  refused?: string;
+  quote?: bigint;
+  inventory?: number;
+  pnl?: number;
+  stopped?: boolean;
+}
+
+const policy = POLICY;
 const ref = 351_460_000n; // AAPL mock, micro USDG
 const ticker = "AAPL";
 
 /** Replays the House DO state machine (do/house.ts handleFill) for one trading day. */
-function runDay(steps) {
-  const state = { inventory: {}, dailyPnlUsd: 0, stopped: false, stoppedReason: null };
-  const log = [];
+function runDay(steps: Step[]): { state: HouseState; log: DayRow[] } {
+  const state: HouseState = { inventory: {}, dailyPnlUsd: 0, stopped: false, stoppedReason: null };
+  const log: DayRow[] = [];
   for (const [i, step] of steps.entries()) {
     const decision = houseDecision(
       {
@@ -69,7 +92,7 @@ test("one trading day: inventory tracked, limits respected, stop-loss trips and 
     { houseSide: "seller", notionalUsd: 70, pnlUsd: 1 },
   ]);
   expect(state.inventory[ticker]).toBeDefined();
-  expect(Math.abs(state.inventory[ticker])).toBeLessThanOrEqual(policy.house.maxInventoryUsdPerTicker);
+  expect(Math.abs(state.inventory[ticker] ?? 0)).toBeLessThanOrEqual(policy.house.maxInventoryUsdPerTicker);
   expect(state.stopped).toBe(true);
   expect(state.stoppedReason).toBe("DailyStopLoss");
   expect(log.some((r) => r.refused === "DailyStopLoss")).toBe(true);

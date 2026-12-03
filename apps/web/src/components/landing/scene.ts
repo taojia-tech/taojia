@@ -1232,7 +1232,7 @@ function drawTickerCard(canvas: HTMLCanvasElement, card: TickerCard, fontsReady:
     ctx.fillText(card.ticker, x0 + 26, 112);
 
     // reference price
-    const price = card.price ? `$${card.price}` : "—";
+    const price = card.price ? `$${card.price}` : "-";
     ctx.textAlign = "right";
     ctx.font = "500 44px 'IBM Plex Mono', monospace";
     ctx.fillText(price, x1 - 26, 108);

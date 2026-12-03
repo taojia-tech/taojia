@@ -1,0 +1,51 @@
+{
+  "checkedAt": "2026-12-03T03:25:16.812Z",
+  "web": "https://taojia-web-testnet.asysyifaq25.workers.dev",
+  "api": "https://taojia-testnet.asysyifaq25.workers.dev",
+  "wallet": "0xc97ADA1cB279724dA61BF51419CD1F8E34145D39",
+  "steps": [
+    {
+      "name": "home loads",
+      "ok": true,
+      "detail": "1346 chars"
+    },
+    {
+      "name": "no client-side crash",
+      "ok": true
+    },
+    {
+      "name": "ticker list rendered",
+      "ok": true
+    },
+    {
+      "name": "mandates page loads",
+      "ok": true
+    },
+    {
+      "name": "mandate form renders",
+      "ok": true
+    },
+    {
+      "name": "wallet connect clicked",
+      "ok": true
+    },
+    {
+      "name": "house transparency page",
+      "ok": true
+    },
+    {
+      "name": "history page loads",
+      "ok": true
+    },
+    {
+      "name": "API reachable from browser",
+      "ok": true
+    }
+  ],
+  "passed": 9,
+  "total": 9,
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 401 ()",
+    "Failed to load resource: the server responded with a status of 401 ()"
+  ]
+}

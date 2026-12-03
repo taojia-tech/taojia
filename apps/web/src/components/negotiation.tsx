@@ -6,14 +6,14 @@ import { useQuery } from "@tanstack/react-query";
 import { getNegotiation } from "@/lib/api";
 import { ageLabel, formatDate, formatPrice, shortAddress } from "@/lib/format";
 import type { Negotiation, NegotiationOffer, Side } from "@/lib/types";
-import { Badge, Notice, Spinner, Stat } from "./ui";
+import { Badge, Notice, Spinner, Stat, StatGrid } from "./ui";
 
 export function sideLabel(side: Side): string {
-  return side === "buyer" ? "Pembeli" : "Penjual";
+  return side === "buyer" ? "Buyer" : "Seller";
 }
 
 export function agentLabel(isHouse: boolean, address: string): string {
-  return isHouse ? "Agent rumah" : shortAddress(address);
+  return isHouse ? "House desk" : shortAddress(address);
 }
 
 function statusTone(status: Negotiation["status"]): "neutral" | "good" | "warn" | "bad" | "info" {
@@ -34,9 +34,9 @@ function statusTone(status: Negotiation["status"]): "neutral" | "good" | "warn" 
 }
 
 const ACTION_LABEL: Record<NegotiationOffer["action"], string> = {
-  offer: "menawar",
-  accept: "menerima",
-  walk_away: "mundur",
+  offer: "offers",
+  accept: "accepts",
+  walk_away: "walks away",
 };
 
 export function OfferTranscript({
@@ -53,42 +53,50 @@ export function OfferTranscript({
   sellerIsHouse?: boolean;
 }) {
   if (offers.length === 0) {
-    return <p className="text-sm text-slate-400">Belum ada tawaran.</p>;
+    return <p style={{ margin: 0, fontSize: 12, color: "var(--ink-55)" }}>No offers yet.</p>;
   }
   return (
-    <ol className="space-y-2" aria-label="Transkrip negosiasi">
+    <ol
+      style={{ display: "grid", gap: 6, margin: 0, padding: 0, listStyle: "none" }}
+      aria-label="Negotiation transcript"
+    >
       {offers.map((offer, index) => (
-        <li
-          key={`${offer.turn}-${index}`}
-          className="rounded-xl border border-slate-800 bg-slate-900/40 px-3 py-2 text-sm"
-        >
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-            <span className="tj-mono">#{offer.turn}</span>
-            <Badge tone={offer.side === "buyer" ? "info" : "warn"}>{sideLabel(offer.side)}</Badge>
+        <li key={`${offer.turn}-${index}`} className="tj-turn" data-side={offer.side}>
+          <div className="tj-turn-meta">
+            <span>#{String(offer.turn).padStart(2, "0")}</span>
+            <Badge tone={offer.side === "buyer" ? "solid" : "neutral"}>
+              {sideLabel(offer.side)}
+            </Badge>
             <span>
               {offer.side === "buyer"
                 ? agentLabel(buyerIsHouse ?? offer.agent === "house", buyer ?? "")
                 : agentLabel(sellerIsHouse ?? offer.agent === "house", seller ?? "")}
             </span>
-            <span>·</span>
+            <span aria-hidden>/</span>
             <span>{ACTION_LABEL[offer.action]}</span>
             {offer.price && (
               <>
-                <span>·</span>
-                <span className="font-semibold text-slate-200">{formatPrice(offer.price)} USDG</span>
+                <span aria-hidden>/</span>
+                <b style={{ color: "var(--ink)", fontWeight: 500 }}>
+                  {formatPrice(offer.price)} USDG
+                </b>
               </>
             )}
-            {!offer.valid && <Badge tone="bad">ditolak: {offer.reason ?? "validator"}</Badge>}
-            <span className="ml-auto">{formatDate(offer.at)}</span>
+            {!offer.valid && <Badge tone="bad">rejected: {offer.reason ?? "validator"}</Badge>}
+            <span style={{ marginLeft: "auto" }}>{formatDate(offer.at)}</span>
           </div>
           {/* Plain text only. Never HTML, never clickable. */}
-          <p className="mt-1 whitespace-pre-wrap break-words text-slate-200">{offer.message}</p>
+          <p className="tj-turn-msg">{offer.message}</p>
         </li>
       ))}
     </ol>
   );
 }
 
+/**
+ * Two-sided price parley: buyers' bids stack left, sellers' asks stack right, with
+ * the reference price as the axis. Reads faster than a horizontal bar chart.
+ */
 export function BidTimeline({
   offers,
   referencePrice,
@@ -98,64 +106,68 @@ export function BidTimeline({
 }) {
   const priced = offers.filter((o) => o.price !== null) as Array<NegotiationOffer & { price: string }>;
   if (priced.length === 0) {
-    return <p className="text-sm text-slate-400">Belum ada tawaran berharga.</p>;
+    return <p style={{ margin: 0, fontSize: 12, color: "var(--ink-55)" }}>No priced offers yet.</p>;
   }
 
-  const values = priced.map((o) => Number(o.price));
-  if (referencePrice) values.push(Number(referencePrice));
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const span = max - min || 1;
-
   return (
-    <ol className="space-y-2" aria-label="Garis waktu tawaran">
-      {priced.map((offer, index) => {
-        const pct = ((Number(offer.price) - min) / span) * 100;
-        return (
-          <li key={index} className="text-sm">
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>
-                #{offer.turn} {sideLabel(offer.side)}
-              </span>
-              <span className="font-semibold text-slate-200">{formatPrice(offer.price)}</span>
-            </div>
-            <div className="mt-1 h-2 w-full rounded-full bg-slate-800" aria-hidden>
-              <div
-                className={`h-2 rounded-full ${offer.side === "buyer" ? "bg-sky-400" : "bg-amber-400"}`}
-                style={{ width: `${Math.max(2, Math.min(100, pct))}%` }}
-              />
-            </div>
-          </li>
-        );
-      })}
+    <div className="tj-parley" aria-label="Bid timeline">
+      {priced.map((offer, index) => (
+        <div className="tj-parley-row" key={index}>
+          <span className="tj-parley-side" data-side="buyer">
+            {offer.side === "buyer" ? `${formatPrice(offer.price)} USDG` : ""}
+          </span>
+          <span className="tj-parley-tick">
+            {String(offer.turn).padStart(2, "0")}
+          </span>
+          <span className="tj-parley-side" data-side="seller">
+            {offer.side === "seller" ? `${formatPrice(offer.price)} USDG` : ""}
+          </span>
+        </div>
+      ))}
       {referencePrice && (
-        <li className="pt-1 text-xs text-slate-400">
-          Harga acuan: <span className="font-semibold text-slate-300">{formatPrice(referencePrice)}</span>
-        </li>
+        <div className="tj-parley-row">
+          <span className="tj-parley-side" data-side="buyer" />
+          <span className="tj-parley-tick" aria-hidden>
+            ref
+          </span>
+          <span className="tj-parley-side" data-side="seller" />
+        </div>
       )}
-    </ol>
+      {referencePrice && (
+        <p
+          className="tj-mono"
+          style={{ margin: 0, fontSize: 9.5, color: "var(--ink-40)", textAlign: "center" }}
+        >
+          reference {formatPrice(referencePrice)} USDG
+        </p>
+      )}
+    </div>
   );
 }
 
 export function NegotiationSummary({ negotiation }: { negotiation: Negotiation }) {
   return (
-    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-      <Stat label="Status" value={<Badge tone={statusTone(negotiation.status)}>{negotiation.status}</Badge>} />
+    <StatGrid>
       <Stat
-        label="Tawaran terakhir"
-        value={negotiation.lastPrice ? `${formatPrice(negotiation.lastPrice)} USDG` : "—"}
+        label="Status"
+        value={<Badge tone={statusTone(negotiation.status)}>{negotiation.status}</Badge>}
       />
       <Stat
-        label="Giliran"
-        value={negotiation.turnSide ? sideLabel(negotiation.turnSide) : "selesai"}
-        hint={`Sisa tawaran: ${negotiation.offersRemaining}`}
+        label="Last offer"
+        value={negotiation.lastPrice ? `${formatPrice(negotiation.lastPrice)}` : "-"}
+        hint="USDG per share"
       />
       <Stat
-        label="Harga acuan"
-        value={negotiation.referencePrice ? formatPrice(negotiation.referencePrice) : "—"}
-        hint={`Umur: ${ageLabel(negotiation.referenceAgeSeconds)}`}
+        label="Turn"
+        value={negotiation.turnSide ? sideLabel(negotiation.turnSide) : "done"}
+        hint={`${negotiation.offersRemaining} offers left`}
       />
-    </div>
+      <Stat
+        label="Reference"
+        value={negotiation.referencePrice ? formatPrice(negotiation.referencePrice) : "-"}
+        hint={`age ${ageLabel(negotiation.referenceAgeSeconds)}`}
+      />
+    </StatGrid>
   );
 }
 
@@ -167,22 +179,27 @@ export function NegotiationLiveStatus({ negotiationId }: { negotiationId: string
     refetchInterval: 4_000,
   });
 
-  if (isLoading) return <Spinner label="Memuat status negosiasi…" />;
+  if (isLoading) return <Spinner label="Loading status…" />;
   if (error) {
     return (
-      <p className="text-xs text-rose-300">
-        Status tidak tersedia: {error instanceof Error ? error.message : "kesalahan"}
+      <p style={{ margin: 0, fontSize: 11, color: "var(--down)" }}>
+        Status unavailable: {error instanceof Error ? error.message : "error"}
       </p>
     );
   }
   if (!data) return null;
 
   return (
-    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300">
+    <div
+      className="tj-mono"
+      style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, fontSize: 10 }}
+    >
       <Badge tone={statusTone(data.status)}>{data.status}</Badge>
-      {data.lastPrice && <span>tawaran: {formatPrice(data.lastPrice)} USDG</span>}
-      <span>· sisa tawaran: {data.offersRemaining}</span>
-      {data.turnSide && <span>· giliran: {sideLabel(data.turnSide)}</span>}
+      {data.lastPrice && <span>bid {formatPrice(data.lastPrice)} USDG</span>}
+      <span style={{ color: "var(--ink-40)" }}>/ {data.offersRemaining} left</span>
+      {data.turnSide && (
+        <span style={{ color: "var(--ink-40)" }}>/ turn {sideLabel(data.turnSide)}</span>
+      )}
     </div>
   );
 }
@@ -190,12 +207,21 @@ export function NegotiationLiveStatus({ negotiationId }: { negotiationId: string
 /** Full negotiation panel for the live page. */
 export function NegotiationPanel({ negotiation }: { negotiation: Negotiation }) {
   return (
-    <div className="space-y-5">
+    <div className="tj-stack">
       <NegotiationSummary negotiation={negotiation} />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div
+        style={{
+          display: "grid",
+          gap: "1.25rem",
+          gridTemplateColumns: "minmax(0, 1fr)",
+        }}
+        className="tj-neg-split"
+      >
         <section>
-          <h2 className="mb-2 text-lg font-semibold">Transkrip percakapan</h2>
+          <h2 className="tj-panel-title" style={{ marginBottom: 8 }}>
+            Transcript
+          </h2>
           <OfferTranscript
             offers={negotiation.offers}
             buyer={negotiation.buyer}
@@ -205,25 +231,27 @@ export function NegotiationPanel({ negotiation }: { negotiation: Negotiation }) 
           />
         </section>
 
-        <aside className="space-y-4">
+        <aside style={{ display: "grid", gap: 14, alignContent: "start" }}>
           <div>
-            <h2 className="mb-2 text-lg font-semibold">Garis waktu tawaran</h2>
+            <h2 className="tj-panel-title" style={{ marginBottom: 8 }}>
+              Bid timeline
+            </h2>
             <BidTimeline offers={negotiation.offers} referencePrice={negotiation.referencePrice} />
           </div>
 
-          <Notice tone="info" title="Siapa lawannya">
+          <Notice tone="info" title="Who is on the other side">
             <p>
               {negotiation.buyerIsHouse || negotiation.sellerIsHouse
-                ? "Salah satu pihak dioperasikan platform dan berlabel “Agent rumah”. Agent rumah tidak pernah melihat batas harga rahasiamu."
-                : "Kedua pihak adalah pengguna."}
+                ? "One party is platform-operated and labelled “House desk”. It never sees your secret reserve."
+                : "Both parties are users."}
             </p>
           </Notice>
         </aside>
       </div>
 
-      <p className="text-xs text-slate-400">
-        Pesan agent ditampilkan sebagai teks polos dan tidak pernah dirender sebagai HTML. URL, alamat 0x,
-        dan blok kode sudah dibuang oleh validator.
+      <p style={{ margin: 0, fontSize: 10.5, color: "var(--ink-40)" }}>
+        Agent messages are shown as plain text and never rendered as HTML. URLs, 0x
+        addresses, and code blocks are stripped by the validator.
       </p>
     </div>
   );

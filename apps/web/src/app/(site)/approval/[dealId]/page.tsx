@@ -33,7 +33,7 @@ import { ageLabel, basisPointDiff, formatDate, formatPrice, formatShares, format
 import type { AuthorizationSig, DealPackage, PermitSig, RawDeal, SignDealBody } from "@/lib/types";
 import { RequireAuth } from "@/components/auth";
 import { NonAffiliation, TokenDisclosure } from "@/components/compliance";
-import { Badge, Card, EmptyState, KeyValue, Notice, Spinner, Stat } from "@/components/ui";
+import { Badge, EmptyState, KeyValue, Notice, PageHead, Panel, Spinner, Stat, StatGrid } from "@/components/ui";
 
 function contractDeal(raw: RawDeal) {
   return {
@@ -128,15 +128,15 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
   const doSign = async () => {
     setSignError(null);
     if (!product || !address || !role || !check?.ok) {
-      setSignError("Deal tidak lolos pemeriksaan; tanda tangan dibatalkan.");
+      setSignError("Deal failed verification; signing cancelled.");
       return;
     }
     if (!guardOk) {
-      setSignError("Guard gagal: cek deadline, pause, dan multiplier.");
+      setSignError("Guard failed: check deadline, pause, and multiplier.");
       return;
     }
     if (!product.negotiationId) {
-      setSignError("Paket deal tidak memuat id negosiasi.");
+      setSignError("Deal package is missing a negotiation id.");
       return;
     }
     setBusy(true);
@@ -179,7 +179,7 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
       } else {
         if (permitNeeded) {
           if (!permitState.name || permitState.nonce === null) {
-            throw new Error("Data permit token belum siap (name/nonce).");
+            throw new Error("Permit data is not ready (name/nonce).");
           }
           const permitSig = await signTypedDataAsync({
             domain: {
@@ -209,7 +209,7 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
       await signNegotiation(product.negotiationId, body);
       await queryClient.invalidateQueries({ queryKey: ["deal", dealId] });
     } catch (cause) {
-      setSignError(cause instanceof Error ? cause.message : "Gagal menandatangani.");
+      setSignError(cause instanceof Error ? cause.message : "Signing failed.");
     } finally {
       setBusy(false);
     }
@@ -217,23 +217,23 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
 
   /* ---------------------------- settle ---------------------------- */
   const freshGuard = async () => {
-    if (!product) throw new Error("Paket deal tidak tersedia.");
-    if (!publicClient) throw new Error("RPC tidak tersedia.");
+    if (!product) throw new Error("Deal package unavailable.");
+    if (!publicClient) throw new Error("RPC unavailable.");
     const tokenAddress = getAddress(product.deal.stockToken);
     const [paused, mult, newMult] = await Promise.all([
       publicClient.readContract({ address: tokenAddress, abi: STOCK_TOKEN_ABI, functionName: "tokenPaused" }),
       publicClient.readContract({ address: tokenAddress, abi: STOCK_TOKEN_ABI, functionName: "uiMultiplier" }),
       publicClient.readContract({ address: tokenAddress, abi: STOCK_TOKEN_ABI, functionName: "newUIMultiplier" }),
     ]);
-    if (paused === true) throw new Error("tokenPaused() = true; settle ditolak.");
+    if (paused === true) throw new Error("tokenPaused() = true; settle rejected.");
     if (BigInt(mult as bigint) !== BigInt(product.deal.multiplier)) {
-      throw new Error("uiMultiplier() berbeda dari yang disepakati; settle ditolak.");
+      throw new Error("uiMultiplier() differs from the agreed value; settle rejected.");
     }
     if (BigInt(newMult as bigint) !== BigInt(mult as bigint)) {
-      throw new Error("Ada perubahan multiplier tertunda; settle ditolak.");
+      throw new Error("A multiplier change is pending; settle rejected.");
     }
     if (!hasSafeDeadline(product.deal.deadline, Math.floor(Date.now() / 1000))) {
-      throw new Error("Deadline kurang dari 60 detik; settle ditolak.");
+      throw new Error("Deadline is under 60 seconds; settle rejected.");
     }
   };
 
@@ -241,7 +241,7 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
     setSettleError(null);
     setGasEstimate(null);
     if (!product || !address || !walletClient || !publicClient) {
-      setSettleError("Wallet atau RPC belum siap.");
+      setSettleError("Wallet or RPC is not ready.");
       return;
     }
     setBusy(true);
@@ -252,7 +252,7 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
       const permit = product.permit ?? emptyPermit();
       const auth = product.auth;
       if (!product.buyerSig || !product.sellerSig || !auth) {
-        throw new Error("Paket belum lengkap: butuh kedua tanda tangan dan otorisasi pembeli.");
+        throw new Error("Package incomplete: need both signatures and the buyer authorization.");
       }
 
       const args = [
@@ -289,230 +289,299 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
       setTxHash(hash);
       await queryClient.invalidateQueries({ queryKey: ["deal", dealId] });
     } catch (cause) {
-      setSettleError(cause instanceof Error ? cause.message : "Gagal mengirim settle().");
+      setSettleError(cause instanceof Error ? cause.message : "Could not send settle().");
     } finally {
       setBusy(false);
     }
   };
 
-  if (query.isLoading) return <Spinner label="Memuat paket deal…" />;
+  if (query.isLoading) return <Spinner label="Loading deal package…" />;
 
   if (query.error) {
     return (
-      <Notice tone="error" title="Gagal memuat deal">
-        <p>{query.error instanceof Error ? query.error.message : "Terjadi kesalahan."}</p>
-        <button type="button" className="tj-btn mt-2" onClick={() => void query.refetch()}>
-          Coba lagi
+      <Notice tone="bad" title="Could not load deal">
+        <p>{query.error instanceof Error ? query.error.message : "Something went wrong."}</p>
+        <button type="button" className="tj-btn" style={{ marginTop: 8 }} onClick={() => void query.refetch()}>
+          Retry
         </button>
       </Notice>
     );
   }
 
   if (!product || !check) {
-    return <EmptyState title="Deal tidak ditemukan." />;
+    return <EmptyState title="Deal not found" />;
   }
 
   const explorer = product.txHash ? explorerTxUrl(product.txHash) : txHash ? explorerTxUrl(txHash) : null;
   const bps = product.reference ? basisPointDiff(BigInt(product.deal.priceUsdg), BigInt(product.reference.priceUsdg)) : null;
 
   return (
-    <div className="space-y-6">
+    <div className="tj-stack">
       {/* ---- money guard banner ---- */}
       {!check.ok ? (
-        <Notice tone="error" title="Ditolak: angka tidak cocok / tidak aman">
-          <ul className="list-disc pl-5">
+        <Notice tone="bad" title="Rejected: numbers do not match or are unsafe">
+          <ul>
             {check.violations.map((code) => (
               <li key={code}>{VIOLATION_LABELS[code] ?? code}</li>
             ))}
           </ul>
-          <p className="mt-1">
-            Hasil hitung ulang di browser: {formatUsdg(check.expectedUsdg, 6)} USDG. Server:{" "}
-            {formatUsdg(product.deal.usdgAmount, 6)} USDG. Tanda tangan dinonaktifkan.
+          <p>
+            Recomputed in your browser: {formatUsdg(check.expectedUsdg, 6)} USDG. Server:{" "}
+            {formatUsdg(product.deal.usdgAmount, 6)} USDG. Signing is disabled.
           </p>
         </Notice>
       ) : (
-        <Notice tone="success" title="Angka cocok">
+        <Notice tone="good" title="Numbers match">
           <p>
-            usdgAmount dihitung ulang di browser dari rawAmount × multiplier × priceUsdg dan cocok dengan
-            paket server. Nilai yang ditandatangani berasal dari struct ini.
+            usdgAmount was recomputed in your browser from rawAmount × multiplier ×
+            priceUsdg and matches the server package. What you sign comes from this struct.
           </p>
         </Notice>
       )}
 
       {!chainOk && (
-        <Notice tone="warn" title="Jaringan salah">
-          <p>Halaman ini hanya bekerja di chain ID {CHAIN_ID}.</p>
-          <button type="button" className="tj-btn mt-2" disabled={switching} onClick={() => switchChain({ chainId: CHAIN_ID })}>
-            {switching ? "Berganti…" : "Ganti ke chain 4663"}
+        <Notice tone="warn" title="Wrong network">
+          <p>This page only works on chain ID {CHAIN_ID}.</p>
+          <button
+            type="button"
+            className="tj-btn"
+            style={{ marginTop: 8 }}
+            disabled={switching}
+            onClick={() => switchChain({ chainId: CHAIN_ID })}
+          >
+            {switching ? "Switching…" : `Switch to ${CHAIN_ID}`}
           </button>
         </Notice>
       )}
 
       {!settlementMatchesRegistry && (
-        <Notice tone="error" title="Alamat contract tidak cocok">
+        <Notice tone="bad" title="Contract address mismatch">
           <p>
-            Alamat TaojiaSettlement di paket ({product.settlement}) tidak sama dengan{" "}
-            <span className="tj-mono">NEXT_PUBLIC_REGISTRY</span>. Jangan tanda tangan.
+            The TaojiaSettlement address in the package ({product.settlement}) does not match{" "}
+            <span className="tj-mono">NEXT_PUBLIC_REGISTRY</span>. Do not sign.
           </p>
         </Notice>
       )}
 
       {(tokenState.tokenPaused || tokenState.multiplierPending || multiplierMatches === false || !deadlineOk) && (
-        <Notice tone="error" title="Guard chain menolak saat ini">
-          <ul className="list-disc pl-5">
+        <Notice tone="bad" title="On-chain guard is rejecting right now">
+          <ul>
             {tokenState.tokenPaused && <li>tokenPaused() = true</li>}
-            {tokenState.multiplierPending && <li>ada perubahan uiMultiplier tertunda</li>}
-            {multiplierMatches === false && <li>uiMultiplier() sudah berbeda dari yang disepakati</li>}
-            {!deadlineOk && <li>deadline kurang dari 60 detik</li>}
+            {tokenState.multiplierPending && <li>a uiMultiplier change is pending</li>}
+            {multiplierMatches === false && <li>uiMultiplier() already differs from the agreed value</li>}
+            {!deadlineOk && <li>deadline is under 60 seconds</li>}
           </ul>
         </Notice>
       )}
 
       {/* ---- human-readable summary ---- */}
-      <Card title="Ringkasan deal" subtitle="Angka dari struct yang akan ditandatangani, dihitung ulang di browser.">
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat label="Jumlah saham dasar" value={formatShares(check.baseShares)} hint="rawAmount × multiplier ÷ 1e18" />
-          <Stat label="Harga per saham" value={`${formatPrice(product.deal.priceUsdg)} USDG`} />
-          <Stat label="Total USDG" value={`${formatUsdg(product.deal.usdgAmount, 2)} USDG`} />
+      <Panel
+        title="Deal summary"
+        subtitle="Numbers from the struct you will sign, recomputed in your browser."
+      >
+        <StatGrid>
+          <Stat label="Base shares" value={formatShares(check.baseShares)} hint="rawAmount × multiplier ÷ 1e18" />
+          <Stat label="Price / share" value={formatPrice(product.deal.priceUsdg)} hint="USDG" />
+          <Stat label="Total USDG" value={formatUsdg(product.deal.usdgAmount, 2)} />
           <Stat
-            label="Fee tiap sisi"
-            value={`${formatUsdg(check.buyerFee, 4)} USDG`}
-            hint={`${(product.deal.feeBpsEach / 100).toFixed(2)}% per sisi`}
+            label="Fee each side"
+            value={formatUsdg(check.buyerFee, 4)}
+            hint={`${(product.deal.feeBpsEach / 100).toFixed(2)}% per side`}
           />
-        </div>
+        </StatGrid>
 
-        <div className="mt-4 grid gap-x-8 gap-y-1 md:grid-cols-2">
-          <KeyValue label="Pembeli">{product.deal.buyer}</KeyValue>
-          <KeyValue label="Penjual">{product.deal.seller}</KeyValue>
-          <KeyValue label="Stock Token">{product.ticker} · {getToken(product.ticker)?.address ?? product.deal.stockToken}</KeyValue>
-          <KeyValue label="Settlement">{product.settlement}</KeyValue>
-          <KeyValue label="deadline">
-            {formatDate(product.deal.deadline)}{" "}
-            {deadlineOk ? <span className="text-emerald-300">(aman)</span> : <span className="text-rose-300">(kurang dari 60s)</span>}
-          </KeyValue>
-          <KeyValue label="dealId"><span className="tj-mono text-xs">{product.deal.dealId}</span></KeyValue>
-          <KeyValue label="Dibayar pembeli">{formatUsdg(check.buyerTotal, 6)} USDG (termasuk fee)</KeyValue>
-          <KeyValue label="Diterima penjual">{formatUsdg(check.sellerProceeds, 6)} USDG (setelah fee)</KeyValue>
+        <div style={{ marginTop: "0.9rem" }}>
+          <dl style={{ margin: 0 }}>
+            <KeyValue label="Buyer">
+              <span className="tj-mono" style={{ fontSize: 10.5 }}>{product.deal.buyer}</span>
+            </KeyValue>
+            <KeyValue label="Seller">
+              <span className="tj-mono" style={{ fontSize: 10.5 }}>{product.deal.seller}</span>
+            </KeyValue>
+            <KeyValue label="Stock Token">
+              {product.ticker} ·{" "}
+              <span className="tj-mono" style={{ fontSize: 10 }}>
+                {getToken(product.ticker)?.address ?? product.deal.stockToken}
+              </span>
+            </KeyValue>
+            <KeyValue label="Settlement">
+              <span className="tj-mono" style={{ fontSize: 10 }}>{product.settlement}</span>
+            </KeyValue>
+            <KeyValue label="Deadline">
+              {formatDate(product.deal.deadline)}{" "}
+              {deadlineOk ? (
+                <Badge tone="good">safe</Badge>
+              ) : (
+                <Badge tone="bad">&lt; 60s</Badge>
+              )}
+            </KeyValue>
+            <KeyValue label="dealId">
+              <span className="tj-mono" style={{ fontSize: 10 }}>{product.deal.dealId}</span>
+            </KeyValue>
+            <KeyValue label="Buyer pays">
+              <span className="tj-mono">{formatUsdg(check.buyerTotal, 6)} USDG</span> incl. fee
+            </KeyValue>
+            <KeyValue label="Seller receives">
+              <span className="tj-mono">{formatUsdg(check.sellerProceeds, 6)} USDG</span> after fee
+            </KeyValue>
+          </dl>
         </div>
 
         {product.reference && (
-          <Notice tone="info" className="mt-4" title="Perbandingan harga acuan">
-            <p>
-              Harga acuan {product.reference.ticker}: {formatPrice(product.reference.priceUsdg)} USDG/saham,
-              umur data {ageLabel(product.reference.ageSeconds)} (sumber: {product.reference.source}).
-              {bps !== null && (
-                <>
-                  {" "}Deal {bps >= 0 ? "+" : ""}
-                  {bps.toFixed(1)} bps dari acuan.
-                </>
+          <div style={{ marginTop: "0.9rem" }}>
+            <Notice tone="info" title="Reference comparison">
+              <p>
+                {product.reference.ticker} reference: {formatPrice(product.reference.priceUsdg)}{" "}
+                USDG/share, data age {ageLabel(product.reference.ageSeconds)} (source:{" "}
+                {product.reference.source}).
+                {bps !== null && (
+                  <>
+                    {" "}
+                    Deal is {bps >= 0 ? "+" : ""}
+                    {bps.toFixed(1)} bps from reference.
+                  </>
+                )}
+              </p>
+              {product.reference.ageSeconds >= 86_400 && (
+                <p style={{ color: "var(--warn)" }}>
+                  Reference is older than 24 hours: used for comparison only.
+                </p>
               )}
-            </p>
-            {product.reference.ageSeconds >= 86_400 && (
-              <p className="mt-1 text-amber-200">Acuan lebih tua dari 24 jam: dipakai sebagai pembanding saja.</p>
-            )}
-          </Notice>
+            </Notice>
+          </div>
         )}
 
-        <div className="mt-4 text-xs leading-relaxed text-slate-400">
+        <div
+          style={{
+            marginTop: "0.9rem",
+            paddingTop: "0.7rem",
+            borderTop: "1px solid var(--rule)",
+            display: "grid",
+            gap: 6,
+            fontSize: 10.5,
+            lineHeight: 1.6,
+            color: "var(--ink-40)",
+          }}
+        >
           <TokenDisclosure />
           <NonAffiliation />
         </div>
-      </Card>
+      </Panel>
 
       {/* ---- actions ---- */}
-      <Card title="Tanda tangan & settlement">
+      <Panel title="Signature & settlement">
         {product.status === "settled" && (
-          <Notice tone="success" title="Deal sudah settled">
+          <Notice tone="good" title="Deal settled">
             {product.txHash && explorer ? (
               <p>
-                Transaksi:{" "}
-                <a className="underline" href={explorer} target="_blank" rel="noopener noreferrer nofollow">
+                Transaction:{" "}
+                <a href={explorer} target="_blank" rel="noopener noreferrer nofollow" style={{ textDecoration: "underline" }}>
                   {product.txHash}
                 </a>
               </p>
             ) : (
-              <p>Transaksi tercatat.</p>
+              <p>Transaction recorded.</p>
             )}
           </Notice>
         )}
 
-        {product.status === "cancelled" && <Notice tone="warn" title="Deal dibatalkan." />}
+        {product.status === "cancelled" && <Notice tone="warn" title="Deal cancelled" />}
 
         {(product.status === "awaiting_signatures" || product.status === "ready") && (
-          <div className="space-y-4">
-            <dl className="grid gap-x-8 gap-y-1 md:grid-cols-2">
-              <KeyValue label="Peranmu">{role ? (role === "buyer" ? "Pembeli" : "Penjual") : "bukan pihak deal"}</KeyValue>
-              <KeyValue label="Tanda tangan pembeli">{product.buyerSig ? <Badge tone="good">ada</Badge> : <Badge tone="warn">belum</Badge>}</KeyValue>
-              <KeyValue label="Tanda tangan penjual">{product.sellerSig ? <Badge tone="good">ada</Badge> : <Badge tone="warn">belum</Badge>}</KeyValue>
-              <KeyValue label="Otorisasi USDG (pembeli)">{product.auth ? <Badge tone="good">ada</Badge> : <Badge tone="warn">belum</Badge>}</KeyValue>
-              <KeyValue label="Permit token (penjual)">
-                {product.permit ? <Badge tone="good">ada</Badge> : permitNeeded ? <Badge tone="warn">belum</Badge> : <Badge tone="neutral">tidak perlu</Badge>}
+          <div style={{ display: "grid", gap: "0.9rem" }}>
+            <dl style={{ margin: 0 }}>
+              <KeyValue label="Your role">
+                {role ? (role === "buyer" ? "Buyer" : "Seller") : "not a party"}
+              </KeyValue>
+              <KeyValue label="Buyer signature">
+                {product.buyerSig ? <Badge tone="good">present</Badge> : <Badge tone="warn">pending</Badge>}
+              </KeyValue>
+              <KeyValue label="Seller signature">
+                {product.sellerSig ? <Badge tone="good">present</Badge> : <Badge tone="warn">pending</Badge>}
+              </KeyValue>
+              <KeyValue label="USDG authorization (buyer)">
+                {product.auth ? <Badge tone="good">present</Badge> : <Badge tone="warn">pending</Badge>}
+              </KeyValue>
+              <KeyValue label="Token permit (seller)">
+                {product.permit ? (
+                  <Badge tone="good">present</Badge>
+                ) : permitNeeded ? (
+                  <Badge tone="warn">pending</Badge>
+                ) : (
+                  <Badge tone="neutral">not needed</Badge>
+                )}
               </KeyValue>
               {role === "buyer" && usdgBalance.data !== undefined && (
-                <KeyValue label="Saldo USDG">{formatUsdg(usdgBalance.data as bigint, 6)} USDG</KeyValue>
+                <KeyValue label="USDG balance">
+                  <span className="tj-mono">{formatUsdg(usdgBalance.data as bigint, 6)} USDG</span>
+                </KeyValue>
               )}
             </dl>
 
             {!role && (
               <Notice tone="warn">
-                Wallet yang terhubung bukan pembeli maupun penjual pada deal ini. Kamu bisa melihat, tetapi
-                tidak bisa menandatangani.
+                <p>
+                  The connected wallet is neither buyer nor seller on this deal. You can
+                  view it, but not sign.
+                </p>
               </Notice>
             )}
 
             {role && !hasSigned && (
               <>
-                <p className="text-sm text-slate-300">
-                  Kamu akan menandatangani <strong>Deal EIP-712</strong>
+                <p style={{ margin: 0, fontSize: 12, color: "var(--ink-70)" }}>
+                  You will sign an <strong>EIP-712 Deal</strong>
                   {role === "buyer"
-                    ? " dan otorisasi EIP-3009 (USDG receiveWithAuthorization)"
+                    ? " and an EIP-3009 authorization (USDG receiveWithAuthorization)"
                     : permitNeeded
-                      ? " dan permit EIP-2612 pada Stock Token"
-                      : " (allowance sudah cukup, permit dilewati)"}
-                  . Kedua tanda tangan berlaku paling lama 15 menit.
+                      ? " and an EIP-2612 permit on the Stock Token"
+                      : " (allowance is already sufficient, permit skipped)"}
+                  . Both signatures are valid for at most 15 minutes.
                 </p>
-                <button
-                  type="button"
-                  className="tj-btn tj-btn-primary"
-                  disabled={signing || busy || !check.ok || !guardOk || !chainOk}
-                  onClick={() => void doSign()}
-                >
-                  {signing || busy ? "Menunggu wallet…" : "Tanda tangani deal"}
-                </button>
+                <div>
+                  <button
+                    type="button"
+                    className="tj-btn tj-btn--solid tj-btn--lg"
+                    disabled={signing || busy || !check.ok || !guardOk || !chainOk}
+                    onClick={() => void doSign()}
+                  >
+                    {signing || busy ? "Waiting for wallet…" : "Sign deal"}
+                  </button>
+                </div>
               </>
             )}
 
             {role && hasSigned && !bothSigned && (
-              <Notice tone="info" title="Sudah ditandatangani">
-                <p>Menunggu pihak lain menandatangani. Halaman ini menyegarkan otomatis.</p>
+              <Notice tone="info" title="Signed">
+                <p>Waiting for the other party to sign. This page refreshes automatically.</p>
               </Notice>
             )}
 
             {bothSigned && (
               <>
-                <p className="text-sm text-slate-300">
-                  Kedua pihak sudah menandatangani. Pihak manusia yang terhubung mengirim{" "}
-                  <span className="tj-mono">settle()</span> dari wallet-nya dan membayar gas. Taojia tidak
-                  menjalankan relayer dan tidak memegang dana.
+                <p style={{ margin: 0, fontSize: 12, color: "var(--ink-70)" }}>
+                  Both parties have signed. The connected human sends{" "}
+                  <span className="tj-mono">settle()</span> from their wallet and pays gas.
+                  Taojia runs no relayer and never holds funds.
                 </p>
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="tj-row">
                   <button
                     type="button"
-                    className="tj-btn tj-btn-primary"
+                    className="tj-btn tj-btn--solid tj-btn--lg"
                     disabled={busy || !chainOk || !guardOk}
                     onClick={() => void doSettle()}
                   >
-                    {busy ? "Mengirim…" : "Kirim settle()"}
+                    {busy ? "Sending…" : "Send settle()"}
                   </button>
                   {gasEstimate !== null && (
-                    <span className="text-xs text-slate-400">
-                      Estimasi gas: {gasEstimate.toString()} unit
+                    <span className="tj-mono" style={{ fontSize: 10, color: "var(--ink-40)" }}>
+                      est. gas {gasEstimate.toString()}
                     </span>
                   )}
                 </div>
                 {(txHash || product.txHash) && explorer && (
-                  <Notice tone="success" title="settle() dikirim">
-                    <a className="underline" href={explorer} target="_blank" rel="noopener noreferrer nofollow">
+                  <Notice tone="good" title="settle() sent">
+                    <a href={explorer} target="_blank" rel="noopener noreferrer nofollow" style={{ textDecoration: "underline" }}>
                       {txHash ?? product.txHash}
                     </a>
                   </Notice>
@@ -520,11 +589,11 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
               </>
             )}
 
-            {signError && <Notice tone="error">{signError}</Notice>}
-            {settleError && <Notice tone="error">{settleError}</Notice>}
+            {signError && <Notice tone="bad">{signError}</Notice>}
+            {settleError && <Notice tone="bad">{settleError}</Notice>}
           </div>
         )}
-      </Card>
+      </Panel>
     </div>
   );
 }
@@ -534,19 +603,23 @@ export default function ApprovalPage() {
   const dealId = params?.dealId ?? "";
 
   return (
-    <div className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-50">Persetujuan deal</h1>
-        <p className="max-w-3xl text-slate-300">
-          Periksa ringkasan dalam bahasa biasa sebelum tanda tangan. Browser menghitung ulang usdgAmount dari
-          struct dan menolak jika tidak cocok.
-        </p>
-        <p className="tj-mono text-xs text-slate-500">dealId: {dealId}</p>
-      </header>
+    <div>
+      <PageHead
+        label="Deal"
+        title="Approve deal"
+        lede="Read the plain-language summary before you sign. Your browser recomputes usdgAmount from the struct and refuses to sign if it does not match."
+        aside={
+          <span className="tj-mono" style={{ fontSize: 10, color: "var(--ink-40)" }}>
+            dealId: {dealId}
+          </span>
+        }
+      />
 
-      <RequireAuth reason="Kamu perlu masuk untuk menyetujui deal.">
-        <ApprovalFlow dealId={dealId} />
-      </RequireAuth>
+      <div style={{ marginTop: 26 }}>
+        <RequireAuth reason="Sign in to approve this deal.">
+          <ApprovalFlow dealId={dealId} />
+        </RequireAuth>
+      </div>
     </div>
   );
 }

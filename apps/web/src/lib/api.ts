@@ -30,7 +30,7 @@ export class ApiError extends Error {
 function requireApiBase(): string {
   if (!API_CONFIGURED) {
     throw new ApiError(
-      "API belum dikonfigurasi. Set NEXT_PUBLIC_API_BASE ke URL Worker.",
+      "API is not configured. Set NEXT_PUBLIC_API_BASE to the worker URL.",
       0,
       "NoApiBase",
     );
@@ -54,7 +54,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     });
   } catch (cause) {
     throw new ApiError(
-      cause instanceof Error ? cause.message : "Tidak bisa menghubungi API.",
+      cause instanceof Error ? cause.message : "Could not reach the API.",
       0,
       "NetworkError",
     );
@@ -78,7 +78,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const detail =
       body && typeof body === "object" && "error" in body && typeof body.error === "string"
         ? body.error
-        : `Permintaan gagal (${response.status}).`;
+        : `Request failed (${response.status}).`;
     const code =
       body && typeof body === "object" && "code" in body && typeof body.code === "string"
         ? body.code

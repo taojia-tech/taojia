@@ -1,4 +1,5 @@
-// Presentational building blocks. No hooks, so they can be used from server or client components.
+// Presentational building blocks for the Taojia app surface (paper + ink).
+// No hooks, so they can be used from server or client components.
 import type { ReactNode } from "react";
 import { explorerAddressUrl, getTokenByAddress } from "@/lib/chain";
 import { shortAddress } from "@/lib/format";
@@ -7,13 +8,49 @@ export function cn(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");
 }
 
-export function Card({
+/**
+ * Page masthead: a rule-and-label kicker, the display title, an optional lede,
+ * and an action row. No numbering, no decoration.
+ */
+export function PageHead({
+  label,
+  title,
+  lede,
+  actions,
+  aside,
+}: {
+  label: string;
+  title: string;
+  lede?: ReactNode;
+  actions?: ReactNode;
+  aside?: ReactNode;
+}) {
+  return (
+    <header className="tj-head">
+      <p className="tj-head-kicker">
+        <span>{label}</span>
+        <i />
+      </p>
+      <h1 className="tj-page-title">{title}</h1>
+      {lede && <p className="tj-page-lede">{lede}</p>}
+      {(actions || aside) && (
+        <div className="tj-head-actions">
+          {actions}
+          {aside && <div style={{ marginLeft: "auto" }}>{aside}</div>}
+        </div>
+      )}
+    </header>
+  );
+}
+
+export function Panel({
   title,
   subtitle,
   actions,
   children,
   className,
   as: Tag = "section",
+  flush,
 }: {
   title?: ReactNode;
   subtitle?: ReactNode;
@@ -21,29 +58,29 @@ export function Card({
   children: ReactNode;
   className?: string;
   as?: "section" | "article" | "div";
+  /** Drop the body padding (for tables that should reach the border). */
+  flush?: boolean;
 }) {
   return (
-    <Tag className={cn("tj-card", className)}>
+    <Tag className={cn("tj-panel", className)}>
       {(title || actions) && (
-        <header className="mb-3 flex flex-wrap items-start justify-between gap-2">
-          <div>
-            {title && <h2 className="text-lg font-semibold tracking-tight">{title}</h2>}
-            {subtitle && <p className="mt-0.5 text-sm text-slate-400">{subtitle}</p>}
+        <header className="tj-panel-head">
+          <div style={{ minWidth: 0 }}>
+            {title && <h2 className="tj-panel-title">{title}</h2>}
+            {subtitle && <p className="tj-panel-sub">{subtitle}</p>}
           </div>
           {actions}
         </header>
       )}
-      {children}
+      {flush ? children : <div className="tj-panel-body">{children}</div>}
     </Tag>
   );
 }
 
-const TONES: Record<string, string> = {
-  info: "border-sky-500/40 bg-sky-500/10 text-sky-100",
-  warn: "border-amber-500/40 bg-amber-500/10 text-amber-100",
-  error: "border-rose-500/40 bg-rose-500/10 text-rose-100",
-  success: "border-emerald-500/40 bg-emerald-500/10 text-emerald-100",
-};
+/** Back-compat alias: older pages import `Card`. */
+export const Card = Panel;
+
+type Tone = "info" | "good" | "warn" | "bad";
 
 export function Notice({
   tone = "info",
@@ -52,7 +89,7 @@ export function Notice({
   role,
   className,
 }: {
-  tone?: "info" | "warn" | "error" | "success";
+  tone?: Tone;
   title?: ReactNode;
   children?: ReactNode;
   role?: "alert" | "status";
@@ -60,59 +97,74 @@ export function Notice({
 }) {
   return (
     <div
-      role={role ?? (tone === "error" ? "alert" : undefined)}
-      className={cn("rounded-xl border px-3.5 py-3 text-sm", TONES[tone], className)}
+      role={role ?? (tone === "bad" ? "alert" : undefined)}
+      className={cn("tj-notice", className)}
+      data-tone={tone}
     >
-      {title && <p className="font-semibold">{title}</p>}
-      {children && <div className={cn(title ? "mt-1" : "", "space-y-1 leading-relaxed")}>{children}</div>}
+      {title && <p className="tj-notice-title">{title}</p>}
+      {children}
     </div>
   );
 }
 
-const BADGE_TONES: Record<string, string> = {
-  neutral: "text-slate-300",
-  good: "border-emerald-500/40 bg-emerald-500/10 text-emerald-200",
-  warn: "border-amber-500/40 bg-amber-500/10 text-amber-200",
-  bad: "border-rose-500/40 bg-rose-500/10 text-rose-200",
-  info: "border-sky-500/40 bg-sky-500/10 text-sky-200",
+const BADGE_TONE: Record<string, Tone | "solid" | "neutral"> = {
+  neutral: "neutral",
+  good: "good",
+  warn: "warn",
+  bad: "bad",
+  info: "neutral",
+  solid: "solid",
 };
 
 export function Badge({
   tone = "neutral",
   children,
 }: {
-  tone?: "neutral" | "good" | "warn" | "bad" | "info";
+  tone?: "neutral" | "good" | "warn" | "bad" | "info" | "solid";
   children: ReactNode;
 }) {
-  return <span className={cn("tj-badge", BADGE_TONES[tone])}>{children}</span>;
+  const mapped = BADGE_TONE[tone] ?? "neutral";
+  return (
+    <span className="tj-chip" data-tone={mapped === "neutral" ? undefined : mapped}>
+      {children}
+    </span>
+  );
 }
 
-export function Stat({ label, value, hint }: { label: ReactNode; value: ReactNode; hint?: ReactNode }) {
+export function Stat({
+  label,
+  value,
+  hint,
+}: {
+  label: ReactNode;
+  value: ReactNode;
+  hint?: ReactNode;
+}) {
   return (
-    <div className="rounded-xl border border-slate-700/60 bg-slate-900/40 px-3 py-2.5">
-      <div className="text-xs uppercase tracking-wide text-slate-400">{label}</div>
-      <div className="mt-0.5 text-base font-semibold text-slate-100">{value}</div>
-      {hint && <div className="mt-0.5 text-xs text-slate-400">{hint}</div>}
+    <div className="tj-stat">
+      <div className="tj-stat-label">{label}</div>
+      <div className="tj-stat-value">{value}</div>
+      {hint && <div className="tj-stat-hint">{hint}</div>}
     </div>
   );
+}
+
+export function StatGrid({ children }: { children: ReactNode }) {
+  return <div className="tj-stats">{children}</div>;
 }
 
 export function KeyValue({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 border-b border-slate-800/70 py-1.5 last:border-0">
-      <dt className="text-sm text-slate-400">{label}</dt>
-      <dd className="text-right text-sm font-medium text-slate-100">{children}</dd>
+    <div className="tj-kv">
+      <dt>{label}</dt>
+      <dd>{children}</dd>
     </div>
   );
 }
 
-export function Spinner({ label = "Memuat…" }: { label?: string }) {
+export function Spinner({ label = "Loading…" }: { label?: string }) {
   return (
-    <span role="status" aria-live="polite" className="inline-flex items-center gap-2 text-sm text-slate-400">
-      <span
-        aria-hidden
-        className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-500 border-t-transparent"
-      />
+    <span role="status" aria-live="polite" className="tj-spinner">
       {label}
     </span>
   );
@@ -120,9 +172,9 @@ export function Spinner({ label = "Memuat…" }: { label?: string }) {
 
 export function EmptyState({ title, children }: { title: ReactNode; children?: ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-700 px-4 py-8 text-center text-sm text-slate-400">
-      <p className="font-medium text-slate-300">{title}</p>
-      {children && <div className="mt-1">{children}</div>}
+    <div className="tj-empty">
+      <b>{title}</b>
+      {children}
     </div>
   );
 }
@@ -141,13 +193,19 @@ export function Field({
   required?: boolean;
 }) {
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={htmlFor} className="block text-sm font-medium text-slate-200">
+    <div className="tj-line">
+      <label htmlFor={htmlFor} className="tj-label">
         {label}
-        {required && <span className="text-rose-300"> *</span>}
+        {required && <span className="req"> *</span>}
       </label>
-      {children}
-      {hint && <p className="text-xs text-slate-400">{hint}</p>}
+      <div style={{ minWidth: 0 }}>
+        {children}
+        {hint && (
+          <p className="tj-hint" style={{ margin: "2px 0 0" }}>
+            {hint}
+          </p>
+        )}
+      </div>
     </div>
   );
 }
@@ -158,20 +216,21 @@ export function AddressView({ address, label }: { address: string; label?: strin
   const url = explorerAddressUrl(address);
   const text = label ?? token?.ticker;
   return (
-    <span className="inline-flex items-center gap-1.5">
-      {text && <span className="font-medium text-slate-200">{text}</span>}
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+      {text && <span style={{ fontWeight: 500 }}>{text}</span>}
       {url ? (
         <a
           href={url}
           target="_blank"
           rel="noopener noreferrer nofollow"
-          className="tj-mono text-slate-400 underline decoration-dotted hover:text-slate-200"
+          className="tj-mono"
           title={address}
+          style={{ color: "var(--ink-40)", textDecoration: "underline dotted" }}
         >
           {shortAddress(address)}
         </a>
       ) : (
-        <span className="tj-mono text-slate-400" title={address}>
+        <span className="tj-mono" title={address} style={{ color: "var(--ink-40)" }}>
           {shortAddress(address)}
         </span>
       )}

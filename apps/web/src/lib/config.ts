@@ -17,4 +17,4 @@ export const API_CONFIGURED = API_BASE.length > 0;
 
 /** The statement the wallet signs for SIWE. Plain language, no promises. */
 export const SIWE_STATEMENT =
-  "Masuk ke Taojia. Ini permintaan tanda tangan untuk membuktikan kepemilikan wallet, bukan transaksi dan tidak memindahkan dana.";
+  "Sign in to Taojia. This is a signature request proving wallet ownership. It is not a transaction and moves no funds.";

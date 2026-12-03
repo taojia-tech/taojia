@@ -8,6 +8,7 @@
 //   "price"             — run the price cron every minute (real Chainlink feeds)
 //   "seed"              — keep the seeded mock prices fresh (testnet/elysium, no feeds)
 //   "indexer"           — run the chain indexer every minute (Settled/Cancelled -> D1)
+//   "both"              — keep mock prices fresh AND run the indexer (testnet default)
 import { runIndexerCron } from "../cron/indexer";
 import { runPriceCron } from "../cron/price";
 import { refreshSeededPrices } from "../cron/seed";
@@ -50,6 +51,9 @@ export class Scheduler {
       } else if (mode === "seed") {
         await refreshSeededPrices(this.env);
       } else if (mode === "indexer") {
+        await runIndexerCron(this.env);
+      } else if (mode === "both") {
+        await refreshSeededPrices(this.env);
         await runIndexerCron(this.env);
       }
     } catch {

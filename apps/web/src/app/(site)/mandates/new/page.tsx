@@ -12,8 +12,7 @@ import { useTokenState } from "@/lib/hooks";
 import { formatPrice, formatShares } from "@/lib/format";
 import type { CreateMandateInput, Side } from "@/lib/types";
 import { useAuth, RequireAuth } from "@/components/auth";
-import { NonAffiliation, TokenDisclosure } from "@/components/compliance";
-import { Badge, Card, Field, Notice, Spinner } from "@/components/ui";
+import { Badge, Field, Notice, PageHead, Panel, Spinner } from "@/components/ui";
 
 const WAD = 10n ** 18n;
 
@@ -75,21 +74,23 @@ function MandateForm() {
   const tokenBlocked = tokenState.tokenPaused || tokenState.multiplierPending;
 
   const validationError = (() => {
-    if (!chainOk) return "Jaringan salah: hubungkan wallet ke chain 4663.";
-    if (tokenState.isError) return "Gagal membaca status token dari chain.";
-    if (!tokenReady) return tokenState.isLoading ? null : "Multiplier token belum terbaca.";
-    if (tokenBlocked) return "Token sedang di-pause atau ada perubahan multiplier tertunda.";
-    if (qtyRaw === null) return "Ukuran (saham dasar) harus angka positif.";
-    if (targetMicro === null || targetMicro <= 0n) return "Harga target harus angka positif (USDG per saham).";
-    if (reserveMicro === null || reserveMicro <= 0n) return "Batas harga rahasia harus angka positif.";
+    if (!chainOk) return `Wrong network: connect your wallet to chain ${CHAIN_ID}.`;
+    if (tokenState.isError) return "Could not read token state from chain.";
+    if (!tokenReady) return tokenState.isLoading ? null : "Token multiplier not readable.";
+    if (tokenBlocked) return "Token is paused or has a pending multiplier change.";
+    if (qtyRaw === null) return "Size (base shares) must be a positive number.";
+    if (targetMicro === null || targetMicro <= 0n)
+      return "Target price must be positive (USDG per share).";
+    if (reserveMicro === null || reserveMicro <= 0n)
+      return "Secret reserve must be positive.";
     if (!priceOrderOk) {
       return side === "buyer"
-        ? "Untuk pembeli, batas harga rahasia harus ≥ target (kamu tidak mau bayar di atas batas)."
-        : "Untuk penjual, batas harga rahasia harus ≤ target (kamu tidak mau jual di bawah batas).";
+        ? "As a buyer, your reserve must be at least the target. You won't pay above your limit."
+        : "As a seller, your reserve must be at most the target. You won't sell below your limit.";
     }
-    if (!expiryValid) return "Batas waktu harus minimal 60 detik dari sekarang.";
-    if (minFillPct < 1 || minFillPct > 100) return "Minimum fill harus antara 1 dan 100%.";
-    if (style && !premium) return "Gaya negosiasi custom hanya untuk akun premium.";
+    if (!expiryValid) return "Expiry must be at least 60 seconds from now.";
+    if (minFillPct < 1 || minFillPct > 100) return "Minimum fill must be between 1 and 100%.";
+    if (style && !premium) return "Custom negotiation style is a premium feature.";
     return null;
   })();
 
@@ -114,11 +115,16 @@ function MandateForm() {
     });
   };
 
+  const notional =
+    qtyRaw !== null && targetMicro !== null
+      ? (Number(qtyRaw) / 1e18) * (Number(targetMicro) / 1e6) * (Number(tokenState.multiplier ?? 0n) / 1e18)
+      : null;
+
   return (
-    <form className="grid gap-6 lg:grid-cols-[1fr_340px]" onSubmit={submit} noValidate>
-      <div className="space-y-5">
-        <Card title="Detail mandat">
-          <div className="grid gap-4 sm:grid-cols-2">
+    <form onSubmit={submit} noValidate className="tj-split">
+      <div className="tj-stack">
+        <Panel title="Mandate detail" subtitle="Asset, direction, size, limits">
+          <div className="tj-sheetform">
             <Field label="Ticker" htmlFor="ticker" required>
               <select
                 id="ticker"
@@ -134,15 +140,10 @@ function MandateForm() {
               </select>
             </Field>
 
-            <Field label="Arah" required>
-              <div className="flex gap-2" role="radiogroup" aria-label="Arah mandat">
+            <Field label="Direction" required>
+              <div className="tj-radio-row" role="radiogroup" aria-label="Mandate direction">
                 {(["buyer", "seller"] as Side[]).map((s) => (
-                  <label
-                    key={s}
-                    className={`flex-1 cursor-pointer rounded-lg border px-3 py-2 text-center text-sm font-medium ${
-                      side === s ? "border-indigo-400 bg-indigo-500/20 text-indigo-100" : "border-slate-700 text-slate-300"
-                    }`}
-                  >
+                  <label key={s} className="tj-radio" data-on={side === s}>
                     <input
                       type="radio"
                       name="side"
@@ -150,51 +151,55 @@ function MandateForm() {
                       checked={side === s}
                       onChange={() => setSide(s)}
                     />
-                    {s === "buyer" ? "Beli" : "Jual"}
+                    {s === "buyer" ? "Buy" : "Sell"}
                   </label>
                 ))}
               </div>
             </Field>
 
             <Field
-              label="Ukuran (saham dasar)"
+              label="Size (base shares)"
               htmlFor="shares"
-              hint={qtyRaw !== null ? `≈ ${formatShares(qtyRaw)} unit mentah token` : "Masukkan jumlah saham dasar."}
+              hint={
+                qtyRaw !== null
+                  ? `≈ ${formatShares(qtyRaw)} raw token units`
+                  : "Base shares to trade."
+              }
               required
             >
               <input
                 id="shares"
                 className="tj-input"
                 inputMode="decimal"
-                placeholder="contoh: 10"
+                placeholder="e.g. 10"
                 value={shares}
                 onChange={(e) => setShares(e.target.value)}
               />
             </Field>
 
             <Field
-              label="Harga target (USDG per saham)"
+              label="Target price (USDG / share)"
               htmlFor="target"
-              hint={targetMicro !== null ? `= ${formatPrice(targetMicro)} USDG` : "Harga yang kamu incar."}
+              hint={targetMicro !== null ? `= ${formatPrice(targetMicro)} USDG` : "The price you want."}
               required
             >
               <input
                 id="target"
                 className="tj-input"
                 inputMode="decimal"
-                placeholder="contoh: 351.20"
+                placeholder="e.g. 351.20"
                 value={targetPrice}
                 onChange={(e) => setTargetPrice(e.target.value)}
               />
             </Field>
 
             <Field
-              label="Batas harga rahasia (reserve)"
+              label="Secret reserve"
               htmlFor="reserve"
               hint={
                 side === "buyer"
-                  ? "Harga tertinggi yang mau kamu bayar. Tidak pernah dibagikan."
-                  : "Harga terendah yang mau kamu terima. Tidak pernah dibagikan."
+                  ? "Highest price you'll pay. Never shared."
+                  : "Lowest price you'll accept. Never shared."
               }
               required
             >
@@ -202,13 +207,13 @@ function MandateForm() {
                 id="reserve"
                 className="tj-input"
                 inputMode="decimal"
-                placeholder="contoh: 350.00"
+                placeholder="e.g. 350.00"
                 value={reserve}
                 onChange={(e) => setReserve(e.target.value)}
               />
             </Field>
 
-            <Field label="Batas waktu" htmlFor="expiry" required>
+            <Field label="Expiry" htmlFor="expiry" required>
               <input
                 id="expiry"
                 type="datetime-local"
@@ -231,56 +236,56 @@ function MandateForm() {
             </Field>
 
             <Field
-              label="Gaya negosiasi"
+              label="Negotiation style"
               htmlFor="style"
-              hint={premium ? "Gaya saja, bukan model." : "Hanya akun premium."}
+              hint={premium ? "Style only, not a model." : "Premium accounts only."}
             >
               <input
                 id="style"
                 className="tj-input"
-                placeholder={premium ? "contoh: tenang dan tegas" : "premium"}
+                placeholder={premium ? "e.g. calm and firm" : "premium"}
                 value={style}
                 disabled={!premium}
                 onChange={(e) => setStyle(e.target.value)}
               />
             </Field>
           </div>
-        </Card>
+        </Panel>
 
-        <Notice tone="warn" title="Batas harga rahasiamu tidak pernah dibagikan">
+        <Notice tone="warn" title="Your secret reserve is never shared">
           <p>
-            Nilai reserve disimpan terenkripsi dan hanya dibaca kode validator. LLM dan agent lawan tidak
-            pernah melihatnya; halaman ini pun tidak menampilkannya kembali. Operator secara teknis masih
-            bisa membacanya (dicatat sebagai risiko v1).
+            The reserve is stored encrypted and read only by validator code. The LLM and
+            the counterparty agent never see it, and this page will not show it again.
+            Operators can technically read it, recorded as a v1 risk.
           </p>
         </Notice>
 
         {tokenBlocked && (
-          <Notice tone="error" title="Token tidak bisa dinegosiasikan">
+          <Notice tone="bad" title="Token cannot be negotiated">
             <p>
               {tokenState.tokenPaused
-                ? "tokenPaused() = true. Tunggu sampai token di-unpause."
-                : "Ada perubahan uiMultiplier yang tertunda. Tunggu sampai multiplier baru berlaku."}
+                ? "tokenPaused() = true. Wait until the token is unpaused."
+                : "A uiMultiplier change is pending. Wait until the new multiplier applies."}
             </p>
           </Notice>
         )}
 
         {isAnt && (
-          <Notice tone="info" title="Tentang ANT">
+          <Notice tone="info" title="About ANT">
             <p>
-              ANT tidak punya feed Chainlink; harga acuannya dari API harga Robinhood dan umur datanya
-              ditampilkan. Agent rumah tidak menawarkan ANT. Negosiasi ANT berhenti jika perdagangan
-              dihentikan (isTradingHalt) atau data usang.
+              ANT has no Chainlink feed; its reference price comes from the Robinhood price
+              API and its data age is shown. The house desk does not quote ANT. ANT
+              negotiation halts if trading is halted (isTradingHalt) or the data is stale.
             </p>
           </Notice>
         )}
 
         {session && !session.attestedNonUs && (
-          <Notice tone="warn" title="Perlu atestasi wilayah">
+          <Notice tone="warn" title="Region attestation required">
             <p>
-              Kamu harus menyatakan bukan US Person sebelum mandat pertama.{" "}
-              <Link className="underline" href="/settings">
-                Buka Pengaturan
+              You must attest you are not a US Person before your first mandate.{" "}
+              <Link href="/settings" style={{ textDecoration: "underline" }}>
+                Open settings
               </Link>
               .
             </p>
@@ -288,27 +293,44 @@ function MandateForm() {
         )}
       </div>
 
-      <aside className="space-y-4">
-        <Card title="Ringkasan">
-          <dl className="space-y-1 text-sm">
-            <div className="flex justify-between gap-3">
-              <dt className="text-slate-400">Token</dt>
-              <dd className="font-medium">
-                {ticker} {token && <span className="text-slate-500">· {token.priceSource === "chainlink" ? "Chainlink" : "API"}</span>}
+      <aside style={{ display: "grid", gap: "1rem", alignContent: "start" }}>
+        <Panel title="Summary">
+          <dl style={{ margin: 0 }}>
+            <div className="tj-kv">
+              <dt>Token</dt>
+              <dd>
+                {ticker}{" "}
+                {token && (
+                  <span style={{ color: "var(--ink-40)" }}>
+                    · {token.priceSource === "chainlink" ? "Chainlink" : "API"}
+                  </span>
+                )}
               </dd>
             </div>
-            <div className="flex justify-between gap-3">
-              <dt className="text-slate-400">Arah</dt>
-              <dd className="font-medium">{side === "buyer" ? "Beli" : "Jual"}</dd>
+            <div className="tj-kv">
+              <dt>Direction</dt>
+              <dd>{side === "buyer" ? "Buy" : "Sell"}</dd>
             </div>
-            <div className="flex justify-between gap-3">
-              <dt className="text-slate-400">uiMultiplier</dt>
-              <dd className="font-medium">
-                {tokenState.isLoading ? <Spinner label="" /> : tokenState.multiplier !== null ? formatShares(tokenState.multiplier) : "—"}
+            <div className="tj-kv">
+              <dt>uiMultiplier</dt>
+              <dd className="tj-mono">
+                {tokenState.isLoading ? (
+                  <Spinner label="" />
+                ) : tokenState.multiplier !== null ? (
+                  formatShares(tokenState.multiplier)
+                ) : (
+                  "-"
+                )}
               </dd>
             </div>
-            <div className="flex justify-between gap-3">
-              <dt className="text-slate-400">Chain</dt>
+            <div className="tj-kv">
+              <dt>Notional ≈</dt>
+              <dd className="tj-mono">
+                {notional !== null ? `${notional.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDG` : "-"}
+              </dd>
+            </div>
+            <div className="tj-kv">
+              <dt>Chain</dt>
               <dd>
                 <Badge tone={chainOk ? "good" : "bad"}>{chainId}</Badge>
               </dd>
@@ -316,27 +338,29 @@ function MandateForm() {
           </dl>
 
           {validationError && (
-            <p className="mt-3 text-xs text-amber-200">{validationError}</p>
+            <p style={{ margin: "0.6rem 0 0", fontSize: 11, color: "var(--warn)" }}>
+              {validationError}
+            </p>
           )}
 
           <button
             type="submit"
-            className="tj-btn tj-btn-primary mt-4 w-full"
+            className="tj-btn tj-btn--solid tj-btn--block"
+            style={{ marginTop: "0.8rem" }}
             disabled={Boolean(validationError) || create.isPending}
           >
-            {create.isPending ? "Mengirim…" : "Kirim mandat"}
+            {create.isPending ? "Submitting…" : "Submit mandate"}
           </button>
           {create.error && (
-            <p className="mt-2 text-xs text-rose-300">
-              {create.error instanceof Error ? create.error.message : "Gagal mengirim mandat."}
+            <p style={{ margin: "0.5rem 0 0", fontSize: 11, color: "var(--down)" }}>
+              {create.error instanceof Error ? create.error.message : "Could not submit mandate."}
             </p>
           )}
-        </Card>
+        </Panel>
 
-        <div className="space-y-3 text-xs leading-relaxed text-slate-400">
-          <TokenDisclosure />
-          <NonAffiliation />
-        </div>
+        <p style={{ margin: 0, fontSize: 10.5, lineHeight: 1.6, color: "var(--ink-40)" }}>
+          Two agents will bid in a bounded number of rounds. You still approve the result.
+        </p>
       </aside>
     </form>
   );
@@ -344,18 +368,18 @@ function MandateForm() {
 
 export default function NewMandatePage() {
   return (
-    <div className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-50">Form mandat</h1>
-        <p className="max-w-3xl text-slate-300">
-          Tetapkan aset, arah, ukuran, target, batas harga rahasia, batas waktu, dan minimum fill. Dua agent
-          akan menawar dalam ronde terbatas; kamu tetap menyetujui hasilnya.
-        </p>
-      </header>
+    <div>
+      <PageHead
+        label="Trade"
+        title="New mandate"
+        lede="Set the asset, direction, size, target, secret reserve, expiry, and minimum fill. Two agents then negotiate within a bounded number of rounds, and you approve the outcome before anything settles."
+      />
 
-      <RequireAuth reason="Kamu perlu masuk untuk membuat mandat.">
-        <MandateForm />
-      </RequireAuth>
+      <div style={{ marginTop: 26 }}>
+        <RequireAuth reason="Sign in to create a mandate.">
+          <MandateForm />
+        </RequireAuth>
+      </div>
     </div>
   );
 }

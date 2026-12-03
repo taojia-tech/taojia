@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { getNegotiation } from "@/lib/api";
 import { NegotiationPanel } from "@/components/negotiation";
-import { Badge, Card, Notice, Spinner } from "@/components/ui";
+import { Badge, Notice, PageHead, Panel, Spinner } from "@/components/ui";
 
 export default function NegotiationPage() {
   const params = useParams<{ id: string }>();
@@ -19,59 +19,66 @@ export default function NegotiationPage() {
   });
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-50">Negosiasi live</h1>
-          <p className="text-sm text-slate-400">
-            Transkrip agent yang bisa dibaca manusia, garis waktu tawaran, harga acuan beserta umurnya.
-          </p>
-          <p className="tj-mono mt-1 text-xs text-slate-500">id: {id}</p>
-        </div>
-        <div className="flex items-center gap-2">
-          {data && <Badge tone="neutral">{data.ticker}</Badge>}
-          <button type="button" className="tj-btn" onClick={() => void refetch()} disabled={isFetching}>
-            {isFetching ? "Menyegarkan…" : "Segarkan"}
-          </button>
-        </div>
-      </header>
+    <div>
+      <PageHead
+        label="Mandates"
+        title="Negotiation"
+        lede="A human-readable agent transcript, the bid timeline, and the reference price with its data age."
+        actions={
+          <>
+            {data && <Badge tone="solid">{data.ticker}</Badge>}
+            <button type="button" className="tj-btn" onClick={() => void refetch()} disabled={isFetching}>
+              {isFetching ? "Refreshing…" : "Refresh"}
+            </button>
+          </>
+        }
+        aside={
+          <span className="tj-mono" style={{ fontSize: 10, color: "var(--ink-40)" }}>
+            id: {id}
+          </span>
+        }
+      />
 
-      {isLoading && <Spinner label="Memuat negosiasi…" />}
+      <div className="tj-stack" style={{ marginTop: 26 }}>
+        {isLoading && <Spinner label="Loading negotiation…" />}
 
-      {!isLoading && error && (
-        <Notice tone="error" title="Gagal memuat negosiasi">
-          <p>{error instanceof Error ? error.message : "Terjadi kesalahan."}</p>
-          <button type="button" className="tj-btn mt-2" onClick={() => void refetch()}>
-            Coba lagi
-          </button>
-        </Notice>
-      )}
+        {!isLoading && error && (
+          <Notice tone="bad" title="Could not load negotiation">
+            <p>{error instanceof Error ? error.message : "Something went wrong."}</p>
+            <button type="button" className="tj-btn" style={{ marginTop: 8 }} onClick={() => void refetch()}>
+              Retry
+            </button>
+          </Notice>
+        )}
 
-      {data && (
-        <>
-          {(data.status === "awaiting_signatures" || data.status === "settled") && data.dealId && (
-            <Notice tone="success" title="Negosiasi mencapai kesepakatan">
-              <p>
-                Kesepakatan menunggu persetujuanmu.{" "}
-                <Link className="underline" href={`/approval/${data.dealId}`}>
-                  Buka halaman persetujuan
-                </Link>
-                .
-              </p>
-            </Notice>
-          )}
+        {data && (
+          <>
+            {(data.status === "awaiting_signatures" || data.status === "settled") && data.dealId && (
+              <Notice tone="good" title="Negotiation reached a deal">
+                <p>
+                  The deal is waiting for your approval.{" "}
+                  <Link href={`/approval/${data.dealId}`} style={{ textDecoration: "underline" }}>
+                    Open the approval page
+                  </Link>
+                  .
+                </p>
+              </Notice>
+            )}
 
-          {(data.status === "no_deal" || data.status === "failed" || data.status === "cancelled") && (
-            <Notice tone="warn" title="Negosiasi berakhir tanpa deal">
-              <p>Tidak ada deal pada sesi ini. Mandatmu bisa dicocokkan lagi pada ronde berikutnya.</p>
-            </Notice>
-          )}
+            {(data.status === "no_deal" || data.status === "failed" || data.status === "cancelled") && (
+              <Notice tone="warn" title="Negotiation ended without a deal">
+                <p>
+                  No deal this session. Your mandate can be matched again in the next round.
+                </p>
+              </Notice>
+            )}
 
-          <Card>
-            <NegotiationPanel negotiation={data} />
-          </Card>
-        </>
-      )}
+            <Panel>
+              <NegotiationPanel negotiation={data} />
+            </Panel>
+          </>
+        )}
+      </div>
     </div>
   );
 }
