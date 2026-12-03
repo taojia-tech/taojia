@@ -1205,20 +1205,15 @@ function drawTickerCard(canvas: HTMLCanvasElement, card: TickerCard, fontsReady:
   const W = canvas.width;
   const H = canvas.height;
   const ink = "#0b0b0b";
-  const paper = "#ecebe6";
   const display = `${fontsReady ? "DrukMedium, " : ""}"Arial Black", Impact, sans-serif`;
   const REPEATS = 4;
   const UNIT = W / REPEATS;
 
   ctx.clearRect(0, 0, W, H);
-  // Noomo's work decals measure ~70% transparent (minAlpha 0). Paint a frosted,
-  // mostly-transparent band so the refracted glass cylinder reads through it,
-  // while the typography stays fully opaque and legible.
-  ctx.fillStyle = "rgba(236,235,230,0.30)";
-  ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = "rgba(11,11,11,0.32)";
-  ctx.fillRect(0, 0, W, 3);
-  ctx.fillRect(0, H - 3, W, 3);
+  // Verified from Scene14.glb: Noomo's decal artwork is pure black on a ~70%
+  // transparent background (0% white pixels). Keep the band fully transparent
+  // so the refracted glass shows through, and paint only black typography --
+  // no white or frosted fill.
 
   // The front of the cylinder samples u = 0.75, so phase the blocks around it.
   for (let repeat = -1; repeat <= REPEATS; repeat += 1) {
@@ -1263,11 +1258,12 @@ function drawTickerCard(canvas: HTMLCanvasElement, card: TickerCard, fontsReady:
       const bh = 28;
       const bx = x1 - 26 - bw;
       const by = 136;
+      // Black outline only (transparent inside) so the decal stays 0% white.
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bx, by, bw, bh);
       ctx.fillStyle = ink;
-      ctx.fillRect(bx, by, bw, bh);
-      ctx.fillStyle = paper;
       ctx.fillText(card.status, x1 - 37, by + 20);
-      ctx.fillStyle = ink;
     }
   }
   ctx.textAlign = "left";
