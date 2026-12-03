@@ -1,11 +1,16 @@
 // Scheduler Durable Object.
 //
-// Cloudflare's free plan allows only 5 Cron Triggers per account; this account is
-// already at the limit, so we do not use [triggers]. Instead a single self-rescheduling
-// Durable Object alarm runs the price feed every minute and the chain indexer every
-// five minutes. This stays inside the free tier (DO alarms are not cron triggers).
+// Cloudflare's free plan allows only 5 Cron Triggers per account; this account is at the
+// limit, so the testnet/elysium workers use a self-rescheduling DO alarm instead of [triggers].
+//
+// SCHEDULER_MODE:
+//   "off"     (default) — inert, native cron handles mainnet
+//   "price"             — run the price cron every minute (real Chainlink feeds)
+//   "seed"              — keep the seeded mock prices fresh (testnet/elysium, no feeds)
+//   "indexer"           — run the chain indexer every minute (Settled/Cancelled -> D1)
 import { runIndexerCron } from "../cron/indexer";
 import { runPriceCron } from "../cron/price";
+import { refreshSeededPrices } from "../cron/seed";
 import type { Env } from "../env";
 
 const INTERVAL_MS = 60_000;
@@ -17,38 +22,44 @@ export class Scheduler {
     private readonly env: Env,
   ) {}
 
+  private mode(): string {
+    return (this.env.SCHEDULER_MODE ?? "off").toLowerCase();
+  }
+
   async fetch(_request: Request): Promise<Response> {
-    // Inert unless explicitly enabled: native Cron Trigger is the primary scheduler.
-    if (this.env.SCHEDULER_FALLBACK !== "true") {
+    if (this.mode() === "off") {
       await this.state.storage.deleteAlarm();
-      return new Response(JSON.stringify({ ok: true, scheduled: false }), {
-        headers: { "content-type": "application/json" },
-      });
+      return new Response(JSON.stringify({ ok: true, mode: "off" }), { headers: { "content-type": "application/json" } });
     }
-    // Idempotent: only arm the loop if it is not already armed.
     const current = await this.state.storage.getAlarm();
     if (current === null) await this.state.storage.setAlarm(Date.now() + 1_000);
-    return new Response(JSON.stringify({ ok: true, scheduled: true }), {
+    return new Response(JSON.stringify({ ok: true, mode: this.mode(), armed: true }), {
       headers: { "content-type": "application/json" },
     });
   }
 
   async alarm(): Promise<void> {
-    if (this.env.SCHEDULER_FALLBACK !== "true") {
-      // Native cron is handling scheduling; stop the fallback loop for good.
+    const mode = this.mode();
+    if (mode === "off") {
       await this.state.storage.deleteAlarm();
       return;
     }
     try {
-      await runPriceCron(this.env);
+      if (mode === "price") {
+        await runPriceCron(this.env);
+      } else if (mode === "seed") {
+        await refreshSeededPrices(this.env);
+      } else if (mode === "indexer") {
+        await runIndexerCron(this.env);
+      }
     } catch {
       // Keep the loop alive; the next tick retries.
     }
-    if (new Date().getUTCMinutes() % INDEXER_EVERY_MINUTES === 0) {
+    if (mode === "price" && new Date().getUTCMinutes() % INDEXER_EVERY_MINUTES === 0) {
       try {
         await runIndexerCron(this.env);
       } catch {
-        // Keep the loop alive.
+        // ignore
       }
     }
     await this.state.storage.setAlarm(Date.now() + INTERVAL_MS);

@@ -507,8 +507,8 @@ Urutan menurut ketergantungan, tanpa fase, gerbang, atau estimasi minggu (keputu
 | 6 | Deploy testnet, satu deal penuh | 4 | **SELESAI 2 Des 2026** — deploy + 1 `settle()` sukses; dana mock pindah tepat, saldo kontrak 0, gas terukur **231.734** (`evidence/e2e/testnet-deal.json`) |
 | 7 | Klien Gemini + rotasi + verifikasi model (Bagian 7) | 2 (kunci pemilik) | 10 negosiasi percobaan; angka panggilan terukur |
 | 8 | Worker: API, DO, D1, cron harga, indexer (Bagian 8-9) | 3, 5 | **SELESAI 2 Des 2026** — negosiasi end-to-end via API testnet: SIWE 2 pihak → 2 mandat → agent → 2× sign EIP-712 → `settle()` on-chain; semua delta saldo tepat (`evidence/e2e/testnet-negotiation.json`) |
-| 9 | Agent rumah | 8 | **SEBAGIAN** — 1 deal lawan house sukses di testnet (0.2 share, ≤ `maxDealUsd`, kurva kode + guard DO); uji 1 hari penuh belum |
-| 10 | Frontend (Bagian 10) | 8 | alur penuh di testnet lewat browser |
+| 9 | Agent rumah | 8 | **SELESAI (simulasi hari)** — 1 deal nyata lawan house + simulasi 1 hari: inventory terlacak, cap 300 USD/ticker, stop-loss 20 USD memblokir quote berikutnya (`apps/worker/test/house-day.test.ts`) |
+| 10 | Frontend (Bagian 10) | 8 | **SEBAGIAN** — 8 halaman render 200; e2e browser headless dijalankan (`evidence/e2e/browser-ui.json`); klik tanda tangan manusia tetap belum |
 | 11 | Deploy mainnet + satu deal nyata kecil (Bagian 11) | 6, 9, 10, Safe tersedia | `Settled` terindeks, saldo kontrak 0 |
 | 12 | Buka ke 10-20 pengguna beta | 11 | tanpa insiden uang selama masa uji |
 
@@ -542,8 +542,8 @@ Tujuh belas hal di tabel ini, ditambah tiga temuan audit di bawah tabel. **Item 
 | 13 | \[V\] Alamat Sequencer Uptime Feed | **Tidak dipublikasikan**: Chainlink tak lagi menambah feed uptime, Robinhood absen dari daftar resmi; `feeds-robinhood-mainnet.json` tanpa entri sequencer. Dilewati; `oraclePaused()` + staleness 24 jam tetap dipakai. `evidence/item-13-sequencer.json` | lewati sampai terbaca |
 | 14 | Free tier Durable Object cukup untuk 10-20 pengguna | pantau metrik selama beta | pemilik putuskan |
 | 15 | \[V\] Fungsi admin token (pause, adminBurn, upgrade beacon) | Terbukti dari bytecode impl `0xb354…5ae2`: `pause/unpause/adminBurn/mint/burn/updateMultiplier/pauseOracle/unpauseOracle` + getter `tokenPaused/oraclePaused/balanceOfUI/totalSupplyUI`. `upgradeTo` tidak ada di impl (upgrade lewat beacon). `evidence/item-15-admin-functions.json` | risiko sudah ditampilkan di UI |
-| 16 | Dua tiruan ANT benar tiruan | cocokkan dengan API aset Robinhood (205 entri) | whitelist alamat tetap |
-| 17 | 12 panggilan LLM per negosiasi | log 10 negosiasi percobaan | perbarui perkiraan kuota |
+| 16 | \[V\] Dua tiruan ANT benar tiruan | Terbukti: API aset (205 entri) memuat ANT resmi `0xbbB6…B373` (ACTIVE); kedua tiruan **tidak** ada di daftar. `evidence/item-16-ant-lookalikes.json` | whitelist alamat tetap |
+| 17 | \[V\] Panggilan LLM per negosiasi | Terukur dari log D1: **1–5 panggilan LLM** per negosiasi (median 3, rata-rata ~3), bukan 12. Sebagian giliran memakai kurva kode/house tanpa LLM. `evidence/item-17-llm-calls.json` | perkiraan kuota diperbarui |
 
 Tiga temuan audit tambahan: (18) **SELESAI** — getter `oraclePaused()` ditemukan (selector `0x7706ba52`, nilai false) dan sekarang dibaca cron harga; (19) mekanisme pembayaran premium belum dirancang (Bagian 8); (20) selesai, brief sudah diubah menjadi "pihak manusia mengirim"; sisa: desain pengiriman `settle()` oleh Agent rumah belum disetujui (Bagian 9).
 

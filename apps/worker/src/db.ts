@@ -344,7 +344,7 @@ export class Database {
   async markDealSettled(dealId: string, txHash: string, block: number, feeTotal: string | null, settledAt: number): Promise<void> {
     await this.db
       .prepare(
-        "UPDATE deals SET status = 'settled', tx_hash = ?2, block = ?3, fee_total = ?4, settled_at = ?5 WHERE deal_id = ?1",
+        "UPDATE deals SET status = 'settled', tx_hash = ?2, \"block\" = ?3, fee_total = ?4, settled_at = ?5 WHERE deal_id = ?1",
       )
       .bind(dealId, txHash, block, feeTotal, settledAt)
       .run();

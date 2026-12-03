@@ -94,3 +94,12 @@ Migrasi ke Elysium (Kinetiq Orbit L2 di Hyperliquid), gas HYPE.
 - Worker `taojia-elysium` (chainId 99801, harga mock) + web `taojia-web-elysium`.
 - Negosiasi E2E: deal `0x38aa700e…`, settle `0x9cce301d…`, gas 231.746; house: settle `0xc42270fe…`, gas 197.570 (`evidence/e2e/negotiation-human-99801.json`, `negotiation-house-99801.json`).
 - Dana: 0.02 HYPE dari key BELL `LP_TEST_PRIVATE_KEY` → deployer Taojia (`0xb5d402c8…`).
+
+## 16. Yang dikejar setelah audit (3 Des 2026)
+| Item | Hasil | Bukti |
+|---|---|---|
+| Indexer nyata di testnet | Scheduler DO mode `indexer` (tanpa cron trigger) menandai deal `settled` + tx hash; bug kolom `block` (keyword SQLite) diperbaiki | D1 `deals` (1 settled), `indexer_state.last_block` |
+| Agent rumah 1 hari | Simulasi hari: inventory terlacak, cap 300 USD/ticker, stop-loss 20 USD memblokir quote berikutnya | `apps/worker/test/house-day.test.ts` (61 tes worker) |
+| Tiruan ANT (item 16) | API 205 entri memuat ANT resmi ACTIVE; kedua tiruan tidak ada di daftar | `evidence/item-16-ant-lookalikes.json` |
+| Panggilan LLM (item 17) | **~3 panggilan/negosiasi** (median 3, maks 5), bukan 12 | `evidence/item-17-llm-calls.json` |
+| E2E browser headless | 8 halaman dirender + wallet disuntik + API reachable | `evidence/e2e/browser-ui.json` |

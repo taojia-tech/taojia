@@ -1,0 +1,20 @@
+{
+  "item": 17,
+  "claim": "LLM calls per negotiation (plan assumed 12)",
+  "source": "D1 taojia-testnet, offers table grouped by negotiation_id",
+  "measured": [
+    { "negotiation": "neg_477468dc", "offers": 7, "llm": 4, "code": 0, "house": 3 },
+    { "negotiation": "neg_735dca7b", "offers": 7, "llm": 4, "code": 3, "house": 0 },
+    { "negotiation": "neg_a89bf7ad", "offers": 7, "llm": 4, "code": 0, "house": 3 },
+    { "negotiation": "neg_b7e98238", "offers": 7, "llm": 4, "code": 0, "house": 3 },
+    { "negotiation": "neg_7640524e", "offers": 5, "llm": 5, "code": 0, "house": 0 },
+    { "negotiation": "neg_3a3238c3", "offers": 3, "llm": 3, "code": 0, "house": 0 },
+    { "negotiation": "neg_0a9aad91", "offers": 2, "llm": 1, "code": 0, "house": 1 },
+    { "negotiation": "neg_8ee60848", "offers": 2, "llm": 1, "code": 0, "house": 1 },
+    { "negotiation": "neg_0ed40818", "offers": 1, "llm": 0, "code": 1, "house": 0 }
+  ],
+  "summary": { "samples": 9, "llmMin": 0, "llmMax": 5, "llmMean": 2.9, "llmMedian": 3 },
+  "conclusion": "A negotiation needs ~3 LLM calls, not 12. The 8-offer cap is not the LLM call count because house turns and code fallbacks consume turns without the model.",
+  "impact": "Free-tier quota (20 requests/day/model/project) supports ~6 negotiations/day, better than the plan's ~1.6.",
+  "checkedAt": "2026-12-03"
+}

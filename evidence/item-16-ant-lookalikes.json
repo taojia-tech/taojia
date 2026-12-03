@@ -1,0 +1,55 @@
+{
+  "item": 16,
+  "checkedAt": "2026-12-03T01:39:57.748Z",
+  "apiReachable": true,
+  "assetCount": 205,
+  "official": {
+    "address": "0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373",
+    "found": true,
+    "record": {
+      "id": "0x00000000000000000000000000000000c7329b9bb5d442f1b4d30c5fcdee91e5",
+      "tokenSymbol": "ANT",
+      "tokenName": "Anthropic, PBC Class A Common Stock • Robinhood Token",
+      "deployments": [
+        {
+          "contractAddress": "0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373",
+          "chainId": 4663,
+          "networkName": "Robinhood Chain",
+          "transporterEnabled": false,
+          "replicatorEnabled": false
+        }
+      ],
+      "currentMultiplier": "1.000000000000000000",
+      "pendingMultiplier": "",
+      "status": "ASSET_STATUS_ACTIVE",
+      "logoUrl": "https://cdn.robinhood.com/ncw_assets/logos/0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373.png",
+      "tradingCapabilities": {
+        "market": {
+          "whole": "TRADING_STATUS_TRADABLE",
+          "fractional": "TRADING_STATUS_TRADABLE"
+        },
+        "extended": {
+          "whole": "TRADING_STATUS_TRADABLE",
+          "fractional": "TRADING_STATUS_TRADABLE"
+        },
+        "overnight": {
+          "whole": "TRADING_STATUS_TRADABLE",
+          "fractional": "TRADING_STATUS_TRADABLE"
+        }
+      },
+      "tokenDecimals": 18,
+      "isin": "US03703U1079"
+    }
+  },
+  "lookalikes": {
+    "meme": {
+      "address": "0x36c2861a1f94c6f277a388338a4f8a686e0d9b30",
+      "foundInOfficialList": false
+    },
+    "preIpo": {
+      "address": "0x4eb576e9c8a24b5fb11dd8eee5e5e2554ade1cf4",
+      "foundInOfficialList": false
+    }
+  },
+  "verdict": "CONFIRMED: lookalikes are not in the official asset list"
+}

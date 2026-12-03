@@ -10,6 +10,8 @@ export interface Env {
   SCHEDULER: DurableObjectNamespace;
   /** "true" re-enables the Scheduler DO fallback; default false (native cron is primary). */
   SCHEDULER_FALLBACK?: string;
+  /** Scheduler mode: off | price | seed | indexer (see do/scheduler.ts). */
+  SCHEDULER_MODE?: string;
 
   // Non-secret vars
   ENVIRONMENT: string;

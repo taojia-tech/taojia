@@ -21,6 +21,7 @@ GEOFENCE_DISABLED = "true"
 SESSION_TTL_SECONDS = "86400"
 NONCE_TTL_SECONDS = "300"
 SCHEDULER_FALLBACK = "false"
+SCHEDULER_MODE = "indexer"
 # The web testnet origin accepted for SIWE + CORS (update after the web testnet deploy).
 SIWE_DOMAIN = "taojia-web-testnet.asysyifaq25.workers.dev"
 

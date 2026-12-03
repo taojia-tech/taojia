@@ -90,6 +90,9 @@ async function handleFetch(request: Request, env: Env, ctx: ExecutionContext): P
 
     const url = new URL(request.url);
 
+    // Arm the scheduler DO (idempotent). Mode decides what it runs; "off" is inert.
+    ctx.waitUntil(ensureScheduler(env).catch(() => undefined));
+
     const response = await router({ request, env, ctx, url, params: {} });
     return withCors(request, env, response);
   } catch (error) {

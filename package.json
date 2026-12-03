@@ -31,6 +31,7 @@
   },
   "devDependencies": {
     "@foundry-rs/forge-win32-amd64": "1.7.1",
+    "playwright": "^1.65.2",
     "viem": "2.57.11"
   }
 }
