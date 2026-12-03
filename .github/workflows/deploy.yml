@@ -47,8 +47,11 @@ jobs:
         run: pnpm worker:test && pnpm worker:typecheck
       - name: Web types
         run: pnpm web:typecheck
+      - uses: foundry-rs/foundry-toolchain@v1
       - name: Contract build and tests
-        run: pnpm contracts:build && pnpm contracts:test
+        # Use the toolchain's Linux forge directly; the repo's Windows-only
+        # @foundry-rs/forge-win32-amd64 devDependency cannot run on CI.
+        run: forge build && forge test
 
   deploy:
     needs: verify
