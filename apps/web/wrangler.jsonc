@@ -5,7 +5,7 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "vars": {
-    "NEXT_PUBLIC_API_BASE": "https://taojia.asysyifaq25.workers.dev",
+    "NEXT_PUBLIC_API_BASE": "https://api.taojia.asifaq.com",
     "NEXT_PUBLIC_CHAIN_ID": "46630",
     "NEXT_PUBLIC_RPC_URL": "https://rpc.testnet.chain.robinhood.com",
     "NEXT_PUBLIC_USDG_ADDRESS": "0x86d3d67889905aebc137c758cdf8474a8546f636",

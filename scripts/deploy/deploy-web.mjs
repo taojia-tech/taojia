@@ -10,7 +10,7 @@ const web = join(ROOT, "apps", "web");
 const tokenConfig = JSON.parse(readFileSync(join(ROOT, "config", "chain.json"), "utf8"));
 const tokens = tokenConfig.tokens.map(({ ticker, address, feed, priceSource }) => ({ ticker, address, feed, priceSource }));
 const values = {
-  NEXT_PUBLIC_API_BASE: process.env.TAOJIA_API_URL || "https://taojia.asysyifaq25.workers.dev",
+  NEXT_PUBLIC_API_BASE: process.env.TAOJIA_API_URL || "https://api.taojia.asifaq.com",
   NEXT_PUBLIC_CHAIN_ID: String(tokenConfig.chain.chainId),
   NEXT_PUBLIC_RPC_URL: tokenConfig.chain.rpcUrl,
   NEXT_PUBLIC_USDG_ADDRESS: tokenConfig.contracts.usdg.address,

@@ -110,7 +110,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          NEXT_PUBLIC_API_BASE: https://taojia.asysyifaq25.workers.dev
+          NEXT_PUBLIC_API_BASE: https://api.taojia.asifaq.com
           NEXT_PUBLIC_CHAIN_ID: ${{ steps.active.outputs.chain }}
           NEXT_PUBLIC_RPC_URL: ${{ steps.active.outputs.rpc }}
           NEXT_PUBLIC_USDG_ADDRESS: ${{ steps.active.outputs.usdg }}
