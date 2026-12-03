@@ -1788,7 +1788,7 @@ html.labs-html {
   color: #000;
   display: inline-block;
   font-family: Poppins, "Century Gothic", "Avenir Next", "Segoe UI", Arial, sans-serif;
-  font-size: 56px;
+  font-size: 58px;
   font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 1;
@@ -1796,7 +1796,8 @@ html.labs-html {
 }
 
 .transition-component .wrapper .tj-logo--xl {
-  font-size: 13vw;
+  font-size: 17vw;
+  line-height: 0.56;
   width: auto;
 }
 
