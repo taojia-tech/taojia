@@ -1848,3 +1848,27 @@ header .header .mobile-menu .bottom .fineprint {
   text-align: left;
   white-space: nowrap;
 }
+
+/* Tailwind Preflight (from the app's globals.css) adds `img{display:block;
+   vertical-align:middle}`, which the Nuxt original never had. That pushed the
+   preloader's "ME IN ->" arrow and the customizer pattern icons onto their own
+   line. Restore the inline flow the ported stylesheet expects. */
+.home-preloader .text-2 p img.arrow,
+.social-links-global .ar-mode img.pattern {
+  display: inline;
+  vertical-align: baseline;
+}
+
+/* Navbar CTA into the app, mirroring Noomo's outbound item in the same slot.
+   Direct-child selector keeps it off the mobile-menu links. */
+header .header .right-menu > a.nav-app {
+  background: #000;
+  border-radius: 999px;
+  color: #fff;
+  margin-left: 18px;
+  padding: 7px 14px;
+  transition: opacity 0.3s ease-in-out;
+}
+header .header .right-menu > a.nav-app:hover {
+  opacity: 0.7;
+}

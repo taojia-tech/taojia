@@ -441,6 +441,7 @@ export function OverlayChrome() {
             <a href="/mandates">[<span>Mandates</span>]</a>
             <a href="/history">[<span>History</span>]</a>
             <a href="/house">[<span>Agent</span>]</a>
+            <a href="/mandates" className="nav-app">Launch app</a>
             <button
               type="button"
               className={`menu-switch${mobileMenuOpen ? " active" : ""}`}
@@ -468,6 +469,9 @@ export function OverlayChrome() {
                 </span>
                 <span>
                   <a href="/house">[<span>Agent</span>]</a>
+                </span>
+                <span>
+                  <a href="/mandates" className="nav-app">[<span>Launch app</span>]</a>
                 </span>
               </div>
               <div className="bottom">
