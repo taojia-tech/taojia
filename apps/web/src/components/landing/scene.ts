@@ -254,12 +254,12 @@ export class LabsScene {
       samples: 4,
     }) as unknown as TransmissionMaterial;
     material.reflectivity = 0.01;
-    material.chromaticAberration = 0.005;
+    material.chromaticAberration = 0.02;
     material.anisotropy = 0.16;
     material.anisotropicBlur = 15;
     material.attenuationDistance = 2;
     material.side = THREE.DoubleSide;
-    material.temporalDistortion = 0.1;
+    material.temporalDistortion = 0.3;
     material.thickness = 0.08;
     material.buffer = this.rtWorks.texture;
     return material;
@@ -1137,9 +1137,6 @@ export class LabsScene {
         material.map = texture;
         material.color.set(0xffffff);
         material.transparent = true;
-        // Let the refracted glass read through the card so the cylinder keeps
-        // Noomo's glassmorphism instead of looking like flat paper.
-        material.opacity = 0.82;
         material.needsUpdate = true;
         // Noomo spins the artwork by scrolling the decal map's UVs 0 -> 2PI
         // over 120s (linear, infinite). Recreate that rotation for the tickers.
@@ -1214,13 +1211,14 @@ function drawTickerCard(canvas: HTMLCanvasElement, card: TickerCard, fontsReady:
   const UNIT = W / REPEATS;
 
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = paper;
+  // Noomo's work decals measure ~70% transparent (minAlpha 0). Paint a frosted,
+  // mostly-transparent band so the refracted glass cylinder reads through it,
+  // while the typography stays fully opaque and legible.
+  ctx.fillStyle = "rgba(236,235,230,0.30)";
   ctx.fillRect(0, 0, W, H);
-
-  // label edges
-  ctx.fillStyle = ink;
-  ctx.fillRect(0, 0, W, 5);
-  ctx.fillRect(0, H - 5, W, 5);
+  ctx.fillStyle = "rgba(11,11,11,0.32)";
+  ctx.fillRect(0, 0, W, 3);
+  ctx.fillRect(0, H - 3, W, 3);
 
   // The front of the cylinder samples u = 0.75, so phase the blocks around it.
   for (let repeat = -1; repeat <= REPEATS; repeat += 1) {
