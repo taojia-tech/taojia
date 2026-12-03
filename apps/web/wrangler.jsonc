@@ -4,6 +4,14 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "vars": {
+    "NEXT_PUBLIC_API_BASE": "https://taojia.asysyifaq25.workers.dev",
+    "NEXT_PUBLIC_CHAIN_ID": "46630",
+    "NEXT_PUBLIC_RPC_URL": "https://rpc.testnet.chain.robinhood.com",
+    "NEXT_PUBLIC_USDG_ADDRESS": "0x86d3d67889905aebc137c758cdf8474a8546f636",
+    "NEXT_PUBLIC_REGISTRY": "0xe628ebc6180e136e36d812575f2ffc46e2ccffdd",
+    "NEXT_PUBLIC_TOKENS_JSON": "[{\"ticker\":\"AAPL\",\"address\":\"0x2340cd1f0ff26e2fe57f56ad5950fb1f8226d9c7\",\"feed\":null,\"priceSource\":\"mock\"},{\"ticker\":\"NVDA\",\"address\":\"0xbe1f62a5a6431ab83010864c4b2678c6db6e9561\",\"feed\":null,\"priceSource\":\"mock\"},{\"ticker\":\"TSLA\",\"address\":\"0x647ac2185ec752d2f3c78725503cc155d55c1ea4\",\"feed\":null,\"priceSource\":\"mock\"},{\"ticker\":\"SPY\",\"address\":\"0xb84a7885b5ca05a669c22014a70f32cce0fb137b\",\"feed\":null,\"priceSource\":\"mock\"},{\"ticker\":\"QQQ\",\"address\":\"0xac9c02675f79608a15cfbd8a2bc7e3060406c66f\",\"feed\":null,\"priceSource\":\"mock\"},{\"ticker\":\"MSFT\",\"address\":\"0xbf7c0359acbd74314f370331b12eb1463667040d\",\"feed\":null,\"priceSource\":\"mock\"},{\"ticker\":\"GOOGL\",\"address\":\"0x5ea5691b4ecea791a1b990acaae0f4e4f99663ce\",\"feed\":null,\"priceSource\":\"mock\"},{\"ticker\":\"AMZN\",\"address\":\"0xe0a921134855498c7b48eaf15f593b839e6bc8c8\",\"feed\":null,\"priceSource\":\"mock\"},{\"ticker\":\"META\",\"address\":\"0x4a970e1de855a00f89912dbd4b28c1ff9b80752a\",\"feed\":null,\"priceSource\":\"mock\"},{\"ticker\":\"SPCX\",\"address\":\"0x57298e7af5bf4a6bd3cca285aa949046630b0e5a\",\"feed\":null,\"priceSource\":\"mock\"},{\"ticker\":\"ANT\",\"address\":\"0xa9ecd587027139c4b5b09b05810a5b4b058153ec\",\"feed\":null,\"priceSource\":\"mock\"}]"
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"

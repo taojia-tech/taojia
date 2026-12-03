@@ -31,6 +31,9 @@ coverage/
 Thumbs.db
 *.log
 
+# agent skill workspace
+.superpowers/
+
 # foundry dry-run staging
 evidence/deploy/.dryrun-*/
 # forge broadcast runs (tx logs); keep evidence/deploy/*.json as the durable record

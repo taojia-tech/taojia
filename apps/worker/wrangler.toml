@@ -1,6 +1,6 @@
-# Taojia Cloudflare Worker (Plan section 8).
-# Secret VALUES never live here. Only secret NAMES are documented, in .dev.vars.example.
-# Set real values with: wrangler secret put <NAME>
+# Canonical Taojia API Worker. Active chain is selected by this one config.
+# Current active target: Robinhood Chain testnet (46630). To migrate to mainnet later,
+# owner changes these vars + active config/chain.json + settlement address explicitly.
 
 name = "taojia"
 main = "src/index.ts"
@@ -15,29 +15,27 @@ workers_dev = true
 # ---------------------------------------------------------------------------
 [vars]
 ENVIRONMENT = "development"
-CHAIN_ID = "4663"
+CHAIN_ID = "46630"
 CHAIN_NAME = "Robinhood Chain"
-RPC_URL = "https://rpc.mainnet.chain.robinhood.com"
-# Deployed TaojiaSettlement proxy (UUPS). Placeholder until step 4 of the runbook.
-SETTLEMENT_ADDRESS = "0x00000000000000000000000000000000000000AA"
+RPC_URL = "https://rpc.testnet.chain.robinhood.com"
+SETTLEMENT_ADDRESS = "0xe628ebc6180e136e36d812575f2ffc46e2ccffdd"
 GEMINI_MODEL = "gemini-4-hydrogen"
 GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
-# Geo-block: unknown CF-IPCountry is blocked unless this is "true" (local dev only).
-GEOFENCE_ALLOW_UNKNOWN = "false"
-# Native cron is primary; the Scheduler DO fallback stays inert unless set to "true".
+GEOFENCE_ALLOW_UNKNOWN = "true"
+GEOFENCE_DISABLED = "true"
 SCHEDULER_FALLBACK = "false"
+SCHEDULER_MODE = "both"
 SESSION_TTL_SECONDS = "86400"
 NONCE_TTL_SECONDS = "300"
-# Optional: the web app origin accepted for SIWE + CORS (e.g. "https://app.example").
 SIWE_DOMAIN = "taojia-web.asysyifaq25.workers.dev"
 
 # ---------------------------------------------------------------------------
-# D1 database (users, mandates, negotiations, offers, deals, prices, indexer_state)
+# D1 for the active RH test deployment. Preserve the retired mainnet D1 as backup.
 # ---------------------------------------------------------------------------
 [[d1_databases]]
 binding = "DB"
-database_name = "taojia"
-database_id = "4f4ca95c-6557-42e3-904c-714aa5cd67e7"
+database_name = "taojia-testnet"
+database_id = "9708146c-ddf8-417b-899e-6fe72fc20c55"
 migrations_dir = "migrations"
 
 # ---------------------------------------------------------------------------
@@ -67,14 +65,8 @@ new_sqlite_classes = ["MandateBook", "Negotiation", "House"]
 tag = "v2"
 new_sqlite_classes = ["Scheduler"]
 
-# ---------------------------------------------------------------------------
-# Native Cron Trigger. A Workers Free slot was freed by merging keuangan-bot's
-# two crons into one ("0 0,16 * * *"). "* * * * *" runs the price feed every
-# minute and the chain indexer every five minutes (see handleScheduled).
-# The Scheduler Durable Object remains in the code as an inert fallback.
-# ---------------------------------------------------------------------------
-[triggers]
-crons = ["* * * * *"]
+# No Cron Trigger: the account is at its 5-trigger free-tier cap.
+# SCHEDULER_MODE=both refreshes seeded prices + runs the chain indexer via one DO alarm.
 
 [observability]
 enabled = true

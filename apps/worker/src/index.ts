@@ -3,7 +3,7 @@
 // Responsibilities: HTTP API routing, SIWE auth, edge geo-block, D1 access, and the
 // two cron handlers. Durable Objects are exported alongside; the platform never holds
 // user keys and never pays gas.
-import { GEO_BLOCKED } from "./config";
+import { GEO_BLOCKED, TOKENS } from "./config";
 import type { Env } from "./env";
 import { ApiError, forbidden, serverError } from "./lib/errors";
 import { geoDecision } from "./lib/geo";
@@ -103,8 +103,11 @@ async function handleFetch(request: Request, env: Env, ctx: ExecutionContext): P
 }
 
 async function handleScheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
-  // Single native cron "* * * * *": price feed every minute, chain indexer every 5 minutes.
-  ctx.waitUntil(runPriceCron(env));
+  // Active config decides the price source. Mock-only chains must never call
+  // the Chainlink price cron (that would overwrite seeded mock prices with nulls).
+  const hasLiveFeeds = TOKENS.some((token) => token.feed !== null);
+  if (hasLiveFeeds) ctx.waitUntil(runPriceCron(env));
+  else ctx.waitUntil(import("./cron/seed").then(({ refreshSeededPrices }) => refreshSeededPrices(env)));
   const minute = new Date(controller.scheduledTime).getUTCMinutes();
   if (minute % 5 === 0) ctx.waitUntil(runIndexerCron(env));
 }

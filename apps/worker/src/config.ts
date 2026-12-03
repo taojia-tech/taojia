@@ -18,10 +18,9 @@ export interface TokenEntry {
 interface ChainConfig {
   chain: {
     name: string;
-    mainnetChainId: number;
-    testnetChainId: number;
+    chainId: number;
     nativeCurrency: string;
-    rpc: { mainnet: string; testnet: string };
+    rpcUrl: string;
   };
   contracts: {
     usdg: { address: Address; decimals: number };
@@ -104,7 +103,7 @@ export const ALLOWED_TOKEN_ADDRESS_SET: ReadonlySet<string> = new Set(
   ALLOWED_TOKEN_ADDRESSES,
 );
 
-export const CHAIN_ID = chain.chain.mainnetChainId;
+export const CHAIN_ID = chain.chain.chainId;
 export const MULTICALL3: Address = chain.contracts.multicall3.address;
 export const USDG: Address = chain.contracts.usdg.address;
 export const USDG_DECIMALS = chain.contracts.usdg.decimals;

@@ -8,7 +8,7 @@ import { getCode, ethCall } from "./lib/rpc.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const cfg = JSON.parse(readFileSync(join(ROOT, "config", "chain.json"), "utf8"));
-const url = process.env.TAOJIA_RPC_MAINNET || cfg.chain.rpc.mainnet;
+const url = process.env.TAOJIA_RPC || cfg.chain.rpcUrl;
 const SEL = { decimals: "0x313ce567", uiMultiplier: "0xa60bf13d", newUIMultiplier: "0xdc767007", tokenPaused: "0x86c75e74" };
 
 const failures = [];

@@ -37,7 +37,9 @@ const isMainnet = chainArg === "mainnet";
 const envFile = process.env.TAOJIA_ENV_FILE || join(ROOT, "contracts", ".env");
 const env = loadEnvFile({ filePath: envFile });
 const cfg = JSON.parse(await readFile(new URL("config/chain.json", ROOT_URL), "utf8"));
-const chainId = isMainnet ? cfg.chain.mainnetChainId : cfg.chain.testnetChainId;
+const activeChainId = Number(cfg.chain.chainId ?? cfg.chain.mainnetChainId ?? cfg.chain.testnetChainId);
+const requestedChainId = isMainnet ? Number(env.RH_MAINNET_CHAIN_ID ?? 4663) : Number(env.RH_TESTNET_CHAIN_ID ?? 46630);
+const chainId = requestedChainId;
 
 const rpcUrl = isMainnet ? env.RH_MAINNET_RPC_PRIMARY : env.RH_TESTNET_RPC_PRIMARY;
 const privateKey = isMainnet
@@ -57,6 +59,7 @@ function fail(messages) {
 
 if (!skipPreflight) {
   const problems = [];
+  if (requestedChainId !== activeChainId) problems.push(`requested chain ${requestedChainId} is not the active configured chain (${activeChainId}); update config/chain.json explicitly before deploying`);
   if (!rpcUrl) problems.push(`missing ${isMainnet ? "RH_MAINNET_RPC_PRIMARY" : "RH_TESTNET_RPC_PRIMARY"}`);
   if (!privateKey) problems.push("missing DEPLOYER_PRIVATE_KEY (or RH_*_DEPLOYER_PRIVATE_KEY)");
   if (!treasury) problems.push(isMainnet ? "missing TAOJIA_TREASURY" : "missing TAOJIA_TESTNET_TREASURY");
