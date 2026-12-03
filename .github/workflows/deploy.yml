@@ -116,7 +116,9 @@ jobs:
           NEXT_PUBLIC_USDG_ADDRESS: ${{ steps.active.outputs.usdg }}
           NEXT_PUBLIC_REGISTRY: ${{ steps.active.outputs.settlement }}
           NEXT_PUBLIC_TOKENS_JSON: ${{ steps.active.outputs.tokens }}
-        run: pnpm exec opennextjs-cloudflare deploy --config wrangler.jsonc
+        run: |
+          pnpm exec opennextjs-cloudflare build
+          pnpm exec wrangler deploy --config wrangler.jsonc
       - name: Smoke test canonical API and web
         if: steps.cloudflare.outputs.ready == 'true'
         shell: bash
