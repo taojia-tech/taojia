@@ -1,0 +1,8 @@
+{
+  "checkedAt": "2026-12-04T13:45:50.200Z",
+  "negotiationId": "neg_bc99609c019225f1e1010f1bec66e568",
+  "dealId": "0xca899aa4a2d87b3af598927e674142449cf6079022447ae352e9561c03ffd3a8",
+  "buyer": "0xc97ADA1cB279724dA61BF51419CD1F8E34145D39",
+  "seller": "0xF52AB895cC2a40c816909cE2FC3Fdea2Fe6b9d04",
+  "status": "ready-for-ui-settlement"
+}

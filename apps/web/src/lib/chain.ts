@@ -14,7 +14,7 @@ export const CHAIN_ID = Number(process.env.NEXT_PUBLIC_CHAIN_ID ?? 4663);
 const IS_TESTNET = CHAIN_ID === 46630;
 
 const DEFAULT_RPC = IS_TESTNET
-  ? "https://rpc.testnet.chain.robinhood.com"
+  ? "https://robinhood-sepolia-rpc.publicnode.com"
   : "https://rpc.mainnet.chain.robinhood.com";
 const DEFAULT_EXPLORER = IS_TESTNET
   ? "https://explorer.testnet.chain.robinhood.com"

@@ -124,9 +124,8 @@ export function WalletButton({ compact = false }: { compact?: boolean } = {}) {
   }, [pickerOpen]);
 
   const available = useMemo(() => {
-    const named = connectors.filter((c) => c.id !== "injected");
     const seen = new Set<string>();
-    return named.filter((c) => {
+    return connectors.filter((c) => {
       const key = `${c.id}:${c.name}`.toLowerCase();
       if (seen.has(key)) return false;
       seen.add(key);

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { formatPrice, formatShares, formatUsdg } from "../src/lib/format";
+import { decimalPriceToMicro, formatPrice, formatShares, formatUsdg } from "../src/lib/format";
 
 describe("format helpers", () => {
   test("formatPrice accepts base units and already-decimal strings", () => {
@@ -15,6 +15,13 @@ describe("format helpers", () => {
 
   test("formatUsdg and formatShares keep base-unit behaviour", () => {
     expect(formatUsdg(100_000_000n, 2)).toBe("100");
+    expect(formatUsdg(null)).toBe("-");
     expect(formatShares(10n ** 18n)).toBe("1");
+  });
+
+  test("converts API decimal prices to six-decimal USDG base units", () => {
+    expect(decimalPriceToMicro("351.46")).toBe(351_460_000n);
+    expect(decimalPriceToMicro("0.000001")).toBe(1n);
+    expect(decimalPriceToMicro("not-a-price")).toBeNull();
   });
 });

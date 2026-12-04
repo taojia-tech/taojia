@@ -141,6 +141,8 @@ export function matchQueue(mandates) {
     const sells = group.filter((m) => m.side === "seller");
     for (const b of buys) {
       for (const s of sells) {
+        // A single wallet cannot be both counterparties to an OTC deal.
+        if (b.owner && s.owner && b.owner.toLowerCase() === s.owner.toLowerCase()) continue;
         const buyerReserve = BigInt(b.reserveMicro);
         const sellerReserve = BigInt(s.reserveMicro);
         if (buyerReserve < sellerReserve) continue; // no price overlap

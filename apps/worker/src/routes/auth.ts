@@ -1,5 +1,5 @@
 // SIWE auth routes: POST /auth/nonce, POST /auth/verify.
-import { CHAIN_ID, FREE_ACTIVE_MANDATES } from "../config";
+import { CHAIN_ID, FREE_ACTIVE_MANDATES, PREMIUM_ACTIVE_MANDATES } from "../config";
 import { database } from "../db";
 import type { Address, Env } from "../env";
 import { badRequest, unauthorized } from "../lib/errors";
@@ -28,16 +28,19 @@ function expectedDomains(env: Env, request: Request): string[] {
 async function sessionPayload(env: Env, address: Address) {
   const db = database(env.DB);
   const user = await db.getUser(address);
-  const activeMandates = await db.countActiveMandates(address);
+  const activeMandates = await db.countActiveMandates(address, Math.floor(Date.now() / 1000));
+  const subscription = await db.getActiveSubscription(address, Math.floor(Date.now() / 1000));
+  const tier = subscription ? "premium" : "free";
   return {
     address,
-    tier: "free" as const,
+    tier,
+    tierExpiresAt: subscription ? new Date(subscription.expires_at * 1000).toISOString() : null,
     attestedNonUs: user?.attested_non_us === 1,
     attestedAt: user?.attested_at ? new Date(user.attested_at * 1000).toISOString() : null,
     country: null,
     blocked: false,
     activeMandates,
-    activeMandateLimit: FREE_ACTIVE_MANDATES,
+    activeMandateLimit: tier === "premium" ? PREMIUM_ACTIVE_MANDATES : FREE_ACTIVE_MANDATES,
   };
 }
 

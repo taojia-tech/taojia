@@ -4,7 +4,7 @@
 /** Worker API base URL, without a trailing slash. Empty means "not configured". */
 export const API_BASE = (process.env.NEXT_PUBLIC_API_BASE ?? "").replace(/\/+$/, "");
 
-/** Robinhood Chain id. v1 is fixed at 4663. */
+/** Robinhood Chain id; testnet builds override the 4663 mainnet default. */
 export const PUBLIC_CHAIN_ID = Number(process.env.NEXT_PUBLIC_CHAIN_ID ?? 4663);
 
 /** TaojiaSettlement proxy address (EIP-712 verifyingContract), set per deployment. */

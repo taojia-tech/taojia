@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { POLICY } from "../src/config";
-import { houseDecision, type HouseQuoteInput } from "../src/lib/house";
+import { houseDecision, type HouseQuoteInput, valueHouseInventoryUsd } from "../src/lib/house";
 
 const REF_MICRO = 300_000_000n; // 300.00 USDG per raw share
 
@@ -14,7 +14,7 @@ function input(overrides: Partial<HouseQuoteInput> = {}): HouseQuoteInput {
     tokenPaused: false,
     multiplierPending: false,
     marketOpen: true,
-    inventoryUsd: 0,
+    inventoryUsd: 100,
     dailyPnlUsd: 0,
     dealNotionalUsd: 50,
     ...overrides,
@@ -22,6 +22,11 @@ function input(overrides: Partial<HouseQuoteInput> = {}): HouseQuoteInput {
 }
 
 describe("house agent quote bounds", () => {
+  it("values the visible house inventory from exact on-chain units", () => {
+    expect(valueHouseInventoryUsd(2_000_000_000_000_000_000n, 351_460_000n)).toBe(702.92);
+    expect(valueHouseInventoryUsd(0n, 351_460_000n)).toBe(0);
+  });
+
   it("quotes above the reserve when selling and below when buying", () => {
     const sell = houseDecision(input({ houseSide: "seller" }), POLICY);
     const buy = houseDecision(input({ houseSide: "buyer" }), POLICY);
@@ -85,6 +90,10 @@ describe("house agent refusal rules", () => {
     ).toEqual({ ok: false, code: "InventoryLimit" });
     // A seller reduces inventory, so the cap does not apply.
     expect(houseDecision(input({ houseSide: "seller", inventoryUsd: 10_000 }), POLICY).ok).toBe(true);
+    expect(houseDecision(input({ houseSide: "seller", inventoryUsd: 49, dealNotionalUsd: 50 }), POLICY)).toEqual({
+      ok: false,
+      code: "InsufficientInventory",
+    });
   });
 
   it("honours the daily stop-loss", () => {

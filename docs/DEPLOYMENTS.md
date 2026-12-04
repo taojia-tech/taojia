@@ -17,9 +17,13 @@ Kontrak deploy tetap **manual**; kode (Worker + web) deploy otomatis dari push k
 | Admin | testnetDeployer (`0xc97ADA1cB279724dA61BF51419CD1F8E34145D39`); allowlist 11/11 |
 | Harga | di-seed ke D1 (`source=mock`); tidak ada Chainlink di jaringan ini |
 | Secrets Worker | SESSION_SECRET, RESERVE_ENC_KEY, HOUSE_PRIVATE_KEY, GEMINI_KEYS ✅ |
+| RPC testnet | `https://robinhood-sepolia-rpc.publicnode.com` (61 kontrak/token checks pass) |
+| Latest Worker version | `0fbf057a-b879-4d0d-899d-da94f0beb5fd` |
+| Latest web version | `9788c78b-d86f-4f4d-bd5d-57ec7dad3bf7` |
 
 Manifest otoritatif: `evidence/deploy/testnet-46630-settlement.json`.
 Wallet & langkah operator: `docs/RUNBOOK.md`.
+E2E live browser and settlement proof: `docs/VERIFICATION.md` §17.
 
 ## Deploy
 

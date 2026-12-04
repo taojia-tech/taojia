@@ -1,12 +1,22 @@
 "use client";
 
-import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
-import { useAccount, useChainId, useDisconnect, useSwitchChain } from "wagmi";
-import { CHAIN_ID } from "@/lib/chain";
+import { useEffect, useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useAccount, useChainId, useDisconnect, usePublicClient, useSwitchChain, useWalletClient } from "wagmi";
+import { CHAIN_ID, USDG_ADDRESS } from "@/lib/chain";
+import { activatePremium, getTierInfo } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { useAuth, RequireAuth } from "@/components/auth";
 import { Badge, KeyValue, Notice, PageHead, Panel, Spinner } from "@/components/ui";
+import type { Hex } from "viem";
+
+const USDG_TRANSFER_ABI = [{
+  type: "function",
+  name: "transfer",
+  stateMutability: "nonpayable",
+  inputs: [{ name: "to", type: "address" }, { name: "value", type: "uint256" }],
+  outputs: [{ name: "", type: "bool" }],
+}] as const;
 
 /** Blocked at the edge (Plan section 8). IP block is weak (VPN); attestation is also required. */
 const BLOCKED_REGIONS = ["US", "CA", "GB", "CH", "CU", "BY", "IR", "KP", "RU", "SY", "UA", "SS", "SD", "MM", "VE"];
@@ -17,12 +27,40 @@ function SettingsBody() {
   const chainId = useChainId();
   const { switchChain, isPending: switching } = useSwitchChain();
   const { disconnect } = useDisconnect();
+  const { data: walletClient } = useWalletClient();
+  const publicClient = usePublicClient();
   const [attestError, setAttestError] = useState<string | null>(null);
+  const [pendingPaymentHash, setPendingPaymentHash] = useState<Hex | null>(null);
+  useEffect(() => {
+    setPendingPaymentHash(window.localStorage.getItem("taojia-premium-payment") as Hex | null);
+  }, []);
 
   const attestMutation = useMutation({
     mutationFn: attest,
     onError: (error) =>
       setAttestError(error instanceof Error ? error.message : "Could not save attestation."),
+  });
+  const tierInfo = useQuery({ queryKey: ["tier-info"], queryFn: getTierInfo });
+  const premiumMutation = useMutation({
+    mutationFn: async () => {
+      if (!address || !walletClient || !publicClient || !tierInfo.data) throw new Error("Wallet, RPC, or tier configuration is unavailable.");
+      if (chainId !== CHAIN_ID) throw new Error(`Switch to chain ${CHAIN_ID} before paying.`);
+      if (address.toLowerCase() !== session?.address.toLowerCase()) throw new Error("The connected wallet must match the signed-in session.");
+      const hash = pendingPaymentHash ?? await walletClient.writeContract({
+          address: USDG_ADDRESS,
+          abi: USDG_TRANSFER_ABI,
+          functionName: "transfer",
+          args: [tierInfo.data.treasury, BigInt(tierInfo.data.amount)],
+        });
+      setPendingPaymentHash(hash);
+      window.localStorage.setItem("taojia-premium-payment", hash);
+      await publicClient.waitForTransactionReceipt({ hash });
+      await activatePremium(hash);
+      await refresh();
+      window.localStorage.removeItem("taojia-premium-payment");
+      setPendingPaymentHash(null);
+      return hash;
+    },
   });
 
   if (!session) {
@@ -78,14 +116,33 @@ function SettingsBody() {
           <KeyValue label="Active mandates">
             {session.activeMandates} / {session.activeMandateLimit}
           </KeyValue>
-          <KeyValue label="Premium activation">10 USDG / 30 days (initial price)</KeyValue>
+          <KeyValue label="Premium activation">{tierInfo.data ? `${tierInfo.data.priceUsdg} USDG / ${tierInfo.data.periodDays} days` : "Loading…"}</KeyValue>
+          {premium && session.tierExpiresAt && <KeyValue label="Premium through">{formatDate(session.tierExpiresAt)}</KeyValue>}
         </dl>
         {!premium && (
           <div style={{ marginTop: "0.8rem" }}>
-            <Notice tone="info">
-              <p>Payment and premium activation are not designed yet. Contact the operator for beta access.</p>
-            </Notice>
+            <p style={{ margin: "0 0 0.7rem", fontSize: 11, color: "var(--ink-55)" }}>
+              Pay from this wallet to the on-chain settlement treasury. Your wallet signs and sends the USDG transfer; the Worker verifies its receipt before activating the tier.
+            </p>
+            <p className="tj-mono" style={{ overflowWrap: "anywhere", fontSize: 9, color: "var(--ink-40)" }}>
+              Treasury: {tierInfo.data?.treasury ?? "Loading…"}
+            </p>
+            <button
+              type="button"
+              className="tj-btn tj-btn--solid"
+              disabled={premiumMutation.isPending || !tierInfo.data || !walletClient || !address || address.toLowerCase() !== session.address.toLowerCase() || chainId !== CHAIN_ID}
+              onClick={() => premiumMutation.mutate()}
+            >
+              {premiumMutation.isPending ? (pendingPaymentHash ? "Verifying payment…" : "Waiting for transfer…") : pendingPaymentHash ? "Retry premium activation" : `Pay ${tierInfo.data?.priceUsdg ?? "—"} USDG and activate`}
+            </button>
+            {tierInfo.isError && <Notice tone="bad" title="Tier price unavailable"><p>{tierInfo.error.message}</p></Notice>}
+            {premiumMutation.error && <Notice tone="bad" title="Premium activation failed"><p>{premiumMutation.error.message}</p></Notice>}
           </div>
+        )}
+        {premiumMutation.data && (
+          <Notice tone="good" title="Premium active">
+            <p>Payment confirmed: <span className="tj-mono">{premiumMutation.data}</span></p>
+          </Notice>
         )}
       </Panel>
 
@@ -175,7 +232,7 @@ export default function SettingsPage() {
       <PageHead
         label="Account"
         title="Settings"
-        lede="Wallet, tier, region attestation, and the list of blocked regions. Nothing here touches your funds. It only describes the session you are in."
+        lede="Wallet, tier, region attestation, and the list of blocked regions. Premium activation is an on-chain USDG transfer from your connected wallet."
       />
 
       <div style={{ marginTop: 26 }}>

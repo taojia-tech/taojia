@@ -1,13 +1,18 @@
 {
-  "checkedAt": "2026-12-03T03:25:16.812Z",
-  "web": "https://taojia-web-testnet.asysyifaq25.workers.dev",
-  "api": "https://taojia-testnet.asysyifaq25.workers.dev",
-  "wallet": "0xc97ADA1cB279724dA61BF51419CD1F8E34145D39",
+  "checkedAt": "2026-12-04T15:04:08.788Z",
+  "web": "https://taojia.asifaq.com",
+  "api": "https://api.taojia.asifaq.com",
+  "wallet": "0xF52AB895cC2a40c816909cE2FC3Fdea2Fe6b9d04",
   "steps": [
     {
       "name": "home loads",
       "ok": true,
-      "detail": "1346 chars"
+      "detail": "1309 chars"
+    },
+    {
+      "name": "testnet and mock disclosure",
+      "ok": true,
+      "detail": "deployment banner is visible on the landing page"
     },
     {
       "name": "no client-side crash",
@@ -26,7 +31,40 @@
       "ok": true
     },
     {
-      "name": "wallet connect clicked",
+      "name": "test wallet connected",
+      "ok": true
+    },
+    {
+      "name": "SIWE session established",
+      "ok": true,
+      "detail": "Worker session=true; wallet shown in settings=false; [{\"path\":\"/auth/session\",\"status\":401,\"message\":\"sign in with Ethereum first\"},{\"path\":\"/auth/session\",\"status\":401,\"message\":\"sign in with Ethereum first\"},{\"path\":\"/auth/nonce\",\"status\":200,\"message\":null},{\"path\":\"/auth/verify\",\"status\":200,\"message\":null},{\"path\":\"/auth/session\",\"status\":200,\"message\":null},{\"path\":\"/auth/session\",\"status\":200,\"message\":null}]"
+    },
+    {
+      "name": "approval page loaded",
+      "ok": true,
+      "detail": "d by Robinhood Assets (Jersey) Limited, not shares or equity, and carry no ownership, dividend, or voting rights. The issuer may pause a token, burn it, or change its multiplier at any time; settlement fails if that happens.\n\nNot financial, investment, or legal advice. Reference prices are indicative and may be stale. Every settlement is signed by you and verifiable on-chain.\n\n© 2026 TAOJIA\nLANDING\nEXPLORER\nCHAIN 46630\nINDEX\nMANDATES\nNEW MANDATE\nHISTORY\nHOUSE AGENT\nSETTINGS\n1/20 OPEN\n0XF52A…9D04"
+    },
+    {
+      "name": "approval package and on-chain guards",
+      "ok": true,
+      "detail": "settled package confirmed"
+    },
+    {
+      "name": "approval settlement confirmation rendered",
+      "ok": true,
+      "detail": "indexed Settled state shown"
+    },
+    {
+      "name": "settled deal hides expired guard warnings",
+      "ok": true
+    },
+    {
+      "name": "settlement confirmation clears fixed rail",
+      "ok": true,
+      "detail": "{\"fits\":true,\"noticeBottom\":626.65625,\"railTop\":946}"
+    },
+    {
+      "name": "premium account state rendered",
       "ok": true
     },
     {
@@ -38,12 +76,122 @@
       "ok": true
     },
     {
-      "name": "API reachable from browser",
-      "ok": true
+      "name": "API health or expected geo-block",
+      "ok": true,
+      "detail": "HTTP 200; healthy"
+    },
+    {
+      "name": "desktop /",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "desktop /mandates",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "desktop /mandates/new",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "house on-chain inventory rendered",
+      "ok": true,
+      "detail": "AAPL\t$350,335.33\t996.8"
+    },
+    {
+      "name": "desktop /house",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "desktop /history",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "desktop /settings",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "desktop /labs",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "mobile /mandates fits",
+      "ok": true,
+      "detail": "390px viewport / 390px content"
+    },
+    {
+      "name": "mobile /mandates/new fits",
+      "ok": true,
+      "detail": "390px viewport / 390px content"
+    },
+    {
+      "name": "mobile /house fits",
+      "ok": true,
+      "detail": "390px viewport / 390px content"
+    },
+    {
+      "name": "mobile /history fits",
+      "ok": true,
+      "detail": "390px viewport / 390px content"
+    },
+    {
+      "name": "mobile /settings fits",
+      "ok": true,
+      "detail": "390px viewport / 390px content"
     }
   ],
-  "passed": 9,
-  "total": 9,
+  "passed": 30,
+  "total": 30,
+  "authResponses": [
+    {
+      "path": "/auth/session",
+      "status": 401,
+      "message": "sign in with Ethereum first"
+    },
+    {
+      "path": "/auth/session",
+      "status": 401,
+      "message": "sign in with Ethereum first"
+    },
+    {
+      "path": "/auth/nonce",
+      "status": 200,
+      "message": null
+    },
+    {
+      "path": "/auth/verify",
+      "status": 200,
+      "message": null
+    },
+    {
+      "path": "/auth/session",
+      "status": 200,
+      "message": null
+    },
+    {
+      "path": "/auth/session",
+      "status": 200,
+      "message": null
+    },
+    {
+      "path": "/auth/session",
+      "status": 200,
+      "message": null
+    },
+    {
+      "path": "/auth/session",
+      "status": 200,
+      "message": null
+    }
+  ],
+  "premiumResponses": [],
+  "rpcProxyRequests": 16,
   "consoleErrors": [
     "Failed to load resource: the server responded with a status of 401 ()",
     "Failed to load resource: the server responded with a status of 401 ()"

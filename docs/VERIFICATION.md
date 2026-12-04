@@ -11,7 +11,7 @@ Setiap klaim harus punya bukti. Ini indeks bukti yang tersimpan di repo.
 | 4 | Safe & CREATE2 di 4663 | Safe v1.3.0/v1.4.1 + factory + CREATE2 ada | `evidence/item-04-safe-create2.json` |
 | 5 | RPC testnet 46630 | chainId 46630, gas 0.01 gwei | `evidence/item-05-testnet-rpc.json` |
 
-Konfigurasi vs chain: `evidence/check-config.json` (63 cek).
+Konfigurasi vs chain: `evidence/check-config.json` (61 cek; Robinhood Sepolia RPC aktif).
 
 ## 2. Test vektor EIP-712
 `evidence/deal-vectors.json` — 5 digest; diuji silang di JS (`packages/protocol/test`) **dan** di Solidity (`contracts/test/DealVectors.t.sol`).
@@ -19,10 +19,10 @@ Konfigurasi vs chain: `evidence/check-config.json` (63 cek).
 ## 3. Tes per lapisan
 | Lapisan | Perintah | Hasil |
 |---|---|---|
-| protocol + engine + env-loader | `pnpm test` | 18 lolos |
+| protocol + engine + env-loader | `pnpm test` | 19 lolos |
 | contracts | `pnpm contracts:test` | **61 lolos** (coverage `TaojiaSettlement`: 100% baris / 89.5% cabang) |
-| worker | `pnpm worker:test` | **52 lolos** + `tsc` bersih |
-| web | `pnpm web:typecheck` / build | bersih |
+| worker | `pnpm worker:test` | **77 lolos** + `tsc` bersih |
+| web | `pnpm web:test`, `pnpm web:typecheck`, production build | **5 lolos**, typecheck/build bersih |
 | gate | `pnpm check` | secrets + syntax hijau |
 
 ## 4. Deploy testnet
@@ -43,9 +43,10 @@ Bukti: `evidence/e2e/testnet-deal.json`.
 - Worker: `/health` ok, `/tokens` → chainId 46630, 11 token, harga mock (AAPL 351.46), `/house` ok, `/auth/nonce` ok.
 - Web: `/`, `/mandates`, `/labs` → 200; marker testnet (46630/alamat mock) ter-bake; CORS+credentials dari origin web lolos.
 
-## 7. Yang belum dibuktikan (jujur)
-- Alur UI penuh (sign EIP-712 + kirim `settle()` dari wallet) belum diotomatisasi — butuh wallet manusia.
-- Item 6 (harga feed ÷ multiplier vs pasar), item 10 (gas mainnet), item 11 (upgrade UUPS di chain), item 12 (permit/3009 mainnet), item 13/18/19/20 masih terbuka sesuai Plan §13.
+## 7. Batas pengujian
+- Alur UI settlement sudah dibuktikan dengan injected test wallet di §17; ini bukan pengujian wallet ekstensi pengguna sungguhan.
+- Mock prices/tokens hanya membuktikan jalur testnet; tidak membuktikan feed pasar atau harga mainnet.
+- Gas, USDG, permit/EIP-3009, issuer tokens, dan geofence mainnet belum dibuktikan; mainnet tetap fase terpisah.
 
 ## 8. Gemini (item 7/8)
 - `GET /v1beta/models` dengan 2 key berhasil; **`gemini-4-hydrogen` ada** dan mendukung `generateContent`.
@@ -102,4 +103,14 @@ Migrasi ke Elysium (Kinetiq Orbit L2 di Hyperliquid), gas HYPE.
 | Agent rumah 1 hari | Simulasi hari: inventory terlacak, cap 300 USD/ticker, stop-loss 20 USD memblokir quote berikutnya | `apps/worker/test/house-day.test.ts` (61 tes worker) |
 | Tiruan ANT (item 16) | API 205 entri memuat ANT resmi ACTIVE; kedua tiruan tidak ada di daftar | `evidence/item-16-ant-lookalikes.json` |
 | Panggilan LLM (item 17) | **~3 panggilan/negosiasi** (median 3, maks 5), bukan 12 | `evidence/item-17-llm-calls.json` |
-| E2E browser headless | 8 halaman dirender + wallet disuntik + API reachable | `evidence/e2e/browser-ui.json` |
+| E2E browser headless | 30/30 langkah, wallet disuntik, API/RPC reachable | `evidence/e2e/browser-ui.json` |
+
+## 17. Finalisasi live testnet (4 Des 2026)
+- Web production: `https://taojia.asifaq.com`; API: `https://api.taojia.asifaq.com`; Robinhood Chain testnet **46630**.
+- Cloudflare versions: Worker `0fbf057a-b879-4d0d-899d-da94f0beb5fd`; web `9788c78b-d86f-4f4d-bd5d-57ec7dad3bf7`.
+- Live browser E2E **30/30**: landing/testnet disclosure, ticker + mandate UI, injected wallet connect + SIWE, approval package, indexed settlement, stale guard suppression, confirmation/rail spacing, premium, actual house AAPL inventory rendered, history, all desktop routes HTTP 200 and five mobile routes at 390 px without horizontal overflow. Evidence: `evidence/e2e/browser-ui.json` and screenshots under `evidence/e2e/`.
+- UI-originated `settle()` confirmed onchain: deal `0xc181194b3aeff434317e7dcbf9ac187d4d8c3d551e60e575079450dca6a8924c`, tx `0xc42eff691392abc5f42ca74ff4c826fa2bd273a89d37a558d56e064ee661282a`, block `160961090`, gas `197558`. Buyer paid `351.463906` USDG, seller received `350.411094`, treasury received `1.052812`, buyer received 1 AAPL mock token; Worker D1 indexer recorded the same tx/status. Evidence: `evidence/e2e/approval-ui-settlement-46630.json`.
+- Live `/health`, `/tokens`, `/house`, `/tiers` returned 200; `/tokens` reports 11 mock tickers and fresh mock prices. `/house` reads 10 allowed tickers' actual `balanceOfUI` holdings from chain (ANT excluded) and labels the inventory source onchain; quote risk remains capped at $300/ticker and $100/deal. Evidence: `evidence/e2e/house-transparency-46630.json`. CORS/auth and premium limits were exercised by browser E2E.
+- Official public testnet RPC failed from the deploy/check runner. Testnet config now uses `https://robinhood-sepolia-rpc.publicnode.com`; `pnpm check:config` passed all 61 code/decimals/multiplier/pause checks there, and browser E2E passed without RPC override. Mainnet RPC config was not changed.
+- Final `pnpm check:all`: protocol/engine 19, contracts 61 (including invariant runs), Worker 77, web 5, secrets/syntax and both TypeScript checks all pass. `pnpm check:config`: 61 onchain checks pass.
+- No mainnet deployments, secrets, transactions, or configuration changes were made.

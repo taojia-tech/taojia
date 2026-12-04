@@ -199,12 +199,13 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: 0 clamp(14px, 3vw, 44px);
+  padding: 0 clamp(14px, 3vw, 44px) calc(var(--rail) + 24px);
   animation: tj-sheet-in 0.42s var(--ease) both;
 }
 
 .tj-sheet main {
   flex: 1;
+  min-width: 0;
 }
 
 .tj-foot {
@@ -522,6 +523,8 @@
 }
 
 .tj-scroll {
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -1105,6 +1108,12 @@
 .tj-stack {
   display: grid;
   gap: 22px;
+  min-width: 0;
+}
+
+.tj-stack > *,
+.tj-grid-2 > * {
+  min-width: 0;
 }
 
 .tj-grid-2 {

@@ -121,6 +121,7 @@ export function checkDeal(raw: RawDeal, options: { now: number; settlement: Hex;
       seller: deal.seller,
       rawAmount: deal.rawAmount,
       multiplier: deal.multiplier,
+      priceUsdg: deal.priceUsdg,
       deadline: deal.deadline,
       usdgAmount: deal.usdgAmount,
       feeBpsEach: deal.feeBpsEach,

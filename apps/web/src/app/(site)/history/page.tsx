@@ -12,7 +12,7 @@ function partyLabel(address: string, isHouse: boolean): string {
 }
 
 function HistoryRow({ deal }: { deal: HistoryDeal }) {
-  const url = explorerTxUrl(deal.txHash);
+  const url = deal.txHash ? explorerTxUrl(deal.txHash) : null;
   return (
     <tr>
       <th scope="row">
@@ -85,6 +85,7 @@ export default function HistoryPage() {
     }
   }, 0);
   const fees = deals.reduce((sum, d) => {
+    if (d.feeTotal === null) return sum;
     try {
       return sum + Number(BigInt(d.feeTotal)) / 1e6;
     } catch {

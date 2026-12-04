@@ -31,9 +31,13 @@ const ticker = "AAPL";
 
 /** Replays the House DO state machine (do/house.ts handleFill) for one trading day. */
 function runDay(steps: Step[]): { state: HouseState; log: DayRow[] } {
-  const state: HouseState = { inventory: {}, dailyPnlUsd: 0, stopped: false, stoppedReason: null };
+  const state: HouseState = { inventory: { [ticker]: policy.house.maxInventoryUsdPerTicker }, dailyPnlUsd: 0, stopped: false, stoppedReason: null };
   const log: DayRow[] = [];
   for (const [i, step] of steps.entries()) {
+    if (state.stopped) {
+      log.push({ i, refused: state.stoppedReason ?? "Stopped" });
+      continue;
+    }
     const decision = houseDecision(
       {
         ticker,
@@ -64,7 +68,7 @@ function runDay(steps: Step[]): { state: HouseState; log: DayRow[] } {
 }
 
 test("house quotes are on the correct side of the reserve", () => {
-  const seller = houseDecision({ ticker, houseSide: "seller", refMicro: ref, refAgeSec: 60, marketOpen: true, dealNotionalUsd: 70 }, policy);
+  const seller = houseDecision({ ticker, houseSide: "seller", refMicro: ref, refAgeSec: 60, marketOpen: true, inventoryUsd: 100, dealNotionalUsd: 70 }, policy);
   expect(seller.ok).toBe(true);
   if (seller.ok) {
     expect(seller.quoteMicro).toBeGreaterThan(seller.reserveMicro);
@@ -76,11 +80,11 @@ test("house quotes are on the correct side of the reserve", () => {
 });
 
 test("house refuses oversized deals, stale prices, closed market and ANT", () => {
-  expect(houseDecision({ ticker, houseSide: "seller", refMicro: ref, refAgeSec: 60, marketOpen: true, dealNotionalUsd: 500 }, policy)).toMatchObject({ ok: false, code: "DealTooLarge" });
-  expect(houseDecision({ ticker, houseSide: "seller", refMicro: ref, refAgeSec: 90_000, marketOpen: true, dealNotionalUsd: 70 }, policy)).toMatchObject({ ok: false, code: "StalePrice" });
-  expect(houseDecision({ ticker, houseSide: "seller", refMicro: ref, refAgeSec: 60, marketOpen: false, dealNotionalUsd: 70 }, policy)).toMatchObject({ ok: false, code: "MarketClosed" });
+  expect(houseDecision({ ticker, houseSide: "seller", refMicro: ref, refAgeSec: 60, inventoryUsd: 100, marketOpen: true, dealNotionalUsd: 500 }, policy)).toMatchObject({ ok: false, code: "DealTooLarge" });
+  expect(houseDecision({ ticker, houseSide: "seller", refMicro: ref, refAgeSec: 90_000, inventoryUsd: 100, marketOpen: true, dealNotionalUsd: 70 }, policy)).toMatchObject({ ok: false, code: "StalePrice" });
+  expect(houseDecision({ ticker, houseSide: "seller", refMicro: ref, refAgeSec: 60, inventoryUsd: 100, marketOpen: false, dealNotionalUsd: 70 }, policy)).toMatchObject({ ok: false, code: "MarketClosed" });
   expect(houseDecision({ ticker: "ANT", houseSide: "seller", refMicro: ref, refAgeSec: 60, marketOpen: true, dealNotionalUsd: 70 }, policy)).toMatchObject({ ok: false, code: "HouseDoesNotQuoteTicker" });
-  expect(houseDecision({ ticker, houseSide: "seller", refMicro: ref, refAgeSec: 60, marketOpen: true, dealNotionalUsd: 70, tokenPaused: true }, policy)).toMatchObject({ ok: false, code: "TokenPaused" });
+  expect(houseDecision({ ticker, houseSide: "seller", refMicro: ref, refAgeSec: 60, inventoryUsd: 100, marketOpen: true, dealNotionalUsd: 70, tokenPaused: true }, policy)).toMatchObject({ ok: false, code: "TokenPaused" });
 });
 
 test("one trading day: inventory tracked, limits respected, stop-loss trips and blocks further quotes", () => {

@@ -65,6 +65,7 @@ export declare function solvePrice(input: { buyerMicro: bigint; sellerMicro: big
 
 export interface MatchMandate {
   id: string;
+  owner?: string;
   side: NegotiationSide;
   ticker: string;
   qtyRaw: bigint;

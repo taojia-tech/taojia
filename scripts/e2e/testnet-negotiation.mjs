@@ -10,7 +10,7 @@ import { TAOJIA_SETTLEMENT_ABI } from "../../packages/protocol/src/abi.mjs";
 import { DEAL_TYPES } from "../../packages/protocol/src/deal.mjs";
 import { loadEnvFile } from "../deploy/env-loader.mjs";
 
-const API = process.env.TAOJIA_API || "https://taojia-testnet.asysyifaq25.workers.dev";
+const API = process.env.TAOJIA_API || "https://api.taojia.asifaq.com";
 const API_HOST = new URL(API).host;
 const RPC = process.env.TAOJIA_RPC || "https://rpc.testnet.chain.robinhood.com";
 const CHAIN_ID = Number(process.env.TAOJIA_CHAIN_ID || 46630);
@@ -160,14 +160,9 @@ const deal = {
 };
 const domain = { name: "TaojiaSettlement", version: "1", chainId: CHAIN_ID, verifyingContract: settlement };
 
-// 5. sign the Deal via the API (both parties)
+// 5. Sign the Deal and the token payment authorizations for both parties.
 const buyerSig = await buyer.signTypedData({ domain, types: DEAL_TYPES, primaryType: "Deal", message: deal });
 const sellerSig = await seller.signTypedData({ domain, types: DEAL_TYPES, primaryType: "Deal", message: deal });
-const signB = await api(`/negotiations/${negotiationId}/sign`, { method: "POST", cookie: buyerCookie, body: { role: "buyer", deal_signature: buyerSig } });
-const signS = await api(`/negotiations/${negotiationId}/sign`, { method: "POST", cookie: sellerCookie, body: { role: "seller", deal_signature: sellerSig } });
-console.log("sign buyer:", signB.status, "sign seller:", signS.status);
-
-// 6. settle on-chain (buyer sends; platform pays no gas)
 const feeEach = (deal.usdgAmount * BigInt(deal.feeBpsEach)) / 10_000n;
 const stockName = await pub.readContract({ address: stock, abi: erc20, functionName: "name" });
 const usdgName = await pub.readContract({ address: usdg, abi: erc20, functionName: "name" });
@@ -192,6 +187,45 @@ const authSig = await buyer.signTypedData({
   primaryType: "ReceiveWithAuthorization",
   message: { from: buyer.address, to: settlement, value: deal.usdgAmount + feeEach, validAfter: 0n, validBefore: deal.deadline, nonce: authNonce },
 });
+const { v: permitV, r: permitR, s: permitS } = splitSig(permitSig);
+const { v: authV, r: authR, s: authS } = splitSig(authSig);
+const signB = await api(`/negotiations/${negotiationId}/sign`, {
+  method: "POST",
+  cookie: buyerCookie,
+  body: {
+    role: "buyer",
+    deal_signature: buyerSig,
+    payment: { kind: "eip3009", value: { validAfter: "0", validBefore: deal.deadline.toString(), nonce: authNonce, v: authV, r: authR, s: authS } },
+  },
+});
+const signS = await api(`/negotiations/${negotiationId}/sign`, {
+  method: "POST",
+  cookie: sellerCookie,
+  body: {
+    role: "seller",
+    deal_signature: sellerSig,
+    payment: { kind: "permit", value: { deadline: deal.deadline.toString(), v: permitV, r: permitR, s: permitS } },
+  },
+});
+console.log("sign buyer:", signB.status, "sign seller:", signS.status);
+if (signB.status !== 200 || signS.status !== 200) throw new Error("deal/payment signature submission failed");
+
+if (process.argv.includes("--prepare-ui")) {
+  mkdirSync("evidence/e2e", { recursive: true });
+  const path = `evidence/e2e/approval-ui-${deal.dealId}.json`;
+  writeFileSync(path, JSON.stringify({
+    checkedAt: new Date().toISOString(),
+    negotiationId,
+    dealId: deal.dealId,
+    buyer: buyer.address,
+    seller: seller.address,
+    status: "ready-for-ui-settlement",
+  }, null, 2));
+  console.log(`READY FOR UI SETTLEMENT: ${deal.dealId}`);
+  process.exit(0);
+}
+
+// 6. settle on-chain (buyer sends; platform pays no gas)
 
 const before = {
   buyerUsdg: await bal(usdg, buyer.address), sellerUsdg: await bal(usdg, seller.address), treasuryUsdg: await bal(usdg, treasury),
@@ -200,8 +234,8 @@ const before = {
 const wallet = createWalletClient({ chain, transport: http(), account: buyer });
 const hash = await wallet.writeContract({
   address: settlement, abi: TAOJIA_SETTLEMENT_ABI, functionName: "settle",
-  args: [deal, buyerSig, sellerSig, { deadline: deal.deadline, ...splitSig(permitSig) },
-    { validAfter: 0n, validBefore: deal.deadline, nonce: authNonce, ...splitSig(authSig) }],
+  args: [deal, buyerSig, sellerSig, { deadline: deal.deadline, v: permitV, r: permitR, s: permitS },
+    { validAfter: 0n, validBefore: deal.deadline, nonce: authNonce, v: authV, r: authR, s: authS }],
 });
 console.log("settle sent:", hash);
 const rc = await pub.waitForTransactionReceipt({ hash });

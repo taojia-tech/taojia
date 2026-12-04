@@ -8,17 +8,20 @@ import { DEAL_TYPES, buildDomain } from "@taojia/protocol";
 import { badRequest, conflict, forbidden, notFound } from "../lib/errors";
 import { json, route, sleep } from "../lib/http";
 import { requireAddress } from "../lib/session";
+import { houseAddress } from "../lib/house-wallet";
 import { checksumAddress, readJson, signRequest } from "../lib/validation";
 
 const TERMINAL_STATUSES = new Set(["awaiting_signatures", "awaiting_settlement", "settled", "failed", "cancelled"]);
 const SSE_MAX_MS = 25_000;
 const SSE_POLL_MS = 1_500;
 
-function toPublicNegotiation(row: NegotiationRow): Record<string, unknown> {
+function toPublicNegotiation(row: NegotiationRow, house: string | null): Record<string, unknown> {
   return {
     id: row.id,
     buyer: row.buyer,
     seller: row.seller,
+    buyerIsHouse: house !== null && row.buyer.toLowerCase() === house,
+    sellerIsHouse: house !== null && row.seller.toLowerCase() === house,
     ticker: row.ticker,
     status: row.status,
     lastPrice: row.last_price,
@@ -75,7 +78,7 @@ export const negotiationRoutes = [
     const offers = await db.listOffers(id);
     return json({
       ok: true,
-      negotiation: toPublicNegotiation(negotiation),
+      negotiation: toPublicNegotiation(negotiation, houseAddress(env)?.toLowerCase() ?? null),
       offers: offers.map(toPublicOffer),
     });
   }),
@@ -94,6 +97,9 @@ export const negotiationRoutes = [
 
     const deal = await db.getDealByNegotiation(id);
     if (!deal) throw conflict("NoDeal", "negotiation has not produced a deal yet");
+    if (deal.status !== "awaiting_signatures" && deal.status !== "awaiting_settlement") {
+      throw conflict("DealNotSignable", `deal is ${deal.status}`);
+    }
 
     const buyer = negotiation.buyer.toLowerCase();
     const seller = negotiation.seller.toLowerCase();
@@ -124,7 +130,12 @@ export const negotiationRoutes = [
     }
 
     const updated = (await db.getDeal(deal.deal_id)) ?? deal;
-    const bothSigned = Boolean(updated.buyer_sig) && Boolean(updated.seller_sig);
+    const house = houseAddress(env)?.toLowerCase() ?? null;
+    const houseIsBuyer = house !== null && buyer === house;
+    const houseIsSeller = house !== null && seller === house;
+    const buyerSigned = Boolean(updated.buyer_sig) || (houseIsBuyer && Boolean(updated.house_sig));
+    const sellerSigned = Boolean(updated.seller_sig) || (houseIsSeller && Boolean(updated.house_sig));
+    const bothSigned = buyerSigned && sellerSigned;
     if (bothSigned) {
       await db.setDealStatus(deal.deal_id, "awaiting_settlement");
       await db.updateNegotiation(id, { status: "awaiting_settlement" });
@@ -135,8 +146,8 @@ export const negotiationRoutes = [
       dealId: deal.deal_id,
       status: bothSigned ? "awaiting_settlement" : "awaiting_signatures",
       missing: {
-        buyer: !updated.buyer_sig,
-        seller: !updated.seller_sig,
+        buyer: !buyerSigned,
+        seller: !sellerSigned,
       },
     });
   }),
@@ -174,7 +185,7 @@ function sseStream(env: Env, negotiationId: string): Response {
             send("offers", offers.map(toPublicOffer));
             lastTurn = offers.length - 1;
           }
-          send("status", toPublicNegotiation(negotiation));
+          send("status", toPublicNegotiation(negotiation, houseAddress(env)?.toLowerCase() ?? null));
           if (TERMINAL_STATUSES.has(negotiation.status)) break;
           await sleep(SSE_POLL_MS);
         }

@@ -7,6 +7,8 @@ import type { Env } from "../env";
 import { decryptReserve } from "../lib/crypto";
 import { json } from "../lib/http";
 import { newNegotiationId } from "../lib/ids";
+import { afterMandateFill, afterNegotiationFailure } from "../lib/mandate-state";
+import { isHouseAddress } from "../lib/house-wallet";
 
 type QueueRow = {
   id: string;
@@ -63,6 +65,8 @@ export class MandateBook implements DurableObject {
     if (request.method !== "POST") return json({ ok: false, error: "MethodNotAllowed" }, { status: 405 });
     try {
       if (path === "/add") return await this.handleAdd((await request.json()) as AddPayload);
+      if (path === "/reopen") return await this.handleReopen((await request.json()) as { negotiationId: string });
+      if (path === "/settled") return await this.handleSettled((await request.json()) as { negotiationId: string; fillRaw: string });
       if (path === "/remove") {
         const body = (await request.json()) as { id: string };
         return await this.handleRemove(body.id);
@@ -103,6 +107,52 @@ export class MandateBook implements DurableObject {
     return json({ ok: true, id });
   }
 
+  private async handleReopen(payload: { negotiationId: string }): Promise<Response> {
+    const db = database(this.env.DB);
+    const negotiation = await db.getNegotiation(payload.negotiationId);
+    if (!negotiation) return json({ ok: false, error: "NegotiationNotFound" }, { status: 404 });
+    const now = Math.floor(Date.now() / 1000);
+    for (const id of [negotiation.buyer_mandate, negotiation.seller_mandate]) {
+      if (!id) continue;
+      const row = await db.getMandate(id);
+      if (!row || row.negotiation_id !== negotiation.id) continue;
+      const status = isHouseAddress(this.env, row.owner) ? "cancelled" : afterNegotiationFailure(row, now);
+      await db.updateMandateStatus(id, status, status === "open" ? null : undefined);
+      this.ctx.storage.sql.exec("UPDATE queue SET status = ?2 WHERE id = ?1", id, status);
+    }
+    await this.drainMatches();
+    return json({ ok: true });
+  }
+
+  private async handleSettled(payload: { negotiationId: string; fillRaw: string }): Promise<Response> {
+    const db = database(this.env.DB);
+    const negotiation = await db.getNegotiation(payload.negotiationId);
+    if (!negotiation) return json({ ok: false, error: "NegotiationNotFound" }, { status: 404 });
+    const fillRaw = BigInt(payload.fillRaw);
+    const now = Math.floor(Date.now() / 1000);
+    for (const id of [negotiation.buyer_mandate, negotiation.seller_mandate]) {
+      if (!id) continue;
+      const row = await db.getMandate(id);
+      if (!row || row.negotiation_id !== negotiation.id) continue;
+      if (isHouseAddress(this.env, row.owner)) {
+        await db.updateMandateStatus(id, "filled");
+        this.ctx.storage.sql.exec("UPDATE queue SET status = 'filled' WHERE id = ?1", id);
+        continue;
+      }
+      const result = afterMandateFill(row, fillRaw, now);
+      if (result.requeue) await db.updateMandateQuantity(id, result.qtyRaw);
+      await db.updateMandateStatus(id, result.status, result.requeue ? null : undefined);
+      this.ctx.storage.sql.exec(
+        "UPDATE queue SET qty_raw = ?2, status = ?3 WHERE id = ?1",
+        id,
+        result.qtyRaw,
+        result.status,
+      );
+    }
+    await this.drainMatches();
+    return json({ ok: true });
+  }
+
   /** Repeatedly match open mandates until no valid pair remains. */
   private async drainMatches(): Promise<Array<{ negotiationId: string }>> {
     const created: Array<{ negotiationId: string }> = [];
@@ -122,6 +172,11 @@ export class MandateBook implements DurableObject {
       .exec<QueueRow>("SELECT * FROM queue WHERE status = 'open' ORDER BY created_at ASC")
       .toArray();
     const now = Math.floor(Date.now() / 1000);
+    for (const row of rows) {
+      if (row.expires_at === null || row.expires_at > now) continue;
+      this.ctx.storage.sql.exec("UPDATE queue SET status = 'expired' WHERE id = ?1", row.id);
+      await database(this.env.DB).updateMandateStatus(row.id, "expired");
+    }
     const usable = rows.filter((row) => row.expires_at === null || row.expires_at > now);
     if (usable.length < 2) return null;
 
@@ -132,6 +187,7 @@ export class MandateBook implements DurableObject {
       const reserveMicro = BigInt(plaintext);
       mandates.push({
         id: row.id,
+        owner: row.owner,
         side: row.side as "buyer" | "seller",
         ticker: row.ticker,
         qtyRaw: BigInt(row.qty_raw),
@@ -176,7 +232,7 @@ export class MandateBook implements DurableObject {
     await db.insertNegotiation(row);
 
     const stub = this.env.NEGOTIATION.get(this.env.NEGOTIATION.idFromName(negotiationId));
-    await stub.fetch("https://negotiation/start", {
+    const response = await stub.fetch("https://negotiation/start", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
@@ -186,6 +242,14 @@ export class MandateBook implements DurableObject {
         fillRaw: best.fillRaw.toString(),
       }),
     });
+    if (!response.ok) {
+      for (const id of [buyerRow.id, sellerRow.id]) {
+        await db.updateMandateStatus(id, "open", null);
+        this.ctx.storage.sql.exec("UPDATE queue SET status = 'open' WHERE id = ?1", id);
+      }
+      await db.updateNegotiation(negotiationId, { status: "failed", ended_reason: "NegotiationStartFailed", ended_at: now });
+      return null;
+    }
 
     return { negotiationId };
   }

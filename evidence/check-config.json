@@ -1,16 +1,22 @@
 {
-  "rpc": "https://rpc.mainnet.chain.robinhood.com",
-  "checkedAt": "2026-12-02T07:48:03.060Z",
+  "rpc": "https://robinhood-sepolia-rpc.publicnode.com",
+  "checkedAt": "2026-12-04T14:59:10.772Z",
   "checks": [
     {
       "label": "rpc",
-      "url": "https://rpc.mainnet.chain.robinhood.com"
+      "url": "https://robinhood-sepolia-rpc.publicnode.com"
+    },
+    {
+      "label": "settlement.proxy",
+      "address": "0xe628ebc6180e136e36d812575f2ffc46e2ccffdd",
+      "hasCode": true,
+      "bytes": 163
     },
     {
       "label": "usdg",
-      "address": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "address": "0x86d3d67889905aebc137c758cdf8474a8546f636",
       "hasCode": true,
-      "bytes": 170
+      "bytes": 4203
     },
     {
       "label": "permit2",
@@ -25,312 +31,294 @@
       "bytes": 3808
     },
     {
-      "label": "weth",
-      "address": "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73",
-      "hasCode": true,
-      "bytes": 2202
-    },
-    {
-      "label": "stockToken.beacon",
-      "address": "0xe10b6f6b275de231345c20d14ab812db62151b00",
-      "hasCode": true,
-      "bytes": 2332
-    },
-    {
-      "label": "stockToken.implementation",
-      "address": "0xb35490d6f9163de4f80d88dc75c3516eb64c5ae2",
-      "hasCode": true,
-      "bytes": 11614
-    },
-    {
       "label": "token.AAPL",
-      "address": "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9",
+      "address": "0x2340cd1f0ff26e2fe57f56ad5950fb1f8226d9c7",
       "hasCode": true,
-      "bytes": 283
+      "bytes": 4359
     },
     {
       "label": "token.AAPL.decimals",
-      "to": "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9",
+      "to": "0x2340cd1f0ff26e2fe57f56ad5950fb1f8226d9c7",
       "value": "18"
     },
     {
       "label": "token.AAPL.uiMultiplier",
-      "to": "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9",
-      "value": "1001090616965388660"
+      "to": "0x2340cd1f0ff26e2fe57f56ad5950fb1f8226d9c7",
+      "value": "1000000000000000000"
     },
     {
       "label": "token.AAPL.newUIMultiplier",
-      "to": "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9",
-      "value": "1001090616965388660"
+      "to": "0x2340cd1f0ff26e2fe57f56ad5950fb1f8226d9c7",
+      "value": "1000000000000000000"
     },
     {
       "label": "token.AAPL.tokenPaused",
-      "to": "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9",
+      "to": "0x2340cd1f0ff26e2fe57f56ad5950fb1f8226d9c7",
       "value": "0"
     },
     {
       "label": "token.NVDA",
-      "address": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+      "address": "0xbe1f62a5a6431ab83010864c4b2678c6db6e9561",
       "hasCode": true,
-      "bytes": 283
+      "bytes": 4359
     },
     {
       "label": "token.NVDA.decimals",
-      "to": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+      "to": "0xbe1f62a5a6431ab83010864c4b2678c6db6e9561",
       "value": "18"
     },
     {
       "label": "token.NVDA.uiMultiplier",
-      "to": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
-      "value": "1001881931119260730"
+      "to": "0xbe1f62a5a6431ab83010864c4b2678c6db6e9561",
+      "value": "1000000000000000000"
     },
     {
       "label": "token.NVDA.newUIMultiplier",
-      "to": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
-      "value": "1001881931119260730"
+      "to": "0xbe1f62a5a6431ab83010864c4b2678c6db6e9561",
+      "value": "1000000000000000000"
     },
     {
       "label": "token.NVDA.tokenPaused",
-      "to": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+      "to": "0xbe1f62a5a6431ab83010864c4b2678c6db6e9561",
       "value": "0"
     },
     {
       "label": "token.TSLA",
-      "address": "0x322F0929c4625eD5bAd873c95208D54E1c003b2d",
+      "address": "0x647ac2185ec752d2f3c78725503cc155d55c1ea4",
       "hasCode": true,
-      "bytes": 283
+      "bytes": 4359
     },
     {
       "label": "token.TSLA.decimals",
-      "to": "0x322F0929c4625eD5bAd873c95208D54E1c003b2d",
+      "to": "0x647ac2185ec752d2f3c78725503cc155d55c1ea4",
       "value": "18"
     },
     {
       "label": "token.TSLA.uiMultiplier",
-      "to": "0x322F0929c4625eD5bAd873c95208D54E1c003b2d",
+      "to": "0x647ac2185ec752d2f3c78725503cc155d55c1ea4",
       "value": "1000000000000000000"
     },
     {
       "label": "token.TSLA.newUIMultiplier",
-      "to": "0x322F0929c4625eD5bAd873c95208D54E1c003b2d",
+      "to": "0x647ac2185ec752d2f3c78725503cc155d55c1ea4",
       "value": "1000000000000000000"
     },
     {
       "label": "token.TSLA.tokenPaused",
-      "to": "0x322F0929c4625eD5bAd873c95208D54E1c003b2d",
+      "to": "0x647ac2185ec752d2f3c78725503cc155d55c1ea4",
       "value": "0"
     },
     {
       "label": "token.SPY",
-      "address": "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C",
+      "address": "0xb84a7885b5ca05a669c22014a70f32cce0fb137b",
       "hasCode": true,
-      "bytes": 283
+      "bytes": 4359
     },
     {
       "label": "token.SPY.decimals",
-      "to": "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C",
+      "to": "0xb84a7885b5ca05a669c22014a70f32cce0fb137b",
       "value": "18"
     },
     {
       "label": "token.SPY.uiMultiplier",
-      "to": "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C",
-      "value": "1001717991187472003"
+      "to": "0xb84a7885b5ca05a669c22014a70f32cce0fb137b",
+      "value": "1000000000000000000"
     },
     {
       "label": "token.SPY.newUIMultiplier",
-      "to": "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C",
-      "value": "1001717991187472003"
+      "to": "0xb84a7885b5ca05a669c22014a70f32cce0fb137b",
+      "value": "1000000000000000000"
     },
     {
       "label": "token.SPY.tokenPaused",
-      "to": "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C",
+      "to": "0xb84a7885b5ca05a669c22014a70f32cce0fb137b",
       "value": "0"
     },
     {
       "label": "token.QQQ",
-      "address": "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68",
+      "address": "0xac9c02675f79608a15cfbd8a2bc7e3060406c66f",
       "hasCode": true,
-      "bytes": 283
+      "bytes": 4359
     },
     {
       "label": "token.QQQ.decimals",
-      "to": "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68",
+      "to": "0xac9c02675f79608a15cfbd8a2bc7e3060406c66f",
       "value": "18"
     },
     {
       "label": "token.QQQ.uiMultiplier",
-      "to": "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68",
-      "value": "1000700791241405425"
+      "to": "0xac9c02675f79608a15cfbd8a2bc7e3060406c66f",
+      "value": "1000000000000000000"
     },
     {
       "label": "token.QQQ.newUIMultiplier",
-      "to": "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68",
-      "value": "1000700791241405425"
+      "to": "0xac9c02675f79608a15cfbd8a2bc7e3060406c66f",
+      "value": "1000000000000000000"
     },
     {
       "label": "token.QQQ.tokenPaused",
-      "to": "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68",
+      "to": "0xac9c02675f79608a15cfbd8a2bc7e3060406c66f",
       "value": "0"
     },
     {
       "label": "token.MSFT",
-      "address": "0xe93237C50D904957Cf27E7B1133b510C669c2e74",
+      "address": "0xbf7c0359acbd74314f370331b12eb1463667040d",
       "hasCode": true,
-      "bytes": 283
+      "bytes": 4359
     },
     {
       "label": "token.MSFT.decimals",
-      "to": "0xe93237C50D904957Cf27E7B1133b510C669c2e74",
+      "to": "0xbf7c0359acbd74314f370331b12eb1463667040d",
       "value": "18"
     },
     {
       "label": "token.MSFT.uiMultiplier",
-      "to": "0xe93237C50D904957Cf27E7B1133b510C669c2e74",
-      "value": "1001737154378546732"
+      "to": "0xbf7c0359acbd74314f370331b12eb1463667040d",
+      "value": "1000000000000000000"
     },
     {
       "label": "token.MSFT.newUIMultiplier",
-      "to": "0xe93237C50D904957Cf27E7B1133b510C669c2e74",
-      "value": "1001737154378546732"
+      "to": "0xbf7c0359acbd74314f370331b12eb1463667040d",
+      "value": "1000000000000000000"
     },
     {
       "label": "token.MSFT.tokenPaused",
-      "to": "0xe93237C50D904957Cf27E7B1133b510C669c2e74",
+      "to": "0xbf7c0359acbd74314f370331b12eb1463667040d",
       "value": "0"
     },
     {
       "label": "token.GOOGL",
-      "address": "0x2e0847E8910a9732eB3fb1bb4b70a580ADAD4FE3",
+      "address": "0x5ea5691b4ecea791a1b990acaae0f4e4f99663ce",
       "hasCode": true,
-      "bytes": 283
+      "bytes": 4359
     },
     {
       "label": "token.GOOGL.decimals",
-      "to": "0x2e0847E8910a9732eB3fb1bb4b70a580ADAD4FE3",
+      "to": "0x5ea5691b4ecea791a1b990acaae0f4e4f99663ce",
       "value": "18"
     },
     {
       "label": "token.GOOGL.uiMultiplier",
-      "to": "0x2e0847E8910a9732eB3fb1bb4b70a580ADAD4FE3",
-      "value": "1000193924414112587"
+      "to": "0x5ea5691b4ecea791a1b990acaae0f4e4f99663ce",
+      "value": "1000000000000000000"
     },
     {
       "label": "token.GOOGL.newUIMultiplier",
-      "to": "0x2e0847E8910a9732eB3fb1bb4b70a580ADAD4FE3",
-      "value": "1000193924414112587"
+      "to": "0x5ea5691b4ecea791a1b990acaae0f4e4f99663ce",
+      "value": "1000000000000000000"
     },
     {
       "label": "token.GOOGL.tokenPaused",
-      "to": "0x2e0847E8910a9732eB3fb1bb4b70a580ADAD4FE3",
+      "to": "0x5ea5691b4ecea791a1b990acaae0f4e4f99663ce",
       "value": "0"
     },
     {
       "label": "token.AMZN",
-      "address": "0x12f190a9F9d7D37a250758b26824B97CE941bF54",
+      "address": "0xe0a921134855498c7b48eaf15f593b839e6bc8c8",
       "hasCode": true,
-      "bytes": 283
+      "bytes": 4359
     },
     {
       "label": "token.AMZN.decimals",
-      "to": "0x12f190a9F9d7D37a250758b26824B97CE941bF54",
+      "to": "0xe0a921134855498c7b48eaf15f593b839e6bc8c8",
       "value": "18"
     },
     {
       "label": "token.AMZN.uiMultiplier",
-      "to": "0x12f190a9F9d7D37a250758b26824B97CE941bF54",
+      "to": "0xe0a921134855498c7b48eaf15f593b839e6bc8c8",
       "value": "1000000000000000000"
     },
     {
       "label": "token.AMZN.newUIMultiplier",
-      "to": "0x12f190a9F9d7D37a250758b26824B97CE941bF54",
+      "to": "0xe0a921134855498c7b48eaf15f593b839e6bc8c8",
       "value": "1000000000000000000"
     },
     {
       "label": "token.AMZN.tokenPaused",
-      "to": "0x12f190a9F9d7D37a250758b26824B97CE941bF54",
+      "to": "0xe0a921134855498c7b48eaf15f593b839e6bc8c8",
       "value": "0"
     },
     {
       "label": "token.META",
-      "address": "0xc0D6457C16Cc70d6790Dd43521C899C87ce02f35",
+      "address": "0x4a970e1de855a00f89912dbd4b28c1ff9b80752a",
       "hasCode": true,
-      "bytes": 283
+      "bytes": 4359
     },
     {
       "label": "token.META.decimals",
-      "to": "0xc0D6457C16Cc70d6790Dd43521C899C87ce02f35",
+      "to": "0x4a970e1de855a00f89912dbd4b28c1ff9b80752a",
       "value": "18"
     },
     {
       "label": "token.META.uiMultiplier",
-      "to": "0xc0D6457C16Cc70d6790Dd43521C899C87ce02f35",
-      "value": "1000541459879451635"
+      "to": "0x4a970e1de855a00f89912dbd4b28c1ff9b80752a",
+      "value": "1000000000000000000"
     },
     {
       "label": "token.META.newUIMultiplier",
-      "to": "0xc0D6457C16Cc70d6790Dd43521C899C87ce02f35",
-      "value": "1000541459879451635"
+      "to": "0x4a970e1de855a00f89912dbd4b28c1ff9b80752a",
+      "value": "1000000000000000000"
     },
     {
       "label": "token.META.tokenPaused",
-      "to": "0xc0D6457C16Cc70d6790Dd43521C899C87ce02f35",
+      "to": "0x4a970e1de855a00f89912dbd4b28c1ff9b80752a",
       "value": "0"
     },
     {
       "label": "token.SPCX",
-      "address": "0x4a0E65A3EcceC6dBe60AE065F2e7bb85Fae35eEa",
+      "address": "0x57298e7af5bf4a6bd3cca285aa949046630b0e5a",
       "hasCode": true,
-      "bytes": 283
+      "bytes": 4359
     },
     {
       "label": "token.SPCX.decimals",
-      "to": "0x4a0E65A3EcceC6dBe60AE065F2e7bb85Fae35eEa",
+      "to": "0x57298e7af5bf4a6bd3cca285aa949046630b0e5a",
       "value": "18"
     },
     {
       "label": "token.SPCX.uiMultiplier",
-      "to": "0x4a0E65A3EcceC6dBe60AE065F2e7bb85Fae35eEa",
+      "to": "0x57298e7af5bf4a6bd3cca285aa949046630b0e5a",
       "value": "1000000000000000000"
     },
     {
       "label": "token.SPCX.newUIMultiplier",
-      "to": "0x4a0E65A3EcceC6dBe60AE065F2e7bb85Fae35eEa",
+      "to": "0x57298e7af5bf4a6bd3cca285aa949046630b0e5a",
       "value": "1000000000000000000"
     },
     {
       "label": "token.SPCX.tokenPaused",
-      "to": "0x4a0E65A3EcceC6dBe60AE065F2e7bb85Fae35eEa",
+      "to": "0x57298e7af5bf4a6bd3cca285aa949046630b0e5a",
       "value": "0"
     },
     {
       "label": "token.ANT",
-      "address": "0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373",
+      "address": "0xa9ecd587027139c4b5b09b05810a5b4b058153ec",
       "hasCode": true,
-      "bytes": 283
+      "bytes": 4359
     },
     {
       "label": "token.ANT.decimals",
-      "to": "0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373",
+      "to": "0xa9ecd587027139c4b5b09b05810a5b4b058153ec",
       "value": "18"
     },
     {
       "label": "token.ANT.uiMultiplier",
-      "to": "0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373",
+      "to": "0xa9ecd587027139c4b5b09b05810a5b4b058153ec",
       "value": "1000000000000000000"
     },
     {
       "label": "token.ANT.newUIMultiplier",
-      "to": "0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373",
+      "to": "0xa9ecd587027139c4b5b09b05810a5b4b058153ec",
       "value": "1000000000000000000"
     },
     {
       "label": "token.ANT.tokenPaused",
-      "to": "0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373",
+      "to": "0xa9ecd587027139c4b5b09b05810a5b4b058153ec",
       "value": "0"
     },
     {
       "label": "usdg.decimals",
-      "to": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "to": "0x86d3d67889905aebc137c758cdf8474a8546f636",
       "value": "6"
     }
   ],

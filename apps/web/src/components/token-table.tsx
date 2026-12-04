@@ -53,6 +53,8 @@ export function TokenTable({ tokens }: { tokens: TokenStatus[] }) {
                   ? "Chainlink"
                   : token.priceSource === "robinhoodApi"
                     ? "Robinhood API"
+                    : token.priceSource === "mock"
+                      ? "Mock (testnet)"
                     : "-"}
               </td>
               <td>

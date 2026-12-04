@@ -12,8 +12,17 @@ import type {
   NonceResponse,
   Session,
   SignDealBody,
+  SignResult,
   TokensResponse,
+  TierInfo,
 } from "./types";
+import {
+  normalizeDeal,
+  normalizeMandate,
+  normalizeNegotiation,
+  serializeCreateMandate,
+  serializeSignBody,
+} from "./api-contract";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -75,12 +84,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   if (!response.ok) {
-    const detail =
-      body && typeof body === "object" && "error" in body && typeof body.error === "string"
-        ? body.error
+    const errorValue = body && typeof body === "object" && "error" in body ? body.error : null;
+    const detail = typeof errorValue === "string"
+      ? errorValue
+      : errorValue && typeof errorValue === "object" && "message" in errorValue && typeof errorValue.message === "string"
+        ? errorValue.message
         : `Request failed (${response.status}).`;
-    const code =
-      body && typeof body === "object" && "code" in body && typeof body.code === "string"
+    const code = errorValue && typeof errorValue === "object" && "code" in errorValue && typeof errorValue.code === "string"
+      ? errorValue.code
+      : body && typeof body === "object" && "code" in body && typeof body.code === "string"
         ? body.code
         : undefined;
     throw new ApiError(detail, response.status, code);
@@ -95,12 +107,18 @@ export function getTokens(): Promise<TokensResponse> {
 }
 
 /* ------------------------------ mandates ---------------------------- */
-export function getMandates(): Promise<{ mandates: Mandate[] }> {
-  return request<{ mandates: Mandate[] }>("/mandates");
+export async function getMandates(): Promise<{ mandates: Mandate[] }> {
+  const response = await request<{ mandates: unknown[] }>("/mandates");
+  return { mandates: response.mandates.map(normalizeMandate) };
 }
 
-export function createMandate(input: CreateMandateInput): Promise<{ id: string }> {
-  return request<{ id: string }>("/mandates", { method: "POST", body: JSON.stringify(input) });
+export async function createMandate(input: CreateMandateInput): Promise<{ id: string; negotiationId: string | null; matched: boolean }> {
+  const response = await request<{ mandate: unknown; matched: boolean; negotiationId: string | null }>("/mandates", {
+    method: "POST",
+    body: JSON.stringify(serializeCreateMandate(input)),
+  });
+  const mandate = normalizeMandate(response.mandate);
+  return { id: mandate.id, negotiationId: response.negotiationId, matched: response.matched };
 }
 
 export function cancelMandate(id: string): Promise<void> {
@@ -108,20 +126,20 @@ export function cancelMandate(id: string): Promise<void> {
 }
 
 /* ---------------------------- negotiations -------------------------- */
-export function getNegotiation(id: string): Promise<Negotiation> {
-  return request<Negotiation>(`/negotiations/${encodeURIComponent(id)}`);
+export async function getNegotiation(id: string): Promise<Negotiation> {
+  return normalizeNegotiation(await request<unknown>(`/negotiations/${encodeURIComponent(id)}`));
 }
 
-export function signNegotiation(id: string, body: SignDealBody): Promise<DealPackage> {
-  return request<DealPackage>(`/negotiations/${encodeURIComponent(id)}/sign`, {
+export function signNegotiation(id: string, body: SignDealBody): Promise<SignResult> {
+  return request<SignResult>(`/negotiations/${encodeURIComponent(id)}/sign`, {
     method: "POST",
-    body: JSON.stringify(body),
+    body: JSON.stringify(serializeSignBody(body)),
   });
 }
 
 /* ------------------------------- deals ------------------------------ */
-export function getDeal(dealId: string): Promise<DealPackage> {
-  return request<DealPackage>(`/deals/${encodeURIComponent(dealId)}`);
+export async function getDeal(dealId: string): Promise<DealPackage> {
+  return normalizeDeal(await request<unknown>(`/deals/${encodeURIComponent(dealId)}`));
 }
 
 /* ------------------------------ history ----------------------------- */
@@ -132,6 +150,17 @@ export function getHistory(): Promise<{ deals: HistoryDeal[] }> {
 /* ------------------------------- house ------------------------------ */
 export function getHouse(): Promise<HouseState> {
   return request<HouseState>("/house");
+}
+
+export function getTierInfo(): Promise<TierInfo> {
+  return request<TierInfo>("/tiers");
+}
+
+export function activatePremium(txHash: Hex): Promise<{ tier: "premium"; expiresAt: number; alreadyActivated: boolean }> {
+  return request<{ tier: "premium"; expiresAt: number; alreadyActivated: boolean }>("/premium/activate", {
+    method: "POST",
+    body: JSON.stringify({ tx_hash: txHash }),
+  });
 }
 
 /* -------------------------------- auth ------------------------------ */

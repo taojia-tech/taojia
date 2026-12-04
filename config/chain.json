@@ -7,7 +7,7 @@
     "nativeCurrency": "ETH",
     "vm": "Arbitrum Orbit L2 (post-Bianca, full Cancun opcodes)",
     "evmVersion": "cancun",
-    "rpcUrl": "https://rpc.testnet.chain.robinhood.com"
+    "rpcUrl": "https://robinhood-sepolia-rpc.publicnode.com"
   },
   "contracts": {
     "settlement": {

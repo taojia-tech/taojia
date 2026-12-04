@@ -33,6 +33,13 @@ export type HouseDecision =
   | { ok: false; code: string };
 
 const BPS_DENOMINATOR = 10_000n;
+const SHARE_SCALE = 10n ** 18n;
+
+/** Value a house wallet's UI-denominated share balance at the reference USDG price. */
+export function valueHouseInventoryUsd(sharesWad: bigint, refMicro: bigint): number {
+  if (sharesWad <= 0n || refMicro <= 0n) return 0;
+  return Number((sharesWad * refMicro) / SHARE_SCALE) / 1_000_000;
+}
 
 function bps(pct: number): bigint {
   // policy values are percentages, e.g. 0.25 -> 25 bps.
@@ -67,6 +74,9 @@ export function houseDecision(input: HouseQuoteInput, policy: Policy): HouseDeci
     (input.inventoryUsd ?? 0) + input.dealNotionalUsd > house.maxInventoryUsdPerTicker
   ) {
     return { ok: false, code: "InventoryLimit" };
+  }
+  if (input.houseSide === "seller" && (input.inventoryUsd ?? 0) < input.dealNotionalUsd) {
+    return { ok: false, code: "InsufficientInventory" };
   }
 
   const quoteMicro =

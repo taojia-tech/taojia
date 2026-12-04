@@ -42,12 +42,16 @@ async function readUint(label, to, selector, expected) {
 try {
   checks.push({ label: "rpc", url });
 
+  await code("settlement.proxy", cfg.contracts.settlement.proxy);
   await code("usdg", cfg.contracts.usdg.address);
-  await code("permit2", cfg.contracts.permit2.address);
-  await code("multicall3", cfg.contracts.multicall3.address);
-  await code("weth", cfg.contracts.weth.address);
-  await code("stockToken.beacon", cfg.stockToken.beacon);
-  await code("stockToken.implementation", cfg.stockToken.implementation);
+  for (const [label, address] of [
+    ["permit2", cfg.contracts.permit2?.address],
+    ["multicall3", cfg.contracts.multicall3?.address],
+    ["stockToken.beacon", cfg.stockToken.beacon],
+    ["stockToken.implementation", cfg.stockToken.implementation],
+  ]) {
+    if (address && !/^0x0{40}$/i.test(address)) await code(label, address);
+  }
 
   for (const t of cfg.tokens) {
     if (!t.address) continue;

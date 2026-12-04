@@ -14,7 +14,8 @@ export function formatUnitsString(value: bigint | string, decimals: number, maxF
 }
 
 /** USDG base units (6 decimals) to a display string. */
-export function formatUsdg(value: bigint | string, maxFractionDigits = 2): string {
+export function formatUsdg(value: bigint | string | null | undefined, maxFractionDigits = 2): string {
+  if (value === null || value === undefined) return "-";
   return formatUnitsString(value, 6, maxFractionDigits);
 }
 
@@ -28,6 +29,13 @@ export function formatPrice(value: bigint | string): string {
   if (text === "" || Number.isNaN(Number(text))) return "-";
   const n = Number(text);
   return n.toLocaleString("en-US", { maximumFractionDigits: 6 });
+}
+
+/** Decimal USDG price from API to six-decimal base units for exact arithmetic. */
+export function decimalPriceToMicro(value: string): bigint | null {
+  const match = /^(\d+)(?:\.(\d{1,6}))?$/.exec(value.trim());
+  if (!match) return null;
+  return BigInt(match[1]) * 1_000_000n + BigInt((match[2] ?? "").padEnd(6, "0"));
 }
 
 /** Raw token units (18 decimals) to a base-share display string. */

@@ -34,3 +34,19 @@
     background: transparent;
   }
 }
+/* Keep testnet/mock state unmistakable on both the immersive landing and app pages. */
+.tj-env-banner {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  background: #f0b429;
+  color: #211700;
+  font: 700 9px/1.2 var(--font-mono, ui-monospace, monospace);
+  letter-spacing: 0.14em;
+  text-align: center;
+}

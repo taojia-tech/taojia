@@ -143,7 +143,7 @@ export interface SettlePackage {
     feeBpsEach: number;
     deadline: string;
   };
-  signatures: { buyer: string | null; seller: string | null; house: string | null };
+  signatures: { buyer: string | null; seller: string | null; house: string | null; houseSide: "buyer" | "seller" | null };
   payments: unknown | null;
   /** True when every non-house party has signed and a human can send settle(). */
   ready: boolean;
@@ -158,14 +158,14 @@ export function buildSettlePackage(input: {
   buyerSig: string | null;
   sellerSig: string | null;
   houseSig: string | null;
-  houseIsParty: boolean;
+  houseSide: "buyer" | "seller" | null;
   payments: unknown | null;
 }): SettlePackage {
   const missing: Array<"buyer" | "seller"> = [];
-  if (!input.buyerSig && !input.houseIsParty) missing.push("buyer");
-  if (!input.sellerSig && !input.houseIsParty) missing.push("seller");
-  const buyerSigned = Boolean(input.buyerSig) || (input.houseIsParty && Boolean(input.houseSig));
-  const sellerSigned = Boolean(input.sellerSig) || (input.houseIsParty && Boolean(input.houseSig));
+  if (!input.buyerSig && !(input.houseSide === "buyer" && input.houseSig)) missing.push("buyer");
+  if (!input.sellerSig && !(input.houseSide === "seller" && input.houseSig)) missing.push("seller");
+  const buyerSigned = Boolean(input.buyerSig) || (input.houseSide === "buyer" && Boolean(input.houseSig));
+  const sellerSigned = Boolean(input.sellerSig) || (input.houseSide === "seller" && Boolean(input.houseSig));
   return {
     chainId: input.chainId,
     settlement: input.settlement,
@@ -183,7 +183,7 @@ export function buildSettlePackage(input: {
       feeBpsEach: input.serialized.feeBpsEach,
       deadline: input.serialized.deadline,
     },
-    signatures: { buyer: input.buyerSig, seller: input.sellerSig, house: input.houseSig },
+    signatures: { buyer: input.buyerSig, seller: input.sellerSig, house: input.houseSig, houseSide: input.houseSide },
     payments: input.payments,
     ready: buyerSigned && sellerSigned,
     missing,

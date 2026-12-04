@@ -3,20 +3,26 @@
 // No LLM: the house uses the same code concession curve as the fallback path, so it
 // never consumes Gemini quota. It never quotes ANT. It only signs; it never pays gas.
 import { POLICY } from "../config";
+import { createPublicClient, http, parseAbi } from "viem";
 import type { Env } from "../env";
 import { json } from "../lib/http";
 import { houseDecision, type HouseSide } from "../lib/house";
 import { isMarketOpen } from "../lib/prices";
+import { houseAddress } from "../lib/house-wallet";
+import { tokenByTicker } from "../config";
 
 interface HouseState {
   inventory: Record<string, number>;
   dailyPnlUsd: number;
+  totalPnlUsd: number;
   day: string;
   stopped: boolean;
   stoppedReason: string | null;
+  processedDealIds: string[];
 }
 
 const STATE_KEY = "house_state";
+const balanceOfUiAbi = parseAbi(["function balanceOfUI(address account) view returns (uint256)"]);
 
 function utcDay(now: number): string {
   return new Date(now * 1000).toISOString().slice(0, 10);
@@ -34,9 +40,9 @@ export class House implements DurableObject {
   private async load(now: number): Promise<HouseState> {
     const stored = await this.ctx.storage.get<HouseState>(STATE_KEY);
     const day = utcDay(now);
-    if (!stored) return { inventory: {}, dailyPnlUsd: 0, day, stopped: false, stoppedReason: null };
-    if (stored.day !== day) return { ...stored, dailyPnlUsd: 0, day, stopped: false, stoppedReason: null };
-    return stored;
+    if (!stored) return { inventory: {}, dailyPnlUsd: 0, totalPnlUsd: 0, day, stopped: false, stoppedReason: null, processedDealIds: [] };
+    if (stored.day !== day) return { ...stored, dailyPnlUsd: 0, totalPnlUsd: stored.totalPnlUsd ?? 0, day, stopped: false, stoppedReason: null, processedDealIds: stored.processedDealIds ?? [] };
+    return { ...stored, totalPnlUsd: stored.totalPnlUsd ?? 0, processedDealIds: stored.processedDealIds ?? [] };
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -56,9 +62,11 @@ export class House implements DurableObject {
         await this.ctx.storage.put<HouseState>(STATE_KEY, {
           inventory: {},
           dailyPnlUsd: 0,
+          totalPnlUsd: 0,
           day: utcDay(now),
           stopped: false,
           stoppedReason: null,
+          processedDealIds: [],
         });
         return json({ ok: true });
       }
@@ -71,6 +79,10 @@ export class House implements DurableObject {
   private async handleQuote(now: number, payload: QuotePayload): Promise<Response> {
     const state = await this.load(now);
     if (state.stopped) return json({ ok: true, decision: { ok: false, code: state.stoppedReason ?? "Stopped" } });
+    if (state.inventory[payload.ticker] === undefined) {
+      state.inventory[payload.ticker] = await this.seedInventory(payload.ticker, BigInt(payload.refMicro));
+      await this.ctx.storage.put<HouseState>(STATE_KEY, state);
+    }
 
     const decision = houseDecision(
       {
@@ -103,15 +115,39 @@ export class House implements DurableObject {
 
   private async handleFill(now: number, payload: FillPayload): Promise<Response> {
     const state = await this.load(now);
+    const dealId = payload.dealId.toLowerCase();
+    if (state.processedDealIds.includes(dealId)) return json({ ok: true, duplicate: true, state });
     const delta = payload.notionalUsd * (payload.houseSide === "buyer" ? 1 : -1);
     state.inventory[payload.ticker] = (state.inventory[payload.ticker] ?? 0) + delta;
     state.dailyPnlUsd += payload.pnlUsd;
+    state.totalPnlUsd += payload.pnlUsd;
+    state.processedDealIds = [...state.processedDealIds, dealId].slice(-5_000);
     if (state.dailyPnlUsd <= -Math.abs(POLICY.house.dailyStopLossUsd)) {
       state.stopped = true;
       state.stoppedReason = "DailyStopLoss";
     }
     await this.ctx.storage.put<HouseState>(STATE_KEY, state);
     return json({ ok: true, state });
+  }
+
+  private async seedInventory(ticker: string, refMicro: bigint): Promise<number> {
+    const owner = houseAddress(this.env);
+    const token = tokenByTicker(ticker);
+    if (!owner || !token || refMicro <= 0n) return 0;
+    try {
+      const client = createPublicClient({ transport: http(this.env.RPC_URL) });
+      const sharesWad = (await client.readContract({
+        address: token.address,
+        abi: balanceOfUiAbi,
+        functionName: "balanceOfUI",
+        args: [owner],
+      })) as bigint;
+      const valueMicro = (sharesWad * refMicro) / 10n ** 18n;
+      const capMicro = BigInt(Math.round(POLICY.house.maxInventoryUsdPerTicker * 1_000_000));
+      return Number(valueMicro > capMicro ? capMicro : valueMicro) / 1_000_000;
+    } catch {
+      return 0;
+    }
   }
 }
 
@@ -127,6 +163,7 @@ interface QuotePayload {
 }
 
 interface FillPayload {
+  dealId: string;
   ticker: string;
   houseSide: HouseSide;
   notionalUsd: number;

@@ -15,6 +15,7 @@ import { negotiationRoutes } from "./routes/negotiations";
 import { dealRoutes } from "./routes/deals";
 import { historyRoutes } from "./routes/history";
 import { houseRoutes } from "./routes/house";
+import { premiumRoutes } from "./routes/premium";
 import { runPriceCron } from "./cron/price";
 import { runIndexerCron } from "./cron/indexer";
 import { MandateBook } from "./do/mandate-book";
@@ -36,6 +37,7 @@ const routes: Route[] = [
   ...dealRoutes,
   ...historyRoutes,
   ...houseRoutes,
+  ...premiumRoutes,
 ];
 
 const router = createRouter(routes);
@@ -68,14 +70,14 @@ async function ensureScheduler(env: Env): Promise<void> {
 async function handleFetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   try {
     if (request.method === "OPTIONS") {
-      return new Response(null, {
+      return withCors(request, env, new Response(null, {
         status: 204,
         headers: {
           "access-control-allow-methods": "GET,POST,DELETE,OPTIONS",
           "access-control-allow-headers": "content-type",
           "access-control-max-age": "86400",
         },
-      });
+      }));
     }
 
     // Geo-block runs before any other logic (Plan section 8).

@@ -24,13 +24,13 @@ import {
   policy,
   tokenByTicker,
 } from "../config";
-import { database } from "../db";
+import { database, type PriceRow } from "../db";
 import type { Address, Env } from "../env";
 import { decryptReserve } from "../lib/crypto";
 import { buildDeal, type DealParties } from "../lib/deal";
 import { callGemini, parseKeyList } from "../lib/gemini";
 import { json } from "../lib/http";
-import { houseAddress, houseSignDeal, isHouseAddress } from "../lib/house-wallet";
+import { houseAddress, housePaymentAuthorizations, houseSignDeal, isHouseAddress } from "../lib/house-wallet";
 import { codeTurn, parseLlmJson, resolveAgentTurn, type TurnResolution } from "../lib/offer";
 import { buildNegotiationPrompt } from "../lib/prompt";
 
@@ -214,8 +214,15 @@ export class Negotiation implements DurableObject {
     const price = await db.getPrice(state.ticker);
     const refMicro = price?.ref_price ? BigInt(price.ref_price) : null;
     const refAgeSec = price?.age_sec ?? null;
-    state.refMicro = refMicro !== null ? refMicro.toString() : null;
-    state.refAgeSec = refAgeSec;
+    if (!price || !refMicro || price.halted === 1 || price.token_paused === 1 || refAgeSec === null || refAgeSec >= 86_400) {
+      await this.finalize(state, "failed", price?.halt_reason ?? "PriceUnavailable", now);
+      return;
+    }
+    const setReference = state.refMicro === null && refMicro !== null;
+    if (setReference) {
+      state.refMicro = refMicro.toString();
+      state.refAgeSec = refAgeSec;
+    }
     state.multiplier = price?.multiplier ?? state.multiplier;
 
     // PERSIST BEFORE SIDE EFFECT.
@@ -244,7 +251,7 @@ export class Negotiation implements DurableObject {
     const isHouseSide = side === "buyer" ? state.houseBuyer : state.houseSeller;
     let resolution: TurnResolution;
     if (isHouseSide) {
-      resolution = await this.houseTurn(ctx, state, side);
+      resolution = await this.houseTurn(ctx, state, side, price);
     } else {
       const targetMicro = mandate.target_price ? toMicro(mandate.target_price) : null;
       const prompt = buildNegotiationPrompt({
@@ -311,6 +318,7 @@ export class Negotiation implements DurableObject {
     await db.updateNegotiation(state.id, {
       turn: state.turn,
       last_price: offerRow.price,
+      ...(setReference ? { ref_price: state.refMicro, ref_age_sec: state.refAgeSec } : {}),
       status: "active",
     });
 
@@ -333,7 +341,7 @@ export class Negotiation implements DurableObject {
     await this.ctx.storage.setAlarm(Date.now() + TURN_DELAY_MS);
   }
 
-  private async houseTurn(ctx: ValidateCtx, state: NegotiationState, side: Side): Promise<TurnResolution> {
+  private async houseTurn(ctx: ValidateCtx, state: NegotiationState, side: Side, price: PriceRow): Promise<TurnResolution> {
     const refMicro = state.refMicro !== null ? BigInt(state.refMicro) : null;
     if (refMicro === null || ctx.refAgeSec === undefined) return codeFallback(ctx, "HouseNoReference");
     const multiplier = state.multiplier !== null ? BigInt(state.multiplier) : 0n;
@@ -351,15 +359,29 @@ export class Negotiation implements DurableObject {
         houseSide: side,
         refMicro: refMicro.toString(),
         refAgeSec: ctx.refAgeSec,
+        halted: price?.halted === 1,
+        tokenPaused: price?.token_paused === 1,
+        multiplierPending: Boolean(price?.halt_reason && /multiplier/i.test(price.halt_reason)),
         dealNotionalUsd: notional,
       }),
     });
     const payload = (await response.json()) as { decision?: { ok: boolean; quoteMicro?: string; code?: string } };
     if (!payload.decision?.ok) {
-      return codeFallback(ctx, `House:${payload.decision?.code ?? "Refused"}`);
+      return {
+        offer: { action: "walk_away", message: "House desk is unavailable under its current risk limits." },
+        source: "code",
+        reason: `House:${payload.decision?.code ?? "Refused"}`,
+      };
     }
     // Plan section 9: the house uses the deterministic code concession curve (no LLM),
     // while the House DO above still enforces inventory / stop-loss / market guards.
+    if (ctx.lastOwnMicro == null && ctx.lastOppMicro == null) {
+      return resolveAgentTurn(ctx, {
+        action: "offer",
+        price_usdg: fromMicro(BigInt(payload.decision.quoteMicro ?? refMicro.toString())),
+        message: "House desk opening quote.",
+      });
+    }
     return codeTurn(ctx);
   }
 
@@ -385,6 +407,31 @@ export class Negotiation implements DurableObject {
       return;
     }
 
+    const house = houseAddress(this.env);
+    const houseSide = house && house.toLowerCase() === parties.buyer.toLowerCase()
+      ? "buyer"
+      : house && house.toLowerCase() === parties.seller.toLowerCase()
+        ? "seller"
+        : null;
+    let houseSig: `0x${string}` | null = null;
+    let payments: Record<string, unknown> | null = null;
+    if (houseSide) {
+      try {
+        houseSig = await houseSignDeal(this.env, built.domain, built.deal);
+        payments = await housePaymentAuthorizations(this.env, {
+          deal: built.deal,
+          buyerTotal: built.usdgAmount + built.feeEach,
+        });
+      } catch {
+        await this.finalize(state, "failed", "HouseAuthorizationUnavailable", now);
+        return;
+      }
+      if (!houseSig || !payments) {
+        await this.finalize(state, "failed", "HouseAuthorizationUnavailable", now);
+        return;
+      }
+    }
+
     await db.insertDeal({
       deal_id: built.deal.dealId,
       tx_hash: null,
@@ -404,19 +451,13 @@ export class Negotiation implements DurableObject {
       buyer_sig: null,
       seller_sig: null,
       house_sig: null,
-      payments: null,
+      payments: payments ? JSON.stringify(payments) : null,
       formed_at: now,
       settled_at: null,
     });
 
-    // The house agent only signs; a human sends settle(). House wallet needs no ETH.
-    const house = houseAddress(this.env);
-    const houseIsParty =
-      house !== null && (house.toLowerCase() === parties.buyer.toLowerCase() || house.toLowerCase() === parties.seller.toLowerCase());
-    if (houseIsParty) {
-      const sig = await houseSignDeal(this.env, built.domain, built.deal);
-      if (sig) await db.setDealSignature(built.deal.dealId, "house", sig);
-    }
+    // The house signs only off-chain authorizations; a human party sends settle() and pays gas.
+    if (houseSide && houseSig) await db.setDealSignature(built.deal.dealId, "house", houseSig);
 
     state.status = "awaiting_signatures";
     state.phase = "final";
@@ -438,6 +479,12 @@ export class Negotiation implements DurableObject {
     await this.saveState(state);
     await this.db().updateNegotiation(state.id, { status, ended_reason: reason, ended_at: now });
     await this.ctx.storage.deleteAlarm();
+    const mandateBook = this.env.MANDATE_BOOK.get(this.env.MANDATE_BOOK.idFromName(state.ticker));
+    await mandateBook.fetch("https://mandate-book/reopen", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ negotiationId: state.id }),
+    }).catch(() => undefined);
   }
 }
 

@@ -29,7 +29,7 @@ import {
   toDealMessage,
 } from "@/lib/deal";
 import { usePermitState, useTokenState, useUsdgBalance } from "@/lib/hooks";
-import { ageLabel, basisPointDiff, formatDate, formatPrice, formatShares, formatUsdg } from "@/lib/format";
+import { ageLabel, basisPointDiff, decimalPriceToMicro, formatDate, formatPrice, formatShares, formatUsdg } from "@/lib/format";
 import type { AuthorizationSig, DealPackage, PermitSig, RawDeal, SignDealBody } from "@/lib/types";
 import { RequireAuth } from "@/components/auth";
 import { NonAffiliation, TokenDisclosure } from "@/components/compliance";
@@ -312,13 +312,15 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
     return <EmptyState title="Deal not found" />;
   }
 
+  const activePackage = product.status === "ready" || product.status === "awaiting_signatures";
   const explorer = product.txHash ? explorerTxUrl(product.txHash) : txHash ? explorerTxUrl(txHash) : null;
-  const bps = product.reference ? basisPointDiff(BigInt(product.deal.priceUsdg), BigInt(product.reference.priceUsdg)) : null;
+  const referencePriceMicro = product.reference ? decimalPriceToMicro(product.reference.priceUsdg) : null;
+  const bps = referencePriceMicro === null ? null : basisPointDiff(BigInt(product.deal.priceUsdg), referencePriceMicro);
 
   return (
     <div className="tj-stack">
       {/* ---- money guard banner ---- */}
-      {!check.ok ? (
+      {activePackage && (!check.ok ? (
         <Notice tone="bad" title="Rejected: numbers do not match or are unsafe">
           <ul>
             {check.violations.map((code) => (
@@ -337,9 +339,9 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
             priceUsdg and matches the server package. What you sign comes from this struct.
           </p>
         </Notice>
-      )}
+      ))}
 
-      {!chainOk && (
+      {activePackage && !chainOk && (
         <Notice tone="warn" title="Wrong network">
           <p>This page only works on chain ID {CHAIN_ID}.</p>
           <button
@@ -354,7 +356,7 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
         </Notice>
       )}
 
-      {!settlementMatchesRegistry && (
+      {activePackage && !settlementMatchesRegistry && (
         <Notice tone="bad" title="Contract address mismatch">
           <p>
             The TaojiaSettlement address in the package ({product.settlement}) does not match{" "}
@@ -363,7 +365,7 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
         </Notice>
       )}
 
-      {(tokenState.tokenPaused || tokenState.multiplierPending || multiplierMatches === false || !deadlineOk) && (
+      {activePackage && (tokenState.tokenPaused || tokenState.multiplierPending || multiplierMatches === false || !deadlineOk) && (
         <Notice tone="bad" title="On-chain guard is rejecting right now">
           <ul>
             {tokenState.tokenPaused && <li>tokenPaused() = true</li>}
@@ -381,7 +383,7 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
       >
         <StatGrid>
           <Stat label="Base shares" value={formatShares(check.baseShares)} hint="rawAmount × multiplier ÷ 1e18" />
-          <Stat label="Price / share" value={formatPrice(product.deal.priceUsdg)} hint="USDG" />
+          <Stat label="Price / share" value={formatPrice(BigInt(product.deal.priceUsdg))} hint="USDG" />
           <Stat label="Total USDG" value={formatUsdg(product.deal.usdgAmount, 2)} />
           <Stat
             label="Fee each side"
@@ -481,6 +483,17 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
               </p>
             ) : (
               <p>Transaction recorded.</p>
+            )}
+          </Notice>
+        )}
+
+        {product.status === "settled" && (
+          <Notice tone="good" title="Settlement confirmed">
+            <p>The on-chain settlement has completed. Both assets moved atomically under the signed deal.</p>
+            {explorer && (
+              <a href={explorer} target="_blank" rel="noopener noreferrer nofollow" style={{ textDecoration: "underline" }}>
+                {txHash ?? product.txHash}
+              </a>
             )}
           </Notice>
         )}

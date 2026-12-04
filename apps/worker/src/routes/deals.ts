@@ -52,6 +52,7 @@ export const dealRoutes = [
 
     const domain = buildDomain({ chainId: CHAIN_ID, verifyingContract: env.SETTLEMENT_ADDRESS as Address });
     const payments = row.payments ? (JSON.parse(row.payments) as unknown) : null;
+    const houseSide = house !== null && house === buyer ? "buyer" : house !== null && house === seller ? "seller" : null;
     const package_ = buildSettlePackage({
       serialized,
       domain,
@@ -60,15 +61,30 @@ export const dealRoutes = [
       buyerSig: row.buyer_sig,
       sellerSig: row.seller_sig,
       houseSig: row.house_sig,
-      houseIsParty: house !== null && (house === buyer || house === seller),
+      houseSide,
       payments,
     });
+    const negotiation = await db.getNegotiationByDealId(dealId);
+    const referenceSource = await db.getPrice(serialized.ticker);
+    const reference = negotiation?.ref_price
+      ? {
+          ticker: serialized.ticker,
+          priceUsdg: negotiation.ref_price,
+          ageSeconds: negotiation.ref_age_sec ?? 0,
+          source: referenceSource?.source ?? "unavailable",
+          capturedAt: negotiation.created_at,
+        }
+      : null;
 
     return json({
       ok: true,
       deal: serialized,
       status: row.status,
       settlePackage: package_,
+      negotiationId: negotiation?.id ?? null,
+      txHash: row.tx_hash,
+      formedAt: row.formed_at ?? Math.floor(Date.now() / 1000),
+      reference,
       step: package_.ready
         ? "A human party can now send settle() from their own wallet (the platform never pays gas)."
         : "Waiting for the remaining signature(s).",

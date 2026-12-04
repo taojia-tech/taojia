@@ -118,6 +118,14 @@ test("matchQueue: overlap, min fill, partial, tie by age", () => {
   assert.equal(partial.length, 0);
 });
 
+test("matchQueue never matches a wallet against itself", () => {
+  const matches = matchQueue([
+    { id: "b", owner: "0xAbC", side: "buyer", ticker: "AAPL", qtyRaw: 1n, reserveMicro: M("110") },
+    { id: "s", owner: "0xaBc", side: "seller", ticker: "AAPL", qtyRaw: 1n, reserveMicro: M("100") },
+  ]);
+  assert.equal(matches.length, 0);
+});
+
 test("session limits", () => {
   assert.deepEqual(sessionStatus({ offersCount: 0, sideCounts: { buyer: 0, seller: 0 }, startedAt: 0, now: 10 }).ended, false);
   assert.equal(sessionStatus({ offersCount: 0, sideCounts: { buyer: 0, seller: 0 }, startedAt: 0, now: 301 }).reason, "timeout");

@@ -4,6 +4,7 @@
 import { createPublicClient, http, parseAbi } from "viem";
 import type { Env, Address } from "../env";
 import { database, type DealRow } from "../db";
+import { houseAddress } from "../lib/house-wallet";
 
 const SETTLEMENT_EVENTS = parseAbi([
   "event Settled(bytes32 indexed dealId, address indexed buyer, address indexed seller, address stockToken, uint256 rawAmount, uint256 usdgAmount, uint256 feeTotal)",
@@ -79,9 +80,58 @@ export async function runIndexerCron(env: Env): Promise<void> {
           await db.insertDeal(placeholder);
         }
         await db.markDealSettled(dealId, txHash, block, feeTotal !== undefined ? feeTotal.toString() : null, now);
+        const negotiation = await db.getNegotiationByDealId(dealId);
+        if (negotiation) {
+          await db.updateNegotiation(negotiation.id, { status: "settled", ended_at: now });
+          const mandateBook = env.MANDATE_BOOK.get(env.MANDATE_BOOK.idFromName(negotiation.ticker));
+          const mandateResponse = await mandateBook.fetch("https://mandate-book/settled", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ negotiationId: negotiation.id, fillRaw: rawAmount?.toString() ?? existing?.raw_amount ?? "0" }),
+          });
+          if (!mandateResponse.ok) throw new Error(`Mandate lifecycle update failed: ${mandateResponse.status}`);
+
+          const house = houseAddress(env)?.toLowerCase();
+          const houseSide = house && negotiation.buyer.toLowerCase() === house
+            ? "buyer"
+            : house && negotiation.seller.toLowerCase() === house
+              ? "seller"
+              : null;
+          const deal = await db.getDeal(dealId);
+          if (houseSide && deal && deal.ticker && negotiation.ref_price) {
+            const refMicro = BigInt(negotiation.ref_price);
+            const priceMicro = BigInt(deal.price_usdg);
+            const signedDiff = houseSide === "buyer" ? refMicro - priceMicro : priceMicro - refMicro;
+            const pnlMicro = (signedDiff * BigInt(deal.raw_amount) * BigInt(deal.multiplier)) / 10n ** 36n;
+            const houseStub = env.HOUSE.get(env.HOUSE.idFromName("singleton"));
+            const fillResponse = await houseStub.fetch("https://house/fill", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({
+                dealId,
+                ticker: deal.ticker,
+                houseSide,
+                notionalUsd: Number(BigInt(deal.usdg_amount)) / 1_000_000,
+                pnlUsd: Number(pnlMicro) / 1_000_000,
+              }),
+            });
+            if (!fillResponse.ok) throw new Error(`House inventory update failed: ${fillResponse.status}`);
+          }
+        }
       } else if (log.eventName === "Cancelled") {
         const existing = await db.getDeal(dealId);
         if (existing) await db.markDealCancelled(dealId);
+        const negotiation = await db.getNegotiationByDealId(dealId);
+        if (negotiation) {
+          await db.updateNegotiation(negotiation.id, { status: "cancelled", ended_reason: "DealCancelledOnChain", ended_at: now });
+          const mandateBook = env.MANDATE_BOOK.get(env.MANDATE_BOOK.idFromName(negotiation.ticker));
+          const response = await mandateBook.fetch("https://mandate-book/reopen", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ negotiationId: negotiation.id }),
+          });
+          if (!response.ok) throw new Error(`Mandate lifecycle update after cancellation failed: ${response.status}`);
+        }
       }
     }
   }

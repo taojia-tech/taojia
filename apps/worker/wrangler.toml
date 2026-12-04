@@ -14,15 +14,15 @@ workers_dev = true
 # (single source of truth is the repo config; these are deploy-time overrides).
 # ---------------------------------------------------------------------------
 [vars]
-ENVIRONMENT = "development"
+ENVIRONMENT = "testnet"
 CHAIN_ID = "46630"
 CHAIN_NAME = "Robinhood Chain"
-RPC_URL = "https://rpc.testnet.chain.robinhood.com"
+RPC_URL = "https://robinhood-sepolia-rpc.publicnode.com"
 SETTLEMENT_ADDRESS = "0xe628ebc6180e136e36d812575f2ffc46e2ccffdd"
 GEMINI_MODEL = "gemini-4-hydrogen"
 GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
 GEOFENCE_ALLOW_UNKNOWN = "true"
-GEOFENCE_DISABLED = "true"
+GEOFENCE_DISABLED = "false"
 SCHEDULER_FALLBACK = "false"
 SCHEDULER_MODE = "both"
 SESSION_TTL_SECONDS = "86400"

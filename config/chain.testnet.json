@@ -11,7 +11,7 @@
     "evmVersion": "cancun",
     "rpc": {
       "mainnet": "https://rpc.testnet.chain.robinhood.com",
-      "testnet": "https://rpc.testnet.chain.robinhood.com"
+      "testnet": "https://robinhood-sepolia-rpc.publicnode.com"
     }
   },
   "contracts": {

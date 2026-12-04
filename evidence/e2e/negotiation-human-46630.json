@@ -1,0 +1,45 @@
+{
+  "checkedAt": "2026-12-04T10:56:44.484Z",
+  "negotiationId": "neg_1a69db1bafefefe0b0704d45b533b770",
+  "dealId": "0x123645dd1639664fe2bd83e9f98be03cece717785a501d54e5f2c4295ae627c7",
+  "txHash": "0x94bc9d08b78ed6f528f634ee5c67778ea404ed602d27c3626d3a80d755540413",
+  "gasUsed": "197570",
+  "status": "awaiting_signatures",
+  "offers": [
+    {
+      "turn": 0,
+      "side": "buyer",
+      "action": "offer",
+      "price": "351500000",
+      "message": "Hello, I am interested in purchasing AAPL. Let's start our negotiation near the current reference price.",
+      "source": "llm",
+      "valid": true,
+      "reason": "Offer",
+      "createdAt": 1796381777
+    },
+    {
+      "turn": 1,
+      "side": "seller",
+      "action": "offer",
+      "price": "350375000",
+      "message": "Automated concession.",
+      "source": "code",
+      "valid": true,
+      "reason": "Offer",
+      "createdAt": 1796381785
+    }
+  ],
+  "deal": {
+    "dealId": "0x123645dd1639664fe2bd83e9f98be03cece717785a501d54e5f2c4295ae627c7",
+    "buyer": "0xc97ADA1cB279724dA61BF51419CD1F8E34145D39",
+    "seller": "0xF52AB895cC2a40c816909cE2FC3Fdea2Fe6b9d04",
+    "stockToken": "0x2340cD1f0fF26E2fE57F56AD5950fb1F8226D9c7",
+    "rawAmount": "1000000000000000000",
+    "multiplier": "1000000000000000000",
+    "priceUsdg": "350937500",
+    "usdgAmount": "350937500",
+    "feeBpsEach": "15",
+    "deadline": "1796382685"
+  },
+  "result": "OK"
+}

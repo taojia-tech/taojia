@@ -98,7 +98,7 @@ export default function HousePage() {
         <div className="tj-grid-2">
           <Panel
             title="Inventory"
-            subtitle="Cap 300 USD per ticker; max 100 USD per deal (defaults)."
+            subtitle="On-chain holdings; quote cap $300 per ticker and $100 per deal."
             flush
           >
             {data && data.inventory.length > 0 ? (

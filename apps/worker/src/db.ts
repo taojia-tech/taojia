@@ -99,6 +99,15 @@ export interface AuthNonceRow {
   used: number;
 }
 
+export interface SubscriptionRow {
+  owner: string;
+  tx_hash: string;
+  paid_usdg: string;
+  starts_at: number;
+  expires_at: number;
+  created_at: number;
+}
+
 export class Database {
   readonly db: D1Database;
 
@@ -188,19 +197,42 @@ export class Database {
     return result.results;
   }
 
-  async countActiveMandates(owner: Address): Promise<number> {
+  async countActiveMandates(owner: Address, now = Math.floor(Date.now() / 1000)): Promise<number> {
     const row = await this.db
-      .prepare("SELECT COUNT(*) AS n FROM mandates WHERE owner = ?1 AND status IN ('open','negotiating')")
-      .bind(owner)
+      .prepare("SELECT COUNT(*) AS n FROM mandates WHERE owner = ?1 AND status IN ('open','negotiating') AND (expires_at IS NULL OR expires_at > ?2)")
+      .bind(owner, now)
       .first<{ n: number }>();
     return row?.n ?? 0;
   }
 
-  async updateMandateStatus(id: string, status: string, negotiationId: string | null = null): Promise<void> {
+  async getActiveSubscription(owner: Address, now: number): Promise<SubscriptionRow | null> {
+    return this.db
+      .prepare("SELECT * FROM subscriptions WHERE owner = ?1 AND expires_at > ?2 ORDER BY expires_at DESC LIMIT 1")
+      .bind(owner, now)
+      .first<SubscriptionRow>();
+  }
+
+  async getSubscriptionByTxHash(txHash: string): Promise<SubscriptionRow | null> {
+    return this.db.prepare("SELECT * FROM subscriptions WHERE tx_hash = ?1").bind(txHash.toLowerCase()).first<SubscriptionRow>();
+  }
+
+  async insertSubscription(row: SubscriptionRow): Promise<void> {
     await this.db
-      .prepare("UPDATE mandates SET status = ?2, negotiation_id = COALESCE(?3, negotiation_id) WHERE id = ?1")
-      .bind(id, status, negotiationId)
+      .prepare("INSERT INTO subscriptions (owner, tx_hash, paid_usdg, starts_at, expires_at, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)")
+      .bind(row.owner, row.tx_hash.toLowerCase(), row.paid_usdg, row.starts_at, row.expires_at, row.created_at)
       .run();
+  }
+
+  async updateMandateStatus(id: string, status: string, negotiationId?: string | null): Promise<void> {
+    if (negotiationId === undefined) {
+      await this.db.prepare("UPDATE mandates SET status = ?2 WHERE id = ?1").bind(id, status).run();
+      return;
+    }
+    await this.db.prepare("UPDATE mandates SET status = ?2, negotiation_id = ?3 WHERE id = ?1").bind(id, status, negotiationId).run();
+  }
+
+  async updateMandateQuantity(id: string, qtyRaw: string): Promise<void> {
+    await this.db.prepare("UPDATE mandates SET qty_raw = ?2 WHERE id = ?1").bind(id, qtyRaw).run();
   }
 
   // --- negotiations --------------------------------------------------------
@@ -237,6 +269,8 @@ export class Database {
     fields: {
       status?: string;
       last_price?: string | null;
+      ref_price?: string | null;
+      ref_age_sec?: number | null;
       turn?: number;
       deal_id?: string | null;
       ended_reason?: string | null;
@@ -251,6 +285,8 @@ export class Database {
     };
     if (fields.status !== undefined) push("status", fields.status);
     if (fields.last_price !== undefined) push("last_price", fields.last_price);
+    if (fields.ref_price !== undefined) push("ref_price", fields.ref_price);
+    if (fields.ref_age_sec !== undefined) push("ref_age_sec", fields.ref_age_sec);
     if (fields.turn !== undefined) push("turn", fields.turn);
     if (fields.deal_id !== undefined) push("deal_id", fields.deal_id);
     if (fields.ended_reason !== undefined) push("ended_reason", fields.ended_reason);
@@ -326,6 +362,10 @@ export class Database {
       )
       .bind(negotiationId)
       .first<DealRow>();
+  }
+
+  getNegotiationByDealId(dealId: string): Promise<NegotiationRow | null> {
+    return this.db.prepare("SELECT * FROM negotiations WHERE deal_id = ?1").bind(dealId).first<NegotiationRow>();
   }
 
   async setDealSignature(dealId: string, role: "buyer" | "seller" | "house", signature: string): Promise<void> {

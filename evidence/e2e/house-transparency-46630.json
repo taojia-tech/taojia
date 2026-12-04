@@ -1,0 +1,85 @@
+{
+  "checkedAt": "2026-12-04T14:51:36.940Z",
+  "chainId": 46630,
+  "status": 200,
+  "ok": true,
+  "enabled": true,
+  "inventory": [
+    {
+      "ticker": "AAPL",
+      "inventoryUsd": 350335.328,
+      "shares": "996.8"
+    },
+    {
+      "ticker": "NVDA",
+      "inventoryUsd": 153990,
+      "shares": "1000"
+    },
+    {
+      "ticker": "TSLA",
+      "inventoryUsd": 418690,
+      "shares": "1000"
+    },
+    {
+      "ticker": "SPY",
+      "inventoryUsd": 738550,
+      "shares": "1000"
+    },
+    {
+      "ticker": "QQQ",
+      "inventoryUsd": 665000,
+      "shares": "1000"
+    },
+    {
+      "ticker": "MSFT",
+      "inventoryUsd": 477070,
+      "shares": "1000"
+    },
+    {
+      "ticker": "GOOGL",
+      "inventoryUsd": 294740,
+      "shares": "1000"
+    },
+    {
+      "ticker": "AMZN",
+      "inventoryUsd": 262340,
+      "shares": "1000"
+    },
+    {
+      "ticker": "META",
+      "inventoryUsd": 641340,
+      "shares": "1000"
+    },
+    {
+      "ticker": "SPCX",
+      "inventoryUsd": 135210,
+      "shares": "1000"
+    }
+  ],
+  "inventorySource": "onchain",
+  "pnlUsd": 0,
+  "pnlTodayUsd": 0,
+  "parameters": {
+    "tickers": [
+      "AAPL",
+      "NVDA",
+      "TSLA",
+      "SPY",
+      "QQQ",
+      "MSFT",
+      "GOOGL",
+      "AMZN",
+      "META",
+      "SPCX"
+    ],
+    "quoteSpreadPct": 0.25,
+    "reserveSpreadPct": 0.1,
+    "maxInventoryUsdPerTicker": 300,
+    "maxDealUsd": 100,
+    "dailyStopLossUsd": 20,
+    "usesLlm": false
+  },
+  "halted": false,
+  "haltReason": null,
+  "updatedAt": "2026-12-04T14:51:41.525Z"
+}

@@ -9,7 +9,7 @@ export type Hex = `0x${string}`;
 /* Tickers / reference price (GET /tokens)                             */
 /* ------------------------------------------------------------------ */
 
-export type PriceSource = "chainlink" | "robinhoodApi" | "unavailable";
+export type PriceSource = "chainlink" | "robinhoodApi" | "mock" | "unavailable";
 
 export interface TokenStatus {
   ticker: string;
@@ -60,7 +60,7 @@ export interface Mandate {
   minFillPct: number;
   /** USDG per base share (6 decimals), decimal string. Optional user target. */
   targetPrice: string | null;
-  expiresAt: string;
+  expiresAt: string | null;
   /** Negotiation style; only premium accounts may customize. */
   style: string | null;
   status: MandateStatus;
@@ -113,6 +113,7 @@ export interface NegotiationOffer {
 export type NegotiationStatus =
   | "running"
   | "awaiting_signatures"
+  | "ready_to_settle"
   | "settled"
   | "failed"
   | "cancelled"
@@ -229,6 +230,13 @@ export interface SignDealBody {
   permit?: PermitSig;
 }
 
+export interface SignResult {
+  role: Side;
+  dealId: Hex;
+  status: "awaiting_signatures" | "awaiting_settlement";
+  missing: { buyer: boolean; seller: boolean };
+}
+
 /* ------------------------------------------------------------------ */
 /* History (GET /history)                                              */
 /* ------------------------------------------------------------------ */
@@ -243,10 +251,10 @@ export interface HistoryDeal {
   token: Hex;
   rawAmount: string;
   usdgAmount: string;
-  feeTotal: string;
-  txHash: Hex;
+  feeTotal: string | null;
+  txHash: Hex | null;
   block: number | null;
-  settledAt: string;
+  settledAt: string | number | null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -290,6 +298,7 @@ export type Tier = "free" | "premium";
 export interface Session {
   address: string;
   tier: Tier;
+  tierExpiresAt?: string | null;
   attestedNonUs: boolean;
   attestedAt: string | null;
   /** Edge-observed country (CF-IPCountry), when the API exposes it. */
@@ -298,6 +307,18 @@ export interface Session {
   blocked: boolean;
   activeMandates: number;
   activeMandateLimit: number;
+}
+
+export interface TierInfo {
+  chainId: number;
+  currency: "USDG";
+  priceUsdg: string;
+  amount: string;
+  periodDays: number;
+  freeActiveMandates: number;
+  premiumActiveMandates: number;
+  treasury: Hex;
+  paymentMethod: string;
 }
 
 export interface NonceResponse {

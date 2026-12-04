@@ -1,0 +1,14 @@
+{
+  "checkedAt": "2026-12-04T13:45:08Z",
+  "chainId": 46630,
+  "dealId": "0x1cebae6fc391269809296523534a376efd0cd553e76c1657976c5906ec5f8721",
+  "transactionHash": "0x1a7bff0195473e68f2b2aa932272a2834efeb06fc70cd33f8fe2183d123e2606",
+  "transactionStatus": "success",
+  "blockNumber": 160246284,
+  "event": "Settled",
+  "rawAmount": "1000000000000000000",
+  "usdgAmount": "351320000",
+  "feeTotal": "1053960",
+  "databaseReconciled": true,
+  "reason": "Historical E2E settlement predated the indexer cursor; D1 remained awaiting_settlement despite the successful Settled event."
+}
