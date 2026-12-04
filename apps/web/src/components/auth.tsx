@@ -208,7 +208,7 @@ function AuthPrompt({ reason }: { reason: string }) {
 
   if (!isConnected) {
     return (
-      <Panel title="Wallet required" subtitle="Connect a wallet">
+      <Panel className="tj-auth-panel" title="Your mandates, one wallet away" subtitle="Private workspace">
         <p style={{ margin: 0, fontSize: 12.5, color: "var(--ink-70)" }}>
           {reason} Use <strong>Connect</strong> in the bottom-right navigation, then choose
           MetaMask, Rabby, Coinbase, OKX, Phantom, or Trust.
@@ -219,7 +219,7 @@ function AuthPrompt({ reason }: { reason: string }) {
 
   if (chainId !== CHAIN_ID) {
     return (
-      <Panel title="Wrong network" subtitle={`Switch to chain ${CHAIN_ID}`}>
+      <Panel className="tj-auth-panel" title="Switch network to continue" subtitle={`Robinhood Chain · ${CHAIN_ID}`}>
         <p style={{ margin: 0, fontSize: 12.5, color: "var(--ink-70)" }}>
           This page only works on Robinhood Chain ({CHAIN_ID}).
         </p>
@@ -237,7 +237,7 @@ function AuthPrompt({ reason }: { reason: string }) {
   }
 
   return (
-    <Panel title="Sign in to continue" subtitle="Prove you own this wallet">
+    <Panel className="tj-auth-panel" title="Sign in to open your book" subtitle="Wallet ownership check · no funds move">
       <p style={{ margin: 0, fontSize: 12.5, color: "var(--ink-70)" }}>
         {reason} Signing is free. It proves you own this wallet and moves no funds.
       </p>
@@ -270,7 +270,15 @@ function AuthPrompt({ reason }: { reason: string }) {
   );
 }
 
-export function RequireAuth({ reason, children }: { reason: string; children: ReactNode }) {
+export function RequireAuth({
+  reason,
+  children,
+  fallback,
+}: {
+  reason: string;
+  children: ReactNode;
+  fallback?: ReactNode;
+}) {
   const { isAuthed, isLoading } = useAuth();
   if (isLoading) {
     return (
@@ -280,7 +288,7 @@ export function RequireAuth({ reason, children }: { reason: string; children: Re
     );
   }
   if (!isAuthed) {
-    return <AuthPrompt reason={reason} />;
+    return fallback === undefined ? <AuthPrompt reason={reason} /> : <>{fallback}</>;
   }
   return <>{children}</>;
 }

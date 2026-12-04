@@ -51,7 +51,7 @@ function RailLink({
       aria-current={active ? "page" : undefined}
       title={label}
     >
-      <Icon size={13} strokeWidth={1.6} aria-hidden />
+      <Icon size={16} strokeWidth={1.7} aria-hidden />
       <span>{label}</span>
     </Link>
   );
@@ -274,7 +274,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 title={item.label}
                 aria-label={item.label}
               >
-                <Icon size={14} strokeWidth={1.5} aria-hidden />
+                <Icon size={16} strokeWidth={1.6} aria-hidden />
               </Link>
             );
           })}
@@ -285,6 +285,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="tj-sheet">
           <header className="tj-masthead">
             <Link href="/" className="tj-mast-brand">
+              <img className="tj-brand-mark" src="/icon.svg" alt="" width="30" height="30" />
               <span className="tj-mast-word">taojia</span>
               <span className="tj-mast-sub">
                 {session ? "signed in" : "read only"}
@@ -350,7 +351,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           aria-expanded={indexOpen}
           aria-haspopup="dialog"
         >
-          <LayoutGrid size={13} strokeWidth={1.6} aria-hidden />
+          <LayoutGrid size={15} strokeWidth={1.7} aria-hidden />
           Index
         </button>
 

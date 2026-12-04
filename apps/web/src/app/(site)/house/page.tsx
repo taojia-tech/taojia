@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getHouse } from "@/lib/api";
 import { Badge, EmptyState, KeyValue, Notice, PageHead, Panel, Spinner, Stat, StatGrid } from "@/components/ui";
+import { TokenMark } from "@/components/app/token-mark";
 
 const DEFAULT_PARAMS = {
   tickers: ["AAPL", "NVDA", "TSLA", "SPY", "QQQ", "MSFT", "GOOGL", "AMZN", "META", "SPCX"],
@@ -116,7 +117,10 @@ export default function HousePage() {
                     {data.inventory.map((row) => (
                       <tr key={row.ticker}>
                         <th scope="row" style={{ fontFamily: "TjMono, monospace", fontWeight: 500 }}>
-                          {row.ticker}
+                          <span className="tj-inventory-token">
+                            <TokenMark ticker={row.ticker} size={30} />
+                            {row.ticker}
+                          </span>
                         </th>
                         <td className="tj-mono">{formatUsd(row.inventoryUsd)}</td>
                         <td className="tj-mono" style={{ color: "var(--ink-55)" }}>

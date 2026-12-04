@@ -13,6 +13,7 @@ import { formatPrice, formatShares } from "@/lib/format";
 import type { CreateMandateInput, Side } from "@/lib/types";
 import { useAuth, RequireAuth } from "@/components/auth";
 import { Badge, Field, Notice, PageHead, Panel, Spinner } from "@/components/ui";
+import { TokenMark } from "@/components/app/token-mark";
 
 const WAD = 10n ** 18n;
 
@@ -138,6 +139,10 @@ function MandateForm() {
                   </option>
                 ))}
               </select>
+              <div className="tj-selected-asset" aria-live="polite">
+                <TokenMark ticker={ticker} size={34} />
+                <span><small>Selected asset</small><strong>{ticker}</strong></span>
+              </div>
             </Field>
 
             <Field label="Direction" required>

@@ -6,6 +6,7 @@ import { explorerTxUrl } from "@/lib/chain";
 import { formatDate, formatShares, formatUsdg, shortAddress } from "@/lib/format";
 import type { HistoryDeal } from "@/lib/types";
 import { Badge, EmptyState, Notice, PageHead, Panel, Spinner, Stat, StatGrid } from "@/components/ui";
+import { TokenMark } from "@/components/app/token-mark";
 
 function partyLabel(address: string, isHouse: boolean): string {
   return isHouse ? "House desk" : shortAddress(address);
@@ -16,8 +17,11 @@ function HistoryRow({ deal }: { deal: HistoryDeal }) {
   return (
     <tr>
       <th scope="row">
-        <div className="tj-druk" style={{ fontSize: 17 }}>
-          {deal.ticker}
+        <div className="tj-history-asset">
+          <TokenMark ticker={deal.ticker} size={32} />
+          <span className="tj-druk" style={{ fontSize: 17 }}>
+            {deal.ticker}
+          </span>
         </div>
         <div className="tj-mono" style={{ fontSize: 9.5, color: "var(--ink-40)" }}>
           {formatDate(deal.settledAt)}

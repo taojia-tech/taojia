@@ -50,7 +50,7 @@
   color: var(--ink);
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial,
     sans-serif;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
@@ -255,6 +255,14 @@
   text-transform: lowercase;
 }
 
+.tj-brand-mark {
+  display: block;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--ink);
+}
+
 .tj-mast-sub {
   display: inline-flex;
   align-items: center;
@@ -319,7 +327,7 @@
 
 .tj-head-kicker span {
   font-family: "TjMono", monospace;
-  font-size: 8.5px;
+  font-size: 10px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--ink-40);
@@ -336,8 +344,8 @@
   position: relative;
   margin: 0;
   font-family: "Druk", Impact, sans-serif;
-  font-size: clamp(2.6rem, 1.3rem + 4.6vw, 5.2rem);
-  line-height: 0.82;
+  font-size: clamp(2.5rem, 1.7rem + 3.3vw, 4.1rem);
+  line-height: 0.92;
   text-transform: uppercase;
   letter-spacing: -0.004em;
 }
@@ -346,8 +354,8 @@
   position: relative;
   max-width: 44rem;
   margin: 0.9rem 0 0;
-  font-size: 0.875rem;
-  line-height: 1.62;
+  font-size: 0.95rem;
+  line-height: 1.65;
   color: var(--ink-70);
 }
 
@@ -362,9 +370,8 @@
 /* ------------------------------------------------------------------ plate */
 
 .tj-panel {
-  border: 0;
-  border-top: 1px solid var(--ink);
-  background: transparent;
+  border: 1px solid var(--rule-mid);
+  background: var(--paper-raise);
   padding: 0;
 }
 
@@ -374,13 +381,14 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 6px;
-  padding: 9px 0 7px;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--rule);
 }
 
 .tj-panel-title {
   margin: 0;
   font-family: "TjMono", monospace;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 400;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -389,12 +397,12 @@
 
 .tj-panel-sub {
   margin: 2px 0 0;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-40);
 }
 
 .tj-panel-body {
-  padding: 4px 0 18px;
+  padding: 15px 16px 17px;
 }
 
 .tj-plate {
@@ -416,7 +424,7 @@
 
 .tj-stat {
   position: relative;
-  padding: 14px 16px 14px 0;
+  padding: 16px 16px 16px 14px;
   border-right: 1px solid var(--rule);
   transition: background var(--fast) var(--ease);
 }
@@ -437,7 +445,7 @@
 
 .tj-stat-label {
   font-family: "TjMono", monospace;
-  font-size: 8px;
+  font-size: 9.5px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--ink-40);
@@ -455,7 +463,7 @@
 .tj-stat-hint {
   margin-top: 3px;
   font-family: "TjMono", monospace;
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.06em;
   color: var(--ink-40);
 }
@@ -1234,13 +1242,13 @@
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 7px;
+  gap: 9px;
   border: 0;
   border-right: 1px solid var(--rule);
   background: transparent;
-  padding: 0 15px;
+  padding: 0 17px;
   font-family: "TjMono", monospace;
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-55);
@@ -1290,7 +1298,7 @@
   align-items: center;
   gap: 5px;
   font-family: "TjMono", monospace;
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ink-40);
@@ -1669,5 +1677,338 @@
   .tj-modal-scrim,
   .tj-pop {
     animation: none !important;
+  }
+}
+
+/* ------------------------------------------------------ market-ledger polish */
+
+.tj-app .tj-market-board {
+  margin: 0 0 22px;
+  border: 1px solid var(--rule-mid);
+  background: var(--paper-deep);
+  padding: clamp(16px, 2.1vw, 28px);
+}
+
+.tj-app .tj-masthead {
+  padding-top: 16px;
+  padding-bottom: 15px;
+}
+
+.tj-app .tj-mast-brand {
+  align-items: center;
+  gap: 10px;
+}
+
+.tj-app .tj-mast-sub {
+  font-size: 10px;
+}
+
+.tj-app .tj-btn {
+  min-height: 36px;
+  padding: 8px 13px;
+  font-size: 11px;
+}
+
+.tj-app .tj-chip {
+  font-size: 10px;
+}
+
+.tj-app .tj-foot-legal {
+  font-size: 11.5px;
+}
+
+.tj-app .tj-foot-meta {
+  font-size: 9.5px;
+}
+
+.tj-market-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.tj-market-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 9px;
+  color: var(--ink-55);
+  font-family: "TjMono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+.tj-market-eyebrow svg {
+  color: var(--up);
+}
+
+.tj-market-head h2 {
+  margin: 0;
+  font-family: "Druk", Impact, sans-serif;
+  font-size: clamp(1.8rem, 1.3rem + 1.65vw, 2.7rem);
+  font-weight: 400;
+  line-height: 0.98;
+  text-transform: uppercase;
+}
+
+.tj-market-copy {
+  max-width: 650px;
+  margin: 9px 0 0;
+  color: var(--ink-70);
+  font-size: 13px;
+}
+
+.tj-market-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+}
+
+.tj-market-token {
+  min-width: 0;
+  border: 1px solid var(--rule);
+  background: var(--paper-raise);
+  padding: 13px 14px 12px;
+  transition: border-color var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+
+.tj-market-token:hover {
+  transform: translateY(-2px);
+  border-color: var(--ink);
+}
+
+.tj-market-token-top {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.tj-token-mark {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--rule-mid);
+  background: #fff;
+}
+
+.tj-token-mark img {
+  display: block;
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
+}
+
+.tj-token-mark > span {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: "TjMono", monospace;
+  font-size: 11px;
+  letter-spacing: -0.04em;
+}
+
+.tj-market-token-name {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.tj-market-token-name strong {
+  font-family: "TjMono", monospace;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+.tj-market-token-name > span,
+.tj-market-price-row > span {
+  color: var(--ink-55);
+  font-size: 10.5px;
+}
+
+.tj-market-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--warn);
+  font-family: "TjMono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.tj-market-state i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.tj-market-state.is-live {
+  color: var(--up);
+}
+
+.tj-market-price-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+
+.tj-market-price-row strong {
+  font-family: "TjMono", monospace;
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.tj-market-price-row > span {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tj-market-token .tj-chip {
+  margin-top: 9px;
+}
+
+.tj-market-note {
+  margin: 13px 0 0;
+  color: var(--ink-55);
+  font-size: 11px;
+}
+
+.tj-market-message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 82px;
+  border: 1px solid var(--rule);
+  background: var(--paper-raise);
+  padding: 16px;
+  color: var(--ink-70);
+}
+
+.tj-auth-panel {
+  max-width: 900px;
+  border-top: 3px solid var(--ink);
+}
+
+.tj-auth-panel .tj-panel-title {
+  font-family: "Druk", Impact, sans-serif;
+  font-size: 22px;
+  letter-spacing: 0;
+}
+
+.tj-row-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tj-row-copy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.tj-history-asset,
+.tj-inventory-token {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.tj-selected-asset {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  border: 1px solid var(--rule);
+  background: var(--paper-raise);
+  padding: 8px 10px;
+}
+
+.tj-selected-asset > span:last-child {
+  display: grid;
+  gap: 1px;
+}
+
+.tj-selected-asset small {
+  color: var(--ink-55);
+  font-family: "TjMono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.tj-selected-asset strong {
+  font-family: "Druk", Impact, sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+}
+
+@media (max-width: 720px) {
+  .tj-market-head {
+    align-items: start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .tj-market-grid {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    margin-right: -16px;
+    padding: 0 16px 8px 0;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    overscroll-behavior-x: contain;
+  }
+
+  .tj-market-token {
+    flex: 0 0 min(78vw, 250px);
+    padding: 10px;
+    scroll-snap-align: start;
+  }
+
+  .tj-market-token-top {
+    gap: 8px;
+  }
+
+  .tj-market-state {
+    display: none;
+  }
+
+  .tj-market-price-row > span {
+    text-align: left;
+  }
+
+}
+
+.tj-market-scroll-hint {
+  display: none;
+  margin: -9px 0 12px;
+  color: var(--ink-55);
+  font-family: "TjMono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 720px) {
+  .tj-market-scroll-hint {
+    display: block;
   }
 }

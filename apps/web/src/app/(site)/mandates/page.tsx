@@ -9,6 +9,8 @@ import { NegotiationLiveStatus } from "@/components/negotiation";
 import { Badge, EmptyState, Notice, PageHead, Spinner, Stat, StatGrid } from "@/components/ui";
 import { formatDate, formatPrice } from "@/lib/format";
 import type { Mandate, MandateStatus } from "@/lib/types";
+import { GuestMarketBoard } from "@/components/app/guest-market-board";
+import { TokenMark } from "@/components/app/token-mark";
 
 const STATUS_TONE: Record<MandateStatus, "neutral" | "good" | "warn" | "bad" | "solid"> = {
   open: "solid",
@@ -66,13 +68,16 @@ function BlotterRow({
         <span className="tj-row-idx">{String(index + 1).padStart(2, "0")}</span>
 
         <span className="tj-row-main">
-          <span style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
-            <span className="tj-druk" style={{ fontSize: 22, lineHeight: 1 }}>
-              {mandate.ticker}
-            </span>
-            <span className="tj-mono" style={{ fontSize: 10, opacity: 0.6 }}>
-              {mandate.side === "buyer" ? "BUY" : "SELL"} {sizeLabel(mandate)}
-              {mandate.targetPrice ? ` @ ${formatPrice(mandate.targetPrice)}` : ""}
+          <TokenMark ticker={mandate.ticker} size={38} />
+          <span className="tj-row-copy">
+            <span style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
+              <span className="tj-druk" style={{ fontSize: 22, lineHeight: 1 }}>
+                {mandate.ticker}
+              </span>
+              <span className="tj-mono" style={{ fontSize: 10, opacity: 0.6 }}>
+                {mandate.side === "buyer" ? "BUY" : "SELL"} {sizeLabel(mandate)}
+                {mandate.targetPrice ? ` @ ${formatPrice(mandate.targetPrice)}` : ""}
+              </span>
             </span>
           </span>
         </span>
@@ -237,9 +242,7 @@ export default function MandatesPage() {
         title="Mandates"
         lede={
           <>
-            Every order you have put on the book, with live negotiation state. Expand a line
-            to see its terms, or cancel anything that has not filled. Your secret reserve is
-            never displayed on any page, not even here.
+            Track live negotiations and manage open orders. Your secret reserve is never shown.
           </>
         }
         actions={
@@ -250,7 +253,8 @@ export default function MandatesPage() {
       />
 
       <div style={{ marginTop: 26 }}>
-        <RequireAuth reason="Sign in to see your mandates.">
+        <GuestMarketBoard />
+        <RequireAuth reason="Sign in to see your mandates." fallback={null}>
           <MandatesList />
         </RequireAuth>
       </div>
