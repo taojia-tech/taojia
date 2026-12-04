@@ -210,8 +210,8 @@ function AuthPrompt({ reason }: { reason: string }) {
     return (
       <Panel title="Wallet required" subtitle="Connect a wallet">
         <p style={{ margin: 0, fontSize: 12.5, color: "var(--ink-70)" }}>
-          {reason} Use <strong>Connect wallet</strong> in the top bar: MetaMask, Rabby,
-          Coinbase, OKX, Phantom, or Trust.
+          {reason} Use <strong>Connect</strong> in the bottom-right navigation, then choose
+          MetaMask, Rabby, Coinbase, OKX, Phantom, or Trust.
         </p>
       </Panel>
     );
