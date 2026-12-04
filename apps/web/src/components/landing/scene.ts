@@ -262,6 +262,9 @@ export class LabsScene {
     material.temporalDistortion = 0.3;
     material.thickness = 0.08;
     material.buffer = this.rtWorks.texture;
+    // Gentle always-on refraction so the glass reads as glass before hover too
+    // (the original only raised distortion on hover, which read as "flat").
+    material.uniforms.distortion.value = 6;
     return material;
   }
 
@@ -974,7 +977,7 @@ export class LabsScene {
       this.hoveredWork = null;
       this.cb.onCursor?.("", "none");
       gsap.to(work.scale, { x: 10000, y: 10000, z: 10000, duration: 0.5, ease: "power2.out" });
-      gsap.to(material.uniforms.distortion, { value: 0, duration: 0.5, ease: "power2.out" });
+      gsap.to(material.uniforms.distortion, { value: 6, duration: 0.5, ease: "power2.out" });
     }
   }
 
@@ -1216,8 +1219,8 @@ function drawTickerCard(canvas: HTMLCanvasElement, card: TickerCard, fontsReady:
   // no white or frosted fill.
   // Restore the solid black frame (top/bottom border) the ticker band had.
   ctx.fillStyle = ink;
-  ctx.fillRect(0, 0, W, 2);
-  ctx.fillRect(0, H - 2, W, 2);
+  ctx.fillRect(0, 0, W, 3);
+  ctx.fillRect(0, H - 3, W, 3);
 
   // The front of the cylinder samples u = 0.75, so phase the blocks around it.
   for (let repeat = -1; repeat <= REPEATS; repeat += 1) {
