@@ -130,5 +130,27 @@ jobs:
         if: steps.cloudflare.outputs.ready == 'true'
         shell: bash
         run: |
-          curl --fail --retry 8 --retry-delay 5 https://api.taojia.asifaq.com/health
-          curl --fail --retry 8 --retry-delay 5 https://taojia.asifaq.com/
+          health_file="$RUNNER_TEMP/taojia-health.json"
+          health_status=$(curl --silent --show-error --retry 8 --retry-delay 5 \
+            --output "$health_file" --write-out '%{http_code}' \
+            https://api.taojia.asifaq.com/health)
+          node - "$health_file" "$health_status" <<'NODE'
+          const fs = require('node:fs');
+          const [file, status] = process.argv.slice(2);
+          const body = JSON.parse(fs.readFileSync(file, 'utf8'));
+          if (status === '200' && body.ok === true) {
+            console.log('API smoke passed');
+          } else if (status === '403' && body.error?.code === 'GeoBlocked') {
+            console.log(`API smoke reached Worker; expected geo-block for this runner (${body.error.message})`);
+          } else {
+            console.error(`API smoke failed: HTTP ${status}`, body);
+            process.exit(1);
+          }
+          NODE
+          web_status=$(curl --silent --show-error --retry 8 --retry-delay 5 \
+            --output /dev/null --write-out '%{http_code}' https://taojia.asifaq.com/)
+          if [[ "$web_status" != "200" ]]; then
+            echo "Web smoke failed: HTTP $web_status"
+            exit 1
+          fi
+          echo "Web smoke passed (HTTP 200)"
