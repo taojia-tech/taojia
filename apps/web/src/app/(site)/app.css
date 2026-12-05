@@ -1481,6 +1481,12 @@
 
 @media (max-width: 899px) {
   .tj-stage {
+    height: 390px;
+  }
+}
+
+@media (max-width: 560px) {
+  .tj-stage {
     height: 470px;
   }
 }
