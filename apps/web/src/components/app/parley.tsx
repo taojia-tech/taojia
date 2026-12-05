@@ -3,7 +3,7 @@
 // The haggle as a price ladder: buyer bids step up, seller asks step down, and the
 // handshake marks where they met. Flat colour, arrows for offers. Display only.
 import { useCallback, useState, type ReactNode } from "react";
-import { ArrowDownRight, ArrowUpRight, Handshake, Lock, Minus, Target } from "lucide-react";
+import { Activity, ArrowDownRight, ArrowUpRight, Handshake, Lock, Minus, Target } from "lucide-react";
 import { TokenMark } from "./token-mark";
 
 export interface ParleyOffer {
@@ -165,8 +165,8 @@ export function Parley({
 }
 
 /**
- * The mandate as a price ruler: the market, your public target, and the sealed
- * limit your agent will never cross. Only the browser sees this drawing.
+ * The mandate as a price ladder: the market, your public target, and the sealed
+ * limit your agent will never cross. Only the browser sees these numbers.
  */
 export function Envelope({
   ticker,
@@ -181,52 +181,54 @@ export function Envelope({
   target: number | null;
   reserve: number | null;
 }) {
-  const known = [reference, target, reserve].filter((v): v is number => v !== null && v > 0);
-  const centre = reference ?? target ?? reserve ?? 0;
-  const spread = Math.max(...known.map((v) => Math.abs(v - centre)), centre * 0.006) * 1.45;
-  /** Percentage from the top of the ruler. */
-  const at = (v: number) => 8 + (1 - (v - (centre - spread)) / (spread * 2 || 1)) * 84;
-  const rows = [
-    { key: "ref", label: "Market", icon: Minus, value: reference },
-    { key: "target", label: "Your target", icon: Target, value: target },
-    { key: "limit", label: side === "buyer" ? "Never above" : "Never below", icon: Lock, value: reserve },
-  ]
-    .filter((r): r is typeof r & { value: number } => r.value !== null && r.value > 0)
-    .map((r) => ({ ...r, top: at(r.value) }))
-    .sort((a, b) => a.top - b.top);
-  // Keep labels apart when prices sit close together.
-  const labelTops = rows.map((r) => r.top);
-  for (let i = 1; i < labelTops.length; i += 1) labelTops[i] = Math.max(labelTops[i]!, labelTops[i - 1]! + 20);
-  const limit = reserve && reserve > 0 ? at(reserve) : null;
+  const buying = side === "buyer";
+  const limit = {
+    key: "limit",
+    icon: Lock,
+    label: buying ? "Never pay above" : "Never sell below",
+    note: "Your secret reserve",
+    value: reserve,
+  };
+  const market = { key: "ref", icon: Activity, label: "Market now", note: `${ticker} reference price`, value: reference };
+  const aim = { key: "target", icon: Target, label: "Your target", note: "The price you ask for", value: target };
+  // Highest price on top. Until all three exist, keep the usual order for this side.
+  const usual = buying ? [limit, market, aim] : [aim, market, limit];
+  const complete = usual.every((r) => r.value !== null && r.value > 0);
+  const rows = complete ? [...usual].sort((a, b) => b.value! - a.value!) : usual;
+
+  const gap = (value: number) => {
+    if (!reference) return null;
+    const pct = ((value - reference) / reference) * 100;
+    return `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%`;
+  };
 
   return (
-    <div className="tj-envelope" data-side={side}>
-      <div className="tj-envelope-head">
+    <div className="tj-ladder" data-side={side}>
+      <div className="tj-ladder-head">
         <TokenMark ticker={ticker} size={34} />
-        <strong>{side === "buyer" ? `Buying ${ticker}` : `Selling ${ticker}`}</strong>
+        <strong>{buying ? `Buying ${ticker}` : `Selling ${ticker}`}</strong>
         <span>
           <Lock size={14} aria-hidden /> Limit stays sealed
         </span>
       </div>
-      <div className="tj-envelope-ruler">
-        {rows.length === 0 && <p>Waiting for the reference price.</p>}
-        {limit !== null && (
-          <div className="tj-envelope-sealed" style={side === "buyer" ? { top: 0, height: `${limit}%` } : { top: `${limit}%`, bottom: 0 }}>
-            <Lock size={18} aria-hidden />
-            <span>Your agent never goes here</span>
-          </div>
-        )}
-        {rows.map((r) => (
-          <div key={r.key} className="tj-envelope-line" data-k={r.key} style={{ top: `${r.top}%` }} />
-        ))}
-        {rows.map((r, i) => (
-          <div key={r.key} className="tj-envelope-label" data-k={r.key} style={{ top: `${labelTops[i]}%` }}>
-            <r.icon size={14} aria-hidden />
-            <span>{r.label}</span>
-            <b>{r.value.toFixed(2)}</b>
-          </div>
-        ))}
-      </div>
+      <ol className="tj-ladder-rows">
+        {rows.map((r) => {
+          const set = r.value !== null && r.value > 0;
+          return (
+            <li key={r.key} data-k={r.key} data-set={set}>
+              <r.icon size={20} aria-hidden />
+              <span>
+                <b>{r.label}</b>
+                <small>{r.note}</small>
+              </span>
+              <em>
+                {set ? r.value!.toFixed(2) : r.key === "ref" ? "…" : "Not set"}
+                {set && r.key !== "ref" && gap(r.value!) && <small>{gap(r.value!)} vs market</small>}
+              </em>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }
