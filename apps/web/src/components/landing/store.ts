@@ -7,6 +7,8 @@ export type CursorBlend = "none" | "difference";
 /** One glass card in the 3D works carousel, rendered as a live market card. */
 export interface TickerCard {
   ticker: string;
+  /** Two or three short uppercase lines under the ticker. */
+  blurb: string[];
   /** Preformatted USDG price, or null when the snapshot has no price. */
   price: string | null;
   /** Preformatted English data age, e.g. "12m ago". */

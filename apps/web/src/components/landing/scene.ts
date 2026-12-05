@@ -1,10 +1,10 @@
 "use client";
 
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
-import { FontLoader } from "three/examples/jsm/loaders/FontLoader.js";
+import { FontLoader, type Font } from "three/examples/jsm/loaders/FontLoader.js";
 import { MeshDiscardMaterial } from "@pmndrs/vanilla/materials/MeshDiscardMaterial.js";
 import { MeshTransmissionMaterial } from "@pmndrs/vanilla/materials/MeshTransmissionMaterial.js";
 import * as CANNON from "cannon-es";
@@ -28,6 +28,26 @@ const ASSET = {
 };
 
 const TEXT = "TAOJIA";
+
+/** The scroll story, keyed by the word meshes in the scene model (prefix match). */
+const STORY_WORDS: Array<[string, string]> = [
+  ["TOO", "SET PRICE"],
+  ["DELIGHT", "SEAL IT"],
+  ["INSPIRE", "HAGGLE"],
+  ["AND", "AND SIGN"],
+];
+
+/** Approximate download sizes, used because compressed responses carry no length. */
+const WEIGHT: Record<string, number> = {
+  [ASSET.hdr]: 1_600_000,
+  [ASSET.font]: 60_000,
+  [ASSET.scene]: 8_380_000,
+  [ASSET.half]: 120_000,
+  [ASSET.seg]: 120_000,
+  [ASSET.sphereMap]: 600_000,
+  [ASSET.pattern]: 300_000,
+  [ASSET.white]: 100_000,
+};
 
 export interface LabsSceneCallbacks {
   onProgress?: (percentage: number) => void;
@@ -194,6 +214,7 @@ export class LabsScene {
     this.createRenderTargets();
     this.buildMaterials();
 
+    window.addEventListener("click", this.onClick);
     window.addEventListener("resize", this.onResize, false);
     window.addEventListener("mousemove", this.onMouseMove, false);
 
@@ -283,37 +304,59 @@ export class LabsScene {
     const gltfLoader = this.createGltfLoader();
     const textureLoader = new THREE.TextureLoader();
 
-    const hdr = await new RGBELoader().loadAsync(ASSET.hdr);
+    // Everything downloads at once; the percentage follows the bytes that arrived,
+    // so the bar keeps moving while the large scene file is still on its way.
+    const loaded = new Map<string, number>();
+    const total = Object.values(WEIGHT).reduce((sum, size) => sum + size, 0);
+    let shown = 0;
+    const report = () => {
+      let done = 0;
+      for (const bytes of loaded.values()) done += bytes;
+      const value = Math.min(97, Math.floor((done / total) * 97));
+      if (value > shown) {
+        shown = value;
+        this.emitProgress(value);
+      }
+    };
+    const fetchAsset = <T>(
+      url: string,
+      loader: { loadAsync(url: string, onProgress?: (event: ProgressEvent) => void): Promise<T> },
+    ): Promise<T> =>
+      loader
+        .loadAsync(url, (event) => {
+          loaded.set(url, Math.min(event.loaded, WEIGHT[url] ?? 0));
+          report();
+        })
+        .then((asset) => {
+          loaded.set(url, WEIGHT[url] ?? 0);
+          report();
+          return asset;
+        });
+
+    const [hdr, font, main, half, seg, sphereMap, pattern, white] = await Promise.all([
+      fetchAsset(ASSET.hdr, new RGBELoader()),
+      fetchAsset(ASSET.font, new FontLoader()),
+      fetchAsset(ASSET.scene, gltfLoader),
+      fetchAsset(ASSET.half, gltfLoader),
+      fetchAsset(ASSET.seg, gltfLoader),
+      fetchAsset(ASSET.sphereMap, textureLoader),
+      fetchAsset(ASSET.pattern, textureLoader),
+      fetchAsset(ASSET.white, textureLoader),
+    ]);
     if (this.destroyed) return;
     hdr.mapping = THREE.EquirectangularReflectionMapping;
     this.scene.environment = hdr;
-    this.emitProgress(12);
-
-    await this.createText();
+    this.createText(font);
+    await this.loadMainScene(gltfLoader, main, font);
     if (this.destroyed) return;
-    this.emitProgress(20);
-
-    await this.loadMainScene(gltfLoader);
-    if (this.destroyed) return;
-    this.emitProgress(90);
-
-    await this.loadShardSetup(gltfLoader);
-    if (this.destroyed) return;
-    this.emitProgress(95);
-
-    const [sphereMap, pattern, white] = await Promise.all([
-      textureLoader.loadAsync(ASSET.sphereMap),
-      textureLoader.loadAsync(ASSET.pattern),
-      textureLoader.loadAsync(ASSET.white),
-    ]);
+    await this.loadShardSetup(half, seg);
     if (this.destroyed) return;
     this.createBackgroundSphere(sphereMap, pattern, white);
     this.emitProgress(100);
     this.cb.onReady?.();
   }
 
-  private async createText() {
-    const font = await new FontLoader().loadAsync(ASSET.font);
+  private createText(font: Font) {
     const material = new THREE.MeshBasicMaterial({
       color: 0,
       transparent: true,
@@ -352,8 +395,7 @@ export class LabsScene {
     this.contexts.push(ctx);
   }
 
-  private async loadMainScene(loader: GLTFLoader) {
-    const gltf = await loader.loadAsync(ASSET.scene);
+  private async loadMainScene(loader: GLTFLoader, gltf: GLTF, font: Font) {
     const root = gltf.scene;
     this.gltfScene = root;
 
@@ -505,6 +547,7 @@ export class LabsScene {
     });
 
     for (const word of root.children[5].children) {
+      this.retitle(word as THREE.Mesh, font);
       this.words.push(word);
       word.visible = false;
       (word as THREE.Mesh).material = new THREE.MeshBasicMaterial({
@@ -534,6 +577,31 @@ export class LabsScene {
     );
   }
 
+  /**
+   * The model ships its own scroll words. Swap each for ours, drawn in the same
+   * face and fitted into the original box so the camera choreography still frames it.
+   */
+  private retitle(mesh: THREE.Mesh, font: Font) {
+    const entry = STORY_WORDS.find(([prefix]) => mesh.name.toUpperCase().startsWith(prefix));
+    if (!entry || !mesh.geometry) return;
+    mesh.geometry.computeBoundingBox();
+    const original = mesh.geometry.boundingBox!;
+    const size = original.getSize(new THREE.Vector3());
+    const centre = original.getCenter(new THREE.Vector3());
+    const geometry = new THREE.ShapeGeometry(font.generateShapes(entry[1], 100));
+    geometry.computeBoundingBox();
+    const drawn = geometry.boundingBox!.getSize(new THREE.Vector3());
+    const middle = geometry.boundingBox!.getCenter(new THREE.Vector3());
+    // Portrait screens see a narrow slice of the stage, so the words shrink to stay whole.
+    const narrow = window.innerWidth < window.innerHeight ? 0.62 : 1;
+    const scale = Math.min(size.y / drawn.y, (size.x * 1.1) / drawn.x) * narrow;
+    geometry.translate(-middle.x, -middle.y, 0);
+    geometry.scale(scale, scale, 1);
+    geometry.translate(centre.x, centre.y, centre.z);
+    mesh.geometry.dispose();
+    mesh.geometry = geometry;
+  }
+
   private setScrollColors(fromA: string, toA: string, fromB: string, toB: string, progress: number) {
     if (!this.jellyMaterial || !this.jellyOuterMaterial) return;
     const a = new THREE.Color(fromA).convertLinearToSRGB().lerp(new THREE.Color(toA).convertLinearToSRGB(), progress);
@@ -542,16 +610,14 @@ export class LabsScene {
     this.jellyOuterMaterial.color = b;
   }
 
-  private async loadShardSetup(loader: GLTFLoader) {
+  private async loadShardSetup(half: GLTF, seg: GLTF) {
     this.world.gravity.set(0, 2, 0);
-    const half = await loader.loadAsync(ASSET.half);
     half.scene.scale.set(3, 3, 3);
     half.scene.position.set(0, 0, 0);
     half.scene.visible = false;
     const halfClone = half.scene.clone();
     this.scene.add(half.scene);
 
-    const seg = await loader.loadAsync(ASSET.seg);
     const geometry = (halfClone.children[0] as THREE.Mesh).geometry;
     geometry.computeVertexNormals();
     const position = geometry.attributes.position.array as ArrayLike<number>;
@@ -930,7 +996,7 @@ export class LabsScene {
     if (this.pointerBody && this.pointerShape) {
       this.raycaster.setFromCamera(this.pointer, this.camera);
       const hits = this.halfMesh ? this.raycaster.intersectObject(this.halfMesh, true) : [];
-      if (hits.length > 0) {
+      if (hits.length > 0 && !this.finished) {
         if (!this.pointerOnBall) {
           this.pointerOnBall = true;
           this.cb.onCursor?.("Click<br> and hold", "none");
@@ -1099,6 +1165,13 @@ export class LabsScene {
     }
   };
 
+  /** The token whose glass band is under the pointer, if any. */
+  private onClick = () => {
+    if (!this.hoveredWork) return;
+    const card = this.tickerCards[this.works.indexOf(this.hoveredWork)];
+    if (card) window.location.assign(`/mandates/new?ticker=${encodeURIComponent(card.ticker)}`);
+  };
+
   private onResize = () => {
     this.camera.aspect = window.innerWidth / window.innerHeight;
     this.camera.updateProjectionMatrix();
@@ -1184,6 +1257,7 @@ export class LabsScene {
     this.destroyed = true;
     gsap.ticker.remove(this.tick);
     window.removeEventListener("resize", this.onResize);
+    window.removeEventListener("click", this.onClick);
     window.removeEventListener("mousemove", this.onMouseMove);
     for (const ctx of this.contexts) ctx.revert();
     for (const tween of this.decalTweens) tween.kill();
@@ -1194,6 +1268,20 @@ export class LabsScene {
     }
   }
 }
+/** A small checker mark unique to each ticker. */
+function pixelMark(ctx: CanvasRenderingContext2D, x: number, y: number, seed: string) {
+  let bits = [...seed].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) >>> 0, 7);
+  for (let row = 0; row < 6; row += 1) {
+    for (let col = 0; col < 3; col += 1) {
+      bits = (bits * 1103515245 + 12345) >>> 0;
+      if ((bits >>> 16) & 1) {
+        ctx.fillRect(x + col * 8, y + row * 8, 8, 8);
+        ctx.fillRect(x + (5 - col) * 8, y + row * 8, 8, 8);
+      }
+    }
+  }
+}
+
 /**
  * Draws one live market band into the canvas that feeds a glass work's decal.
  *
@@ -1251,12 +1339,17 @@ function drawTickerCard(canvas: HTMLCanvasElement, card: TickerCard, fontsReady:
     ctx.font = "500 44px 'IBM Plex Mono', monospace";
     ctx.fillText(price, x1 - 26, 108);
 
-    // footer: data age + token state
+    // lower row, as on the reference bands: description, a pixel mark, then tags
     ctx.textAlign = "left";
-    ctx.font = "600 21px 'IBM Plex Mono', monospace";
-    ctx.letterSpacing = "2px";
-    ctx.fillText(card.price ? `REF · ${card.age}` : "NO FEED", x0 + 26, 158);
-    ctx.letterSpacing = "0px";
+    ctx.font = "600 13px 'IBM Plex Mono', monospace";
+    card.blurb.forEach((line, i) => ctx.fillText(line, x0 + 26, 142 + i * 17));
+    pixelMark(ctx, x0 + UNIT * 0.56, 134, card.ticker);
+    ctx.font = "600 14px 'IBM Plex Mono', monospace";
+    const tags = [card.price ? `REF ${card.age.toUpperCase()}` : "NO FEED", "SEALED LIMIT", "ATOMIC SETTLE"];
+    tags.forEach((tag, i) => {
+      ctx.fillRect(x0 + UNIT * 0.68, 137 + i * 18, 6, 6);
+      ctx.fillText(tag, x0 + UNIT * 0.68 + 14, 144 + i * 18);
+    });
 
     if (card.status) {
       ctx.textAlign = "right";

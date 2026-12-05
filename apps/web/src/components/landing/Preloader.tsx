@@ -62,7 +62,7 @@ export function Preloader() {
       });
     } else {
       tl.to(progressRef.current, { width: "100%", ease: "power2.inOut", duration: 1.2, delay: 0.4 });
-      tl.to([loadingRef.current, valueRef.current], {
+      tl.to([loadingRef.current, valueRef.current, progressRef.current], {
         opacity: 0,
         ease: "power2.inOut",
         duration: 0.5,

@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowDownRight, ArrowUpRight, FilePlus2, Info, Landmark, Lock, Send, Wand2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -42,6 +42,11 @@ function MandateForm() {
   const { session } = useAuth();
 
   const [ticker, setTicker] = useState<string>("AAPL");
+  // The landing's glass bands link here with ?ticker=.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("ticker");
+    if (wanted && STOCK_TOKENS.some((t) => t.ticker === wanted)) setTicker(wanted);
+  }, []);
   const [side, setSide] = useState<Side>("buyer");
   const [shares, setShares] = useState("");
   const [targetPrice, setTargetPrice] = useState("");

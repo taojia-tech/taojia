@@ -445,9 +445,11 @@ body.index-page-body {
   font-weight: 500;
   letter-spacing: 0.36px;
   line-height: 14px;
-  opacity: 0;
   text-align: center;
   text-transform: uppercase;
+}
+.labs-root #cursor .wrapper .text p {
+  opacity: 0;
 }
 .labs-root #cursor.dif {
   mix-blend-mode: difference;
@@ -1884,4 +1886,12 @@ html.labs-html {
 }
 .labs-root header .header .right-menu > a.nav-app:hover {
   opacity: 0.7;
+}
+
+/* Phones: the scene copy sits above the sound toggle and colour customiser. */
+@media (max-width: 767px) {
+  .labs-root .scene-texts .wrapper .bottom-texts .bottom-text {
+    bottom: 128px;
+    font-size: 25px;
+  }
 }

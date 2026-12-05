@@ -19,6 +19,13 @@ gsap.registerPlugin(ScrollTrigger);
 /** The four Stock Tokens featured in the 3D works carousel, in scene order. */
 const FEATURED = ["AAPL", "NVDA", "TSLA", "SPY"] as const;
 
+const BLURB: Record<(typeof FEATURED)[number], string[]> = {
+  AAPL: ["APPLE STOCK TOKEN.", "SET YOUR PRICE AND", "LET AGENTS HAGGLE."],
+  NVDA: ["NVIDIA STOCK TOKEN.", "YOUR LIMIT STAYS", "SEALED."],
+  TSLA: ["TESLA STOCK TOKEN.", "SIGN ONLY THE PRICE", "YOU LIKE."],
+  SPY: ["S&P 500 STOCK TOKEN.", "SETTLED IN ONE", "TRANSACTION."],
+};
+
 /** English data-age label for the market cards. */
 function ageLabelEn(seconds: number | null | undefined): string {
   if (seconds === null || seconds === undefined || Number.isNaN(seconds)) return "no feed";
@@ -59,6 +66,7 @@ export function Landing() {
       const token = byTicker.get(ticker);
       return {
         ticker,
+        blurb: BLURB[ticker],
         price: token?.priceUsdg ? formatPrice(token.priceUsdg) : null,
         age: ageLabelEn(token?.priceAgeSeconds),
         status: statusBadge(token),
@@ -81,11 +89,37 @@ export function Landing() {
   useEffect(() => {
     const lenis = new Lenis({ duration: 1.1, smoothWheel: true });
     lenis.on("scroll", ScrollTrigger.update);
+
+    // The page holds still behind the loader and the intro, so the footer can never
+    // slide over them. It is released once the camera arrives (or shortly after
+    // START, should WebGL have failed).
+    const root = document.documentElement;
+    let released = false;
+    let fallback: ReturnType<typeof setTimeout> | undefined;
+    const release = () => {
+      if (released) return;
+      released = true;
+      root.style.overflow = "";
+      lenis.start();
+    };
+    if (useLabsStore.getState().sceneStartingPosition) released = true;
+    else {
+      window.scrollTo(0, 0);
+      root.style.overflow = "hidden";
+      lenis.stop();
+    }
+    const unlock = useLabsStore.subscribe((state, previous) => {
+      if (state.sceneStartingPosition) release();
+      else if (state.sceneStarted && !previous.sceneStarted) fallback = setTimeout(release, 6000);
+    });
     const raf = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
     return () => {
       gsap.ticker.remove(raf);
+      unlock();
+      clearTimeout(fallback);
+      root.style.overflow = "";
       lenis.destroy();
     };
   }, []);
