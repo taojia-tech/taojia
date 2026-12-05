@@ -34,11 +34,15 @@ describe("closing an acceptable gap", () => {
     expect(closeIfAcceptable({ ...ctx, reserveMicro: 351_000_000n }, counter, { isFinal: true, isLastOwn: true, isHouse: true })).toBe(counter);
   });
 
-  it("moves a user agent's last offer halfway without passing the reserve", () => {
-    const halfway = closeIfAcceptable(ctx, counter, { isFinal: false, isLastOwn: true, isHouse: false });
-    expect(halfway.offer).toMatchObject({ action: "offer", priceMicro: 350_375_000n });
-    const clamped = closeIfAcceptable({ ...ctx, reserveMicro: 350_400_000n }, counter, { isFinal: false, isLastOwn: true, isHouse: false });
-    expect(clamped.offer.priceMicro).toBe(350_400_000n);
+  it("takes an acceptable price on a side's last turn so an overlapping deal is not lost", () => {
+    const result = closeIfAcceptable(ctx, counter, { isFinal: false, isLastOwn: true, isHouse: false });
+    expect(result.offer).toMatchObject({ action: "accept", priceMicro: 350_300_000n });
+  });
+
+  it("moves a user agent's last offer halfway when the price is not yet acceptable, within reserve", () => {
+    const strict = { ...ctx, reserveMicro: 350_400_000n };
+    const clamped = closeIfAcceptable(strict, counter, { isFinal: false, isLastOwn: true, isHouse: false });
+    expect(clamped.offer).toMatchObject({ action: "offer", priceMicro: 350_400_000n });
   });
 
   it("does not open a counter at the secret reserve", () => {

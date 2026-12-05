@@ -133,8 +133,8 @@ const CLOSE_GAP_DIVISOR = 1_000n;
 /**
  * Fractional concessions approach each other without ever crossing, so the last turns
  * close the gap:
- *  - accept when the opponent's price is within reserve and this is the session's final
- *    offer, or the house is on its own last turn or sees a negligible gap;
+ *  - accept when the opponent's price is within reserve and this side has no later turn
+ *    (or the house sees a negligible gap): countering instead can lose an overlapping deal;
  *  - otherwise a user agent's own last offer moves halfway to the opponent, within reserve.
  */
 export function closeIfAcceptable(
@@ -150,7 +150,7 @@ export function closeIfAcceptable(
   const acceptable = side === "buyer" ? lastOppMicro <= reserveMicro : lastOppMicro >= reserveMicro;
   const gap = lastOwnMicro == null ? null : lastOwnMicro > lastOppMicro ? lastOwnMicro - lastOppMicro : lastOppMicro - lastOwnMicro;
   const negligible = gap !== null && refMicro != null && gap <= refMicro / CLOSE_GAP_DIVISOR;
-  if (acceptable && (opts.isFinal || (opts.isHouse && (opts.isLastOwn || negligible)))) {
+  if (acceptable && (opts.isFinal || opts.isLastOwn || (opts.isHouse && negligible))) {
     return {
       offer: { action: "accept", priceMicro: lastOppMicro, message: "Closing at your last price." },
       source: resolution.source,
