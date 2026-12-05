@@ -17,6 +17,11 @@
   min-width: 0;
 }
 
+.tj-app .tj-page > .tj-panel {
+  width: 100%;
+  max-width: none;
+}
+
 /* ----------------------------------------------------------------- poster */
 
 .tj-poster {

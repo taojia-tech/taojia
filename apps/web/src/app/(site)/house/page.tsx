@@ -37,6 +37,7 @@ export default function HousePage() {
   const running = Boolean(data?.enabled && !data?.halted);
 
   const inventory = data?.inventory ?? [];
+  const largest = Math.max(1, ...inventory.map((r) => r.inventoryUsd));
   const limits = [
     { icon: Target, label: "Quote target", value: `± ${params.quoteSpreadPct}%`, note: "around the reference" },
     { icon: Lock, label: "Reserve (side limit)", value: `± ${params.reserveSpreadPct}%`, note: "never crossed" },
@@ -126,14 +127,9 @@ export default function HousePage() {
                 <span>{row.ticker}</span>
                 <b>{formatUsd(row.inventoryUsd)}</b>
                 <small>{row.shares} shares</small>
-                <i
-                  role="meter"
-                  aria-label={`${row.ticker} inventory against cap`}
-                  aria-valuemin={0}
-                  aria-valuemax={params.maxInventoryUsdPerTicker}
-                  aria-valuenow={Math.round(row.inventoryUsd)}
-                >
-                  <u style={{ width: `${Math.min(100, Math.max(0, (row.inventoryUsd / params.maxInventoryUsdPerTicker) * 100))}%` }} />
+                {/* Bar length compares this holding with the largest one. */}
+                <i aria-hidden>
+                  <u style={{ width: `${Math.max(2, (row.inventoryUsd / largest) * 100)}%` }} />
                 </i>
               </li>
             ))}

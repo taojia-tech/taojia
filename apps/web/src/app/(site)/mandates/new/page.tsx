@@ -356,12 +356,12 @@ export default function NewMandatePage() {
     <RequireAuth
       reason="Sign in to create a mandate."
       fallback={
-        <>
+        <div className="tj-page">
           <Poster tone="sky" glyph="出价" icon={FilePlus2} kicker="New mandate" title="Set your price" lede="Pick a Stock Token, set a target and a sealed limit, and let two agents haggle.">
             <CoinView tickers={["AAPL", "NVDA", "TSLA", "GOOGL", "ANT", "SPCX"]} label="Stock Token coins" />
           </Poster>
           <RequireAuth reason="Sign in to create a mandate.">{null}</RequireAuth>
-        </>
+        </div>
       }
     >
       <MandateForm />

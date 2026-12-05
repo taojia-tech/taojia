@@ -715,12 +715,12 @@ export default function ApprovalPage() {
     <RequireAuth
       reason="Sign in to approve this deal."
       fallback={
-        <>
+        <div className="tj-page">
           <Poster tone="cobalt" glyph="成交" icon={Handshake} kicker="Deal" title="Approve deal" lede="Your browser recomputes every number before you sign, and refuses if anything differs.">
             <CoinView tickers={["USDG", "AAPL"]} label="USDG and a Stock Token" />
           </Poster>
           <RequireAuth reason="Sign in to approve this deal.">{null}</RequireAuth>
-        </>
+        </div>
       }
     >
       <ApprovalFlow dealId={dealId} />
