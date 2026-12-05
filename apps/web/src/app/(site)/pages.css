@@ -71,7 +71,8 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-size: 11.5px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -82,14 +83,14 @@
 .tj-room-head h1,
 .tj-deal-head h1 {
   margin: 0;
-  font-family: "Druk", "Arial Narrow", Impact, sans-serif;
-  font-weight: 400;
-  line-height: 0.86;
-  text-transform: uppercase;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.018em;
 }
 
 .tj-poster h1 {
-  font-size: clamp(2.7rem, min(6vw, 9vh), 4.6rem);
+  font-size: clamp(2.05rem, min(4.6vw, 6.8vh), 3.5rem);
 }
 
 .tj-poster-lede {
@@ -173,11 +174,11 @@
   align-items: center;
   gap: 10px;
   margin: 0;
-  font-family: "Druk", Impact, sans-serif;
-  font-weight: 400;
-  font-size: 40px;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  font-size: 30.4px;
   line-height: 1;
-  text-transform: uppercase;
+  letter-spacing: -0.018em;
 }
 
 .tj-board-head > .tj-btn {
@@ -221,14 +222,15 @@
   background: var(--paper);
   padding: 0 6px;
   color: var(--ink);
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-weight: 400;
   font-size: 12px;
   text-align: center;
 }
 
 .tj-ticket .tj-mono .tj-btn {
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--tj-body);
   font-size: 13px;
 }
 
@@ -275,10 +277,11 @@
 .tj-ticket-side span {
   writing-mode: vertical-rl;
   rotate: 180deg;
-  font-family: "Druk", Impact, sans-serif;
-  font-size: 30px;
+  font-family: var(--tj-display);
+  font-size: 22.8px;
   line-height: 1;
-  text-transform: uppercase;
+  font-weight: 750;
+  letter-spacing: -0.018em;
 }
 
 .tj-ticket-body {
@@ -298,10 +301,11 @@
 
 .tj-app .tj-ticket h3 {
   margin: 0;
-  font-family: "Druk", Impact, sans-serif;
-  font-weight: 400;
-  font-size: 32px;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  font-size: 24.3px;
   line-height: 1;
+  letter-spacing: -0.018em;
 }
 
 .tj-ticket header p {
@@ -391,7 +395,7 @@
 }
 
 .tj-builder-show h1 {
-  font-size: clamp(2.8rem, 4.6vw, 4.6rem);
+  font-size: clamp(2.13rem, 3.5vw, 3.5rem);
 }
 
 .tj-builder-coin {
@@ -421,7 +425,8 @@
 }
 
 .tj-builder-quote b {
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-weight: 400;
   font-size: 20px;
   line-height: 1.2;
@@ -502,7 +507,8 @@
   background: #fff;
   padding: 2px 0;
   color: var(--ink);
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   cursor: pointer;
 }
@@ -647,7 +653,7 @@
 .tj-room-head h1,
 .tj-deal-head h1 {
   margin-top: 5px;
-  font-size: clamp(2.2rem, min(4.4vw, 7vh), 4.2rem);
+  font-size: clamp(1.67rem, min(3.3vw, 5.3vh), 3.19rem);
 }
 
 .tj-room-head .tj-steps,
@@ -690,11 +696,11 @@
 
 .tj-app .tj-banner h2 {
   margin: 0;
-  font-family: "Druk", Impact, sans-serif;
-  font-weight: 400;
-  font-size: 28px;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  font-size: 21.3px;
   line-height: 1.05;
-  text-transform: uppercase;
+  letter-spacing: -0.018em;
 }
 
 .tj-app .tj-banner p {
@@ -765,7 +771,8 @@
 }
 
 .tj-corner b {
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-weight: 400;
   font-size: clamp(20px, 2.4vw, 30px);
   line-height: 1.2;
@@ -787,10 +794,10 @@
   margin: 0;
   border-bottom: 2px solid var(--ink);
   padding: 11px 15px;
-  font-family: "Druk", Impact, sans-serif;
-  font-weight: 400;
-  font-size: 22px;
-  text-transform: uppercase;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  font-size: 16.7px;
+  letter-spacing: -0.018em;
 }
 
 .tj-app .tj-chat {
@@ -865,7 +872,8 @@
 
 .tj-app .tj-bubble-price {
   margin: 3px 0 0;
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-size: 21px;
   line-height: 1.2;
 }
@@ -1015,10 +1023,11 @@
 }
 
 .tj-price b {
-  font-family: "Druk", Impact, sans-serif;
-  font-weight: 400;
-  font-size: clamp(28px, min(3.4vw, 5.4vh), 46px);
+  font-family: var(--tj-display);
+  font-weight: 750;
+  font-size: clamp(21.3px, min(2.6vw, 4.1vh), 35px);
   line-height: 1.05;
+  letter-spacing: -0.018em;
 }
 
 .tj-deal .tj-swap-leg {
@@ -1029,11 +1038,12 @@
 }
 
 .tj-deal .tj-swap-leg strong {
-  font-size: clamp(1.7rem, 3vw, 2.7rem);
+  font-size: clamp(1.29rem, 2.3vw, 2.05rem);
 }
 
 .tj-swap-leg code {
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-size: 11.5px;
   opacity: 0.75;
 }
@@ -1060,10 +1070,11 @@
 
 .tj-app .tj-settled h2 {
   margin: 0;
-  font-family: "Druk", Impact, sans-serif;
-  font-weight: 400;
-  font-size: 44px;
-  line-height: 0.95;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  font-size: 33.4px;
+  line-height: 1;
+  letter-spacing: -0.018em;
 }
 
 .tj-app .tj-settled p {
@@ -1095,10 +1106,10 @@
   align-items: center;
   gap: 9px;
   margin: 0;
-  font-family: "Druk", Impact, sans-serif;
-  font-weight: 400;
-  font-size: 24px;
-  text-transform: uppercase;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  font-size: 18.2px;
+  letter-spacing: -0.018em;
 }
 
 .tj-sign .tj-notice ul {
@@ -1242,10 +1253,11 @@
 }
 
 .tj-big b {
-  font-family: "Druk", Impact, sans-serif;
-  font-weight: 400;
-  font-size: clamp(2.2rem, 3.4vw, 3rem);
-  line-height: 0.95;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  font-size: clamp(1.67rem, 2.6vw, 2.28rem);
+  line-height: 1;
+  letter-spacing: -0.018em;
 }
 
 .tj-big small {
@@ -1271,10 +1283,11 @@
 }
 
 .tj-figures b {
-  font-family: "Druk", Impact, sans-serif;
-  font-weight: 400;
-  font-size: 46px;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  font-size: 35px;
   line-height: 1;
+  letter-spacing: -0.018em;
 }
 
 .tj-figures small {
@@ -1317,7 +1330,8 @@
 }
 
 .tj-figures-wide em {
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-style: normal;
   text-align: right;
 }
@@ -1372,10 +1386,11 @@
 }
 
 .tj-done b {
-  font-family: "Druk", Impact, sans-serif;
-  font-weight: 400;
-  font-size: 28px;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  font-size: 21.3px;
   line-height: 1.05;
+  letter-spacing: -0.018em;
 }
 
 .tj-done small {
@@ -1473,16 +1488,18 @@
 }
 
 .tj-shelf li > span:not(.tj-token-mark) {
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
 }
 
 .tj-shelf b,
 .tj-limits b {
-  font-family: "Druk", Impact, sans-serif;
-  font-weight: 400;
-  font-size: 34px;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  font-size: 25.8px;
   line-height: 1;
+  letter-spacing: -0.018em;
 }
 
 .tj-shelf small {
@@ -1591,7 +1608,8 @@
 }
 
 .tj-account code {
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-size: 14px;
   overflow-wrap: anywhere;
 }
@@ -1615,10 +1633,11 @@
 }
 
 .tj-account-use b {
-  font-family: "Druk", Impact, sans-serif;
-  font-weight: 400;
-  font-size: 32px;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  font-size: 24.3px;
   line-height: 1;
+  letter-spacing: -0.018em;
 }
 
 .tj-account-use i {
@@ -1727,9 +1746,10 @@
 
 .tj-attest[data-ok] b {
   display: block;
-  font-family: "Druk", Impact, sans-serif;
-  font-weight: 400;
-  font-size: 26px;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  font-size: 19.8px;
+  letter-spacing: -0.018em;
 }
 
 .tj-attest[data-ok] p {
@@ -1754,7 +1774,8 @@
   border-radius: 6px;
   background: var(--paper);
   padding: 4px 8px;
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-size: 11.5px;
 }
 
@@ -1806,11 +1827,11 @@
 
 .tj-app .tj-plans h2 {
   margin: 0;
-  font-family: "Druk", Impact, sans-serif;
-  font-weight: 400;
-  font-size: 40px;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  font-size: 30.4px;
   line-height: 1;
-  text-transform: uppercase;
+  letter-spacing: -0.018em;
 }
 
 .tj-app .tj-plan-price {
@@ -1822,10 +1843,11 @@
 }
 
 .tj-plan-price b {
-  font-family: "Druk", Impact, sans-serif;
-  font-weight: 400;
-  font-size: 56px;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  font-size: 42.6px;
   line-height: 1;
+  letter-spacing: -0.018em;
 }
 
 .tj-app .tj-plans ul {
@@ -1851,7 +1873,8 @@
 }
 
 .tj-plan-note code {
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1882,7 +1905,7 @@
   }
 
   .tj-builder-show h1 {
-    font-size: 2.7rem;
+    font-size: 2.05rem;
   }
 
   .tj-builder-coin {
@@ -1981,7 +2004,7 @@
   }
 
   .tj-app .tj-banner h2 {
-    font-size: 22px;
+    font-size: 16.7px;
   }
 
   .tj-banner > svg {
@@ -2008,4 +2031,296 @@
   .tj-app .tj-table-note {
     padding-block: 6px;
   }
+}
+
+/* ------------------------------------------------------------- type tuning */
+
+/* Labels read as words, not as spaced-out code. */
+.tj-app .tj-chip,
+.tj-app .tj-kicker,
+.tj-app .tj-poster-kicker {
+  font-family: var(--tj-body);
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.tj-app .tj-chip {
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+.tj-app .tj-poster-kicker {
+  font-size: 13px;
+}
+
+.tj-app .tj-mono,
+.tj-app .tj-corner b,
+.tj-app .tj-bubble-price,
+.tj-app .tj-builder-quote b,
+.tj-app .tj-stage-tag b,
+.tj-app .tj-stage-deal b,
+.tj-app .tj-envelope-label b,
+.tj-app .tj-market-card b {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+/* ------------------------------------------------------------ layout pass */
+
+/* Tickets: equal height, actions on one baseline. */
+.tj-app .tj-ticket {
+  grid-template-columns: 52px minmax(0, 1fr);
+}
+
+.tj-app .tj-ticket-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.tj-app .tj-ticket header {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.tj-ticket-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  min-height: 40px;
+}
+
+.tj-app .tj-ticket-cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  padding: 8px 2px;
+  color: var(--down);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.tj-app .tj-ticket-cancel:hover {
+  text-decoration: underline;
+}
+
+.tj-live-status {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 10px;
+  background: var(--paper);
+  padding: 8px 8px 8px 12px;
+}
+
+.tj-app .tj-live-status p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.tj-live-status p span {
+  display: grid;
+  color: var(--ink-55);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.tj-live-status b {
+  color: var(--ink);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Figures: icon beside the number, no tall empty boxes. */
+.tj-app .tj-figures > div:not(.tj-figures-wide) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  gap: 0 14px;
+  padding: 12px 16px;
+}
+
+.tj-figures > div:not(.tj-figures-wide) > svg {
+  grid-row: span 2;
+  box-sizing: content-box;
+  border-radius: 12px;
+  background: var(--paper);
+  padding: 10px;
+}
+
+.tj-app .tj-figures b {
+  font-size: 30px;
+  line-height: 1.15;
+}
+
+.tj-app .tj-figures > .tj-figures-wide {
+  gap: 5px;
+  padding: 10px 18px;
+}
+
+/* House shelf: ten quoted tickers sit in two full rows of five. */
+.tj-app .tj-shelf li {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 12px;
+  padding: 12px 14px;
+}
+
+.tj-shelf li > .tj-token-mark {
+  grid-row: span 3;
+}
+
+.tj-shelf li > i {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+}
+
+.tj-app .tj-shelf b {
+  font-size: 22px;
+}
+
+@media (min-width: 1100px) {
+  .tj-app .tj-shelf {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.tj-app .tj-limits {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tj-app .tj-limits li {
+  align-content: start;
+  gap: 3px;
+  padding: 14px;
+}
+
+.tj-app .tj-limits b {
+  font-size: 26px;
+}
+
+@media (min-width: 700px) {
+  .tj-app .tj-limits {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .tj-app .tj-limits {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.tj-app .tj-block {
+  gap: 10px;
+}
+
+/* Settings header. */
+.tj-app .tj-account {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  gap: 14px 22px;
+  padding: 18px 24px;
+}
+
+.tj-account .tj-poster-glyph {
+  right: 30%;
+  bottom: -0.3em;
+  font-size: 150px;
+}
+
+.tj-app .tj-account h1 {
+  margin: 0 12px 0 0;
+  font-family: var(--tj-display);
+  font-size: 40px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.tj-app .tj-account-face {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+}
+
+.tj-app .tj-plans article {
+  gap: 9px;
+  padding: 18px 20px;
+}
+
+.tj-app .tj-plan-price b {
+  font-size: 34px;
+}
+
+/* Ticker walls stretch their last row instead of leaving a hole. */
+.tj-app .tj-builder-form .tj-tickers,
+.tj-app .tj-faucet-tokens {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.tj-app .tj-builder-form .tj-ticker {
+  flex: 1 0 calc(16.66% - 5px);
+}
+
+.tj-app .tj-faucet-tokens .tj-ticker {
+  flex: 1 0 calc(16.66% - 8px);
+}
+
+/* Full-width faucet: all eleven marks sit in one row. */
+@media (min-width: 1000px) {
+  .tj-app .tj-settings-grid[data-single] .tj-faucet-tokens .tj-ticker {
+    flex-basis: 74px;
+  }
+}
+
+@media (min-width: 620px) {
+  .tj-app .tj-builder-row:has(#expiry) {
+    grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+  }
+}
+
+.tj-app #expiry {
+  padding-inline: 10px;
+  font-size: 13px;
+}
+
+/* The wordmark speaks the same voice as the page titles. */
+.tj-app .tj-masthead .tj-mast-word,
+.tj-app .tj-spine .tj-spine-mark {
+  font-family: var(--tj-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-transform: none;
+}
+
+.tj-app .tj-masthead .tj-mast-word {
+  font-size: 23px;
+}
+
+/* Deal figures use the whole strip. */
+.tj-app .tj-price {
+  justify-content: space-between;
+  align-items: center;
+  padding-inline: 26px;
+}
+
+.tj-app .tj-deal .tj-swap-leg {
+  justify-items: center;
+  align-content: center;
+  text-align: center;
 }

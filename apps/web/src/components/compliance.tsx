@@ -39,7 +39,7 @@ export function RiskBanner() {
           alignItems: "center",
           gap: "0.15rem 0.5rem",
           padding: "0.4rem 0.9rem",
-          fontFamily: "TjMono, monospace",
+          fontFamily: "inherit",
           fontSize: 8.5,
           letterSpacing: "0.13em",
           textTransform: "uppercase",

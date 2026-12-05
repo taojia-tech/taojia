@@ -95,8 +95,12 @@ function SettingsBody() {
   return (
     <div className="tj-settings">
       <section className="tj-account">
+        <span className="tj-poster-glyph" aria-hidden>
+          设置
+        </span>
+        <h1>Settings</h1>
         <span className="tj-account-face" aria-hidden>
-          <Wallet size={30} />
+          <Wallet size={22} />
         </span>
         <div className="tj-account-id">
           <small>Session address</small>
@@ -274,11 +278,17 @@ function SettingsGate() {
 export default function SettingsPage() {
   return (
     <div className="tj-page">
-      <Poster tone="lilac" glyph="设置" icon={Settings2} kicker="Account" title="Settings" lede="Your wallet, test funds and tier.">
-        <CoinView tickers={["ETH", "USDG", "AAPL"]} label="ETH, USDG and a Stock Token" />
-      </Poster>
-
-      <RequireAuth reason="Settings need a signed-in wallet.">
+      <RequireAuth
+        reason="Settings need a signed-in wallet."
+        fallback={
+          <>
+            <Poster tone="lilac" glyph="设置" icon={Settings2} kicker="Account" title="Settings" lede="Your wallet, test funds and tier.">
+              <CoinView tickers={["ETH", "USDG", "AAPL"]} label="ETH, USDG and a Stock Token" />
+            </Poster>
+            <RequireAuth reason="Settings need a signed-in wallet.">{null}</RequireAuth>
+          </>
+        }
+      >
         <SettingsGate />
       </RequireAuth>
     </div>

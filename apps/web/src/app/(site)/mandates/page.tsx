@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { cancelMandate, getMandates } from "@/lib/api";
 import { RequireAuth } from "@/components/auth";
 import {
-  Archive, ArrowDownRight, ArrowRight, ArrowUpRight, BadgeCheck, Hourglass, Landmark, LayoutGrid,
+  Archive, ArrowDownRight, ArrowUpRight, BadgeCheck, Hourglass, Landmark, LayoutGrid,
   Lock, MessagesSquare, Percent, Plus, RefreshCw, Timer, Trash2,
 } from "lucide-react";
 import { HaggleStage } from "@/components/app/haggle-stage";
@@ -82,7 +82,7 @@ function Ticket({ mandate }: { mandate: Mandate }) {
               {sizeLabel(mandate)} shares{mandate.targetPrice ? ` at ${formatPrice(mandate.targetPrice)} USDG` : ""}
             </p>
           </div>
-          <Badge tone={STATUS_TONE[mandate.status]}>{mandate.status}</Badge>
+          {closed && <Badge tone={STATUS_TONE[mandate.status]}>{mandate.status}</Badge>}
         </header>
 
         <ol className="tj-track">
@@ -111,33 +111,30 @@ function Ticket({ mandate }: { mandate: Mandate }) {
           )}
         </ul>
 
-        {mandate.negotiationId && mandate.status === "negotiating" && (
-          <NegotiationLiveStatus negotiationId={mandate.negotiationId} />
-        )}
-
-        {(mandate.negotiationId || cancellable) && (
-          <div className="tj-row">
-            {mandate.negotiationId && (
-              <Link href={`/negotiations/${mandate.negotiationId}`} className="tj-btn tj-btn--solid">
-                Open transcript <ArrowRight size={15} aria-hidden />
-              </Link>
-            )}
-            {cancellable && (
-              <button
-                type="button"
-                className="tj-btn tj-btn--danger"
-                disabled={cancel.isPending}
-                onClick={() => {
-                  if (typeof window !== "undefined" && !window.confirm("Cancel this mandate?")) return;
-                  cancel.mutate();
-                }}
-              >
-                <Trash2 size={15} aria-hidden />
-                {cancel.isPending ? "Cancelling…" : "Cancel mandate"}
-              </button>
-            )}
-          </div>
-        )}
+        <footer className="tj-ticket-foot">
+          {mandate.negotiationId && mandate.status === "negotiating" && (
+            <NegotiationLiveStatus negotiationId={mandate.negotiationId} />
+          )}
+          {mandate.negotiationId && (
+            <Link href={`/negotiations/${mandate.negotiationId}`} className="tj-btn">
+              <MessagesSquare size={15} aria-hidden /> Open transcript
+            </Link>
+          )}
+          {cancellable && (
+            <button
+              type="button"
+              className="tj-ticket-cancel"
+              disabled={cancel.isPending}
+              onClick={() => {
+                if (typeof window !== "undefined" && !window.confirm("Cancel this mandate?")) return;
+                cancel.mutate();
+              }}
+            >
+              <Trash2 size={15} aria-hidden />
+              {cancel.isPending ? "Cancelling…" : "Cancel mandate"}
+            </button>
+          )}
+        </footer>
         {cancel.error && <p className="tj-receipt-error">{cancel.error instanceof Error ? cancel.error.message : "Could not cancel."}</p>}
       </div>
     </article>

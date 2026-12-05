@@ -2,7 +2,7 @@
 
 // Negotiation views: plain-text transcript, bid timeline, turn status. Agent messages are ALWAYS
 // rendered as text nodes (React escapes them); nothing here uses dangerouslySetInnerHTML.
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Bot, Landmark, Loader2, MessagesSquare, ShieldCheck } from "lucide-react";
+import { Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Bot, Landmark, Loader2, MessagesSquare, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -161,16 +161,16 @@ export function NegotiationLiveStatus({ negotiationId }: { negotiationId: string
   if (!data) return null;
 
   return (
-    <div
-      className="tj-mono"
-      style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, fontSize: 10 }}
-    >
-      <Badge tone={statusTone(data.status)}>{statusLabel(data.status)}</Badge>
-      {data.lastPrice && <span>bid {formatPrice(data.lastPrice)} USDG</span>}
-      <span style={{ color: "var(--ink-40)" }}>/ {data.offersRemaining} left</span>
-      {data.turnSide && (
-        <span style={{ color: "var(--ink-40)" }}>/ turn {sideLabel(data.turnSide)}</span>
-      )}
+    <div className="tj-live-status">
+      <p>
+        <Activity size={15} aria-hidden />
+        <span>
+          <b>{data.lastPrice ? `${formatPrice(data.lastPrice)} USDG` : statusLabel(data.status)}</b>
+          {data.status === "running"
+            ? `${data.turnSide ? `${sideLabel(data.turnSide)} to move · ` : ""}${data.offersRemaining} offers left`
+            : statusLabel(data.status)}
+        </span>
+      </p>
       {data.dealId && (data.status === "awaiting_signatures" || data.status === "ready_to_settle") && (
         <Link href={`/approval/${data.dealId}`} className="tj-btn tj-btn--solid">
           {data.status === "ready_to_settle" ? "Send settle()" : "Approve deal"}

@@ -115,6 +115,11 @@ function faceTexture(options: FaceOptions): THREE.CanvasTexture {
   return texture;
 }
 
+/** next/font hashes family names, so read the real one from the page. */
+function displayFamily() {
+  return getComputedStyle(document.documentElement).getPropertyValue("--font-display").trim() || "sans-serif";
+}
+
 async function usdgFace() {
   const image = await loadLogo("/tokens/usdg.png").catch(() => null);
   return faceTexture({
@@ -132,7 +137,7 @@ async function usdgFace() {
         ctx.drawImage(image, 512 - 215, 462 - 215, 430, 430);
         ctx.restore();
       }
-      ctx.font = '104px "Druk", Impact, sans-serif';
+      ctx.font = `800 82px ${displayFamily()}`;
       ctx.fillText("USDG", 512, 748);
     },
   });
@@ -158,10 +163,10 @@ async function stockFace(spec: CoinSpec) {
         } else {
           ctx.drawImage(image, 512 - w / 2, 470 - h / 2, w, h);
         }
-        ctx.font = '104px "Druk", Impact, sans-serif';
+        ctx.font = `800 82px ${displayFamily()}`;
         ctx.fillText(spec.name.toUpperCase(), 512, 748);
       } else {
-        ctx.font = '250px "Druk", Impact, sans-serif';
+        ctx.font = `800 190px ${displayFamily()}`;
         ctx.fillText(spec.ticker, 512, 530);
       }
     },
@@ -265,7 +270,7 @@ export function createCoinScene(
     if (spec.ticker === current) return;
     const first = current === "";
     current = spec.ticker;
-    await Promise.all([document.fonts.load('100px "Druk"'), document.fonts.load('60px "TjMono"')]).catch(() => undefined);
+    await Promise.all([document.fonts.load(`800 100px ${displayFamily()}`), document.fonts.load('60px "TjMono"')]).catch(() => undefined);
     const texture = await stockFace(spec);
     if (disposed || current !== spec.ticker) return texture.dispose();
     if (first) {
@@ -500,7 +505,7 @@ export function createCoinGallery(
     if (next === signature) return;
     const swapping = coins.length === 1 && specs.length === 1;
     signature = next;
-    await Promise.all([document.fonts.load('100px "Druk"'), document.fonts.load('60px "TjMono"')]).catch(() => undefined);
+    await Promise.all([document.fonts.load(`800 100px ${displayFamily()}`), document.fonts.load('60px "TjMono"')]).catch(() => undefined);
     const faces = await Promise.all(specs.map((s) => (s.ticker === "USDG" ? usdgFace() : stockFace(s))));
     if (disposed || signature !== next) return faces.forEach((f) => f.dispose());
     if (swapping) {

@@ -21,6 +21,8 @@
 
 .tj-app,
 .tj-portal {
+  --tj-display: var(--font-display), "Arial Narrow", system-ui, sans-serif;
+  --tj-body: var(--font-body), system-ui, "Segoe UI", sans-serif;
   --ink: #0a0b16;
   --ink-70: #3a3d55;
   --ink-55: #565a75;
@@ -66,8 +68,7 @@
   min-height: 100dvh;
   color: var(--ink);
   background: var(--paper);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto,
-    Helvetica, Arial, sans-serif;
+  font-family: var(--tj-body);
   font-size: 15px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
@@ -95,16 +96,16 @@
 /* ------------------------------------------------------------------ type */
 
 .tj-druk {
-  font-family: "Druk", "Arial Narrow", Impact, sans-serif;
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.005em;
-  line-height: 0.9;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  letter-spacing: -0.018em;
+  line-height: 1;
 }
 
 .tj-mono,
 .tj-num {
-  font-family: "TjMono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-variant-ligatures: none;
   font-variant-numeric: tabular-nums;
 }
@@ -114,7 +115,8 @@
 }
 
 .tj-kicker {
-  font-family: "TjMono", ui-monospace, monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-size: 10.5px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -165,7 +167,8 @@
 .tj-spine-word {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-size: 9.5px;
   letter-spacing: 0.3em;
   text-transform: uppercase;
@@ -392,12 +395,12 @@
 .tj-page-title {
   margin: 0;
   max-width: 14ch;
-  font-family: "Druk", Impact, sans-serif;
-  font-weight: 400;
-  font-size: clamp(3.6rem, 1.6rem + 8vw, 8rem);
-  line-height: 0.88;
-  text-transform: uppercase;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  font-size: clamp(2.74rem, 1.22rem + 6.1vw, 6.08rem);
+  line-height: 1;
   text-wrap: balance;
+  letter-spacing: -0.018em;
 }
 
 .tj-page-lede {
@@ -452,11 +455,11 @@
 
 .tj-panel-title {
   margin: 0;
-  font-family: "Druk", Impact, sans-serif;
-  font-weight: 400;
-  font-size: 26px;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  font-size: 19.8px;
   line-height: 1;
-  text-transform: uppercase;
+  letter-spacing: -0.018em;
 }
 
 .tj-panel-sub {
@@ -515,11 +518,12 @@
 
 .tj-stat-value {
   margin-top: 7px;
-  font-family: "Druk", Impact, sans-serif;
-  font-size: clamp(2rem, 1.3rem + 1.8vw, 2.9rem);
-  line-height: 0.95;
-  text-transform: uppercase;
+  font-family: var(--tj-display);
+  font-size: clamp(1.52rem, 0.99rem + 1.4vw, 2.2rem);
+  line-height: 1;
   overflow-wrap: anywhere;
+  font-weight: 750;
+  letter-spacing: -0.018em;
 }
 
 .tj-stat-hint {
@@ -599,7 +603,8 @@
   border-radius: 8px;
   background: var(--ink-12);
   padding: 3px 10px;
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-size: 10.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -784,7 +789,8 @@
   border-radius: var(--r-sm);
   background: #fff;
   padding: 11px 14px;
-  font-family: "TjMono", ui-monospace, monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-size: 16px;
   color: var(--ink);
   transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
@@ -840,13 +846,14 @@
   border-radius: 8px;
   padding: 12px;
   text-align: center;
-  font-family: "Druk", Impact, sans-serif;
-  font-size: 22px;
+  font-family: var(--tj-display);
+  font-size: 16.7px;
   line-height: 1;
-  text-transform: uppercase;
   color: var(--ink-55);
   cursor: pointer;
   transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+  font-weight: 750;
+  letter-spacing: -0.018em;
 }
 
 .tj-radio:focus-within {
@@ -877,7 +884,8 @@
   border-radius: var(--r-md);
   background: rgba(255, 255, 255, 0.75);
   padding: 11px 4px 9px;
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   letter-spacing: 0.06em;
   color: var(--ink);
@@ -913,9 +921,10 @@
 }
 
 .tj-selected-asset strong {
-  font-family: "Druk", Impact, sans-serif;
-  font-weight: 400;
-  font-size: 22px;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  font-size: 16.7px;
+  letter-spacing: -0.018em;
 }
 
 .tj-aside {
@@ -1050,7 +1059,8 @@
 }
 
 .tj-row-idx {
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--ink-40);
 }
@@ -1114,7 +1124,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 7px;
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--ink-55);
 }
@@ -1268,7 +1279,8 @@
   display: block;
   width: 100%;
   height: auto;
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
 }
 
 .tj-parley-line {
@@ -1324,10 +1336,10 @@
 }
 
 .tj-envelope-head strong {
-  font-family: "Druk", Impact, sans-serif;
-  font-weight: 400;
-  font-size: 21px;
-  text-transform: uppercase;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  font-size: 16px;
+  letter-spacing: -0.018em;
 }
 
 .tj-envelope-head > span:last-child {
@@ -1411,7 +1423,8 @@
 }
 
 .tj-envelope-label b {
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-weight: 400;
   font-size: 14px;
 }
@@ -1448,8 +1461,8 @@
 
 .tj-stage-copy .tj-page-title {
   max-width: none;
-  font-size: clamp(2.9rem, min(7vw, 10vh), 5.2rem);
-  line-height: 0.86;
+  font-size: clamp(2.2rem, min(5.3vw, 7.6vh), 3.95rem);
+  line-height: 1;
 }
 
 .tj-stage-copy .tj-page-lede {
@@ -1551,7 +1564,8 @@
 
 .tj-stage-tag b,
 .tj-stage-deal b {
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-weight: 400;
   font-size: 15px;
 }
@@ -1720,18 +1734,19 @@
 .tj-swap-leg strong {
   display: block;
   margin-top: 10px;
-  font-family: "Druk", Impact, sans-serif;
-  font-weight: 400;
-  font-size: clamp(2.2rem, 1.4rem + 2.8vw, 3.8rem);
-  line-height: 0.95;
-  text-transform: uppercase;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  font-size: clamp(1.67rem, 1.06rem + 2.1vw, 2.89rem);
+  line-height: 1;
   overflow-wrap: anywhere;
+  letter-spacing: -0.018em;
 }
 
 .tj-swap-leg small {
   display: block;
   margin-top: 8px;
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   opacity: 0.8;
   overflow-wrap: anywhere;
@@ -1765,10 +1780,11 @@
 /* No text-transform here: tests read this heading through innerText. */
 .tj-success h2 {
   margin: 0;
-  font-family: "Druk", Impact, sans-serif;
-  font-weight: 400;
-  font-size: clamp(3rem, 2rem + 5vw, 6rem);
-  line-height: 0.9;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  font-size: clamp(2.28rem, 1.52rem + 3.8vw, 4.56rem);
+  line-height: 1;
+  letter-spacing: -0.018em;
 }
 
 .tj-success p {
@@ -1803,11 +1819,11 @@
 
 .tj-market-head h2 {
   margin: 0;
-  font-family: "Druk", Impact, sans-serif;
-  font-weight: 400;
-  font-size: clamp(2.2rem, 1.5rem + 2.4vw, 3.8rem);
-  line-height: 0.95;
-  text-transform: uppercase;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  font-size: clamp(1.67rem, 1.14rem + 1.8vw, 2.89rem);
+  line-height: 1;
+  letter-spacing: -0.018em;
 }
 
 .tj-market-copy {
@@ -1849,10 +1865,11 @@
 }
 
 .tj-market-token-name strong {
-  font-family: "Druk", Impact, sans-serif;
-  font-weight: 400;
-  font-size: 24px;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  font-size: 18.2px;
   line-height: 1;
+  letter-spacing: -0.018em;
 }
 
 .tj-market-token-name > span,
@@ -1882,7 +1899,8 @@
 }
 
 .tj-market-price-row strong {
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-weight: 400;
   font-size: 21px;
   font-variant-numeric: tabular-nums;
@@ -1960,7 +1978,8 @@
   place-items: center;
   background: var(--deal);
   color: #fff;
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
 }
 
@@ -2016,12 +2035,12 @@
 }
 
 .tj-empty b {
-  font-family: "Druk", Impact, sans-serif;
-  font-weight: 400;
-  font-size: 28px;
+  font-family: var(--tj-display);
+  font-weight: 750;
+  font-size: 21.3px;
   line-height: 1;
-  text-transform: uppercase;
   color: var(--ink);
+  letter-spacing: -0.018em;
 }
 
 /* ----------------------------------------------------------------- footer */
@@ -2047,7 +2066,8 @@
   justify-content: space-between;
   gap: 10px;
   margin-top: 16px;
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--ink-70);
 }
@@ -2173,7 +2193,8 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: "TjMono", monospace;
+  font-family: var(--tj-body);
+  font-variant-numeric: tabular-nums;
   font-size: 11.5px;
   white-space: nowrap;
 }
@@ -2294,10 +2315,11 @@
 }
 
 .tj-index-label {
-  font-family: "Druk", Impact, sans-serif;
-  font-size: clamp(2rem, 1rem + 4.5vw, 4.2rem);
-  line-height: 0.95;
-  text-transform: uppercase;
+  font-family: var(--tj-display);
+  font-size: clamp(1.52rem, 0.76rem + 3.4vw, 3.19rem);
+  line-height: 1;
+  font-weight: 750;
+  letter-spacing: -0.018em;
 }
 
 .tj-index-hint {
@@ -2327,7 +2349,7 @@
   padding: 16px;
   background: rgba(10, 11, 22, 0.66);
   backdrop-filter: blur(6px);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--tj-body);
 }
 
 .tj-modal {
@@ -2357,7 +2379,7 @@
 
 .tj-modal-title {
   margin: 0;
-  font-size: 30px;
+  font-size: 22.8px;
   line-height: 1;
 }
 
