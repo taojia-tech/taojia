@@ -299,6 +299,8 @@ export interface Session {
   address: string;
   tier: Tier;
   tierExpiresAt?: string | null;
+  /** False on an open demo deployment: hide the attestation and region panels. */
+  attestationRequired?: boolean;
   attestedNonUs: boolean;
   attestedAt: string | null;
   /** Edge-observed country (CF-IPCountry), when the API exposes it. */

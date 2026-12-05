@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import mainnet from "../../../config/chain.mainnet.json";
 import { parseAntQuote } from "../src/cron/price";
 import type { Env } from "../src/env";
+import { attestationRequired } from "../src/lib/geo";
 import worker from "../src/index";
 import { buildDeal } from "../src/lib/deal";
 import { houseAddress } from "../src/lib/house-wallet";
@@ -20,6 +21,11 @@ describe("mainnet profile", () => {
     for (const line of ['ENVIRONMENT = "production"', 'GEOFENCE_DISABLED = "false"', 'GEOFENCE_ALLOW_UNKNOWN = "false"', 'HOUSE_ENABLED = "false"', 'SCHEDULER_MODE = "live"']) {
       expect(toml).toContain(line);
     }
+  });
+
+  it("never inherits the open testnet settings", () => {
+    expect(toml).not.toContain('ATTESTATION_REQUIRED = "false"');
+    expect(attestationRequired({})).toBe(true);
   });
 
   it("reads the ANT quote only for the official address", () => {

@@ -12,6 +12,7 @@ import { conflict, forbidden, notFound, serverError } from "../lib/errors";
 import { json, route } from "../lib/http";
 import { newMandateId } from "../lib/ids";
 import { houseAddress, isHouseAddress } from "../lib/house-wallet";
+import { attestationRequired } from "../lib/geo";
 import { fromMicro, isStale } from "../lib/prices";
 import { requireAddress } from "../lib/session";
 import { createMandateRequest, readJson } from "../lib/validation";
@@ -76,7 +77,7 @@ export const mandateRoutes = [
 
     // Non-US-person attestation is required before the first mandate.
     const user = await db.getUser(address);
-    if (!user?.attested_non_us) {
+    if (attestationRequired(env) && !user?.attested_non_us) {
       if (body.attest_non_us === true) {
         await db.setAttestation(address, now);
       } else {

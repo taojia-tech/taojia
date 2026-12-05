@@ -25,7 +25,10 @@ SETTLEMENT_ADDRESS = "0xe628ebc6180e136e36d812575f2ffc46e2ccffdd"
 GEMINI_MODEL = "gemini-4-hydrogen"
 GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
 GEOFENCE_ALLOW_UNKNOWN = "true"
-GEOFENCE_DISABLED = "false"
+# Testnet is an open demo with mock tokens: no region block, no attestation gate.
+# wrangler.mainnet.toml keeps both on.
+GEOFENCE_DISABLED = "true"
+ATTESTATION_REQUIRED = "false"
 SCHEDULER_FALLBACK = "false"
 SCHEDULER_MODE = "both"
 SESSION_TTL_SECONDS = "86400"

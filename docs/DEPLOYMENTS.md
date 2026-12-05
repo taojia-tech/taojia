@@ -39,6 +39,8 @@ node scripts/deploy/deploy-worker.mjs   # deploy Worker API kanonik
 node scripts/deploy/deploy-web.mjs      # build + deploy web kanonik
 ```
 
+Testnet adalah demo terbuka: geoblok dan atestasi non-US dimatikan (`GEOFENCE_DISABLED`, `ATTESTATION_REQUIRED` di `apps/worker/wrangler.toml`). Profil mainnet tetap menyalakan keduanya.
+
 ## Mainnet (disiapkan, belum di-deploy)
 Chain 4663, config `config/chain.mainnet.json`, Worker `taojia-mainnet`, web `taojia-web-mainnet`. Deploy manual: `docs/MAINNET.md`.
 

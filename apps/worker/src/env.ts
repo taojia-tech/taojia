@@ -35,6 +35,8 @@ export interface Env {
   SESSION_SECRET?: string;
   HOUSE_PRIVATE_KEY?: string;
 
+  /** Testnet only: "false" lets a wallet create mandates without the non-US attestation. */
+  ATTESTATION_REQUIRED?: string;
   /** "false" turns the house desk off entirely, whatever secrets exist. */
   HOUSE_ENABLED?: string;
 }

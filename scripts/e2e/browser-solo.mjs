@@ -177,11 +177,14 @@ try {
   // Connecting asks for the SIWE signature by itself; the button only remains if that was declined.
   const signIn = button(/^sign in$/i);
   if (await signIn.isVisible().catch(() => false)) await signIn.click().catch(() => {});
-  await button(/i am not a us person/i).waitFor();
+  await page.waitForTimeout(3000);
+  const needsAttestation = await button(/i am not a us person/i).isVisible().catch(() => false);
   record("fresh wallet signed in with SIWE", account.address);
-  await button(/i am not a us person/i).click();
-  await page.getByText("Attestation on file").waitFor();
-  record("attestation saved");
+  if (needsAttestation) {
+    await button(/i am not a us person/i).click();
+    await page.getByText("Attestation on file").waitFor();
+    record("attestation saved");
+  }
 
   await button(/mint 1,000 test usdg/i).click();
   await page.getByText("Test tokens minted").waitFor();

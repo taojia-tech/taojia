@@ -3,6 +3,7 @@ import { CHAIN_ID, FREE_ACTIVE_MANDATES, PREMIUM_ACTIVE_MANDATES } from "../conf
 import { database } from "../db";
 import type { Address, Env } from "../env";
 import { badRequest, unauthorized } from "../lib/errors";
+import { attestationRequired } from "../lib/geo";
 import { json, route, withHeaders } from "../lib/http";
 import { newNonce, newSessionId } from "../lib/ids";
 import { clearSessionCookieHeader, createSession, optionalAddress, requireAddress, sessionCookieHeader } from "../lib/session";
@@ -35,6 +36,7 @@ async function sessionPayload(env: Env, address: Address) {
     address,
     tier,
     tierExpiresAt: subscription ? new Date(subscription.expires_at * 1000).toISOString() : null,
+    attestationRequired: attestationRequired(env),
     attestedNonUs: user?.attested_non_us === 1,
     attestedAt: user?.attested_at ? new Date(user.attested_at * 1000).toISOString() : null,
     country: null,

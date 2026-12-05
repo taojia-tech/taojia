@@ -28,6 +28,11 @@ export function geoDecision(
   return { blocked: false, country: normalised, reason: "allowed" };
 }
 
+/** The non-US attestation is required unless a deployment explicitly turns it off. */
+export function attestationRequired(env: { ATTESTATION_REQUIRED?: string }): boolean {
+  return env.ATTESTATION_REQUIRED !== "false";
+}
+
 export function isCountryBlocked(country: string | null | undefined, blocked: readonly string[]): boolean {
   return geoDecision(country, blocked, false).blocked;
 }
