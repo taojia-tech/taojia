@@ -34,7 +34,8 @@ interface AuthContextValue {
   address: string | undefined;
   isConnected: boolean;
   signingIn: boolean;
-  signIn: () => Promise<void>;
+  /** Pass the account right after connecting, before React has re-rendered with it. */
+  signIn: (account?: `0x${string}`) => Promise<void>;
   signOut: () => Promise<void>;
   attest: () => Promise<void>;
   refresh: () => Promise<unknown>;
@@ -55,15 +56,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     staleTime: 20_000,
   });
 
-  const signIn = useCallback(async () => {
-    if (!address) throw new Error("Connect a wallet first.");
+  const signIn = useCallback(async (account?: `0x${string}`) => {
+    const signer = account ?? address;
+    if (!signer) throw new Error("Connect a wallet first.");
     if (typeof window === "undefined") throw new Error("SIWE only runs in the browser.");
     setSigningIn(true);
     try {
-      const { nonce } = await getNonce(address);
+      const { nonce } = await getNonce(signer);
       const message = new SiweMessage({
         domain: window.location.host,
-        address,
+        address: signer,
         statement: SIWE_STATEMENT,
         uri: window.location.origin,
         version: "1",
@@ -71,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         nonce,
       });
       const prepared = message.prepareMessage();
-      const signature = await signMessageAsync({ message: prepared });
+      const signature = await signMessageAsync({ account: signer, message: prepared });
       await verifySiwe(prepared, signature);
       await queryClient.invalidateQueries({ queryKey: ["session"] });
     } finally {

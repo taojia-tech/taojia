@@ -174,9 +174,9 @@ let failure = null;
 try {
   await open("/settings");
   await signedIn();
-  const signIn = button(/^sign in/i);
-  await signIn.waitFor();
-  await signIn.click();
+  // Connecting asks for the SIWE signature by itself; the button only remains if that was declined.
+  const signIn = button(/^sign in$/i);
+  if (await signIn.isVisible().catch(() => false)) await signIn.click().catch(() => {});
   await button(/i am not a us person/i).waitFor();
   record("fresh wallet signed in with SIWE", account.address);
   await button(/i am not a us person/i).click();

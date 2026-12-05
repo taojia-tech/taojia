@@ -15,6 +15,7 @@ import {
 import { formatEther } from "viem";
 import { CHAIN_ID, EXPLORER_BASE } from "@/lib/chain";
 import { shortAddress } from "@/lib/format";
+import { getSession } from "@/lib/api";
 import { useAuth } from "@/components/auth";
 import { TokenMark } from "./token-mark";
 
@@ -83,7 +84,7 @@ export function WalletButton({ compact = false }: { compact?: boolean } = {}) {
   const { connectors, connectAsync, isPending: connecting } = useConnect();
   const { disconnect } = useDisconnect();
   const { switchChainAsync, isPending: switching } = useSwitchChain();
-  const { session, signingIn, signIn, signOut } = useAuth();
+  const { session, signingIn, signIn, signOut, refresh } = useAuth();
   const { data: balance } = useBalance({
     address,
     chainId: CHAIN_ID,
@@ -153,13 +154,27 @@ export function WalletButton({ compact = false }: { compact?: boolean } = {}) {
     setPendingUid(connector.uid);
     setError(null);
     try {
-      await connectAsync({ connector, chainId: CHAIN_ID });
+      const { accounts } = await connectAsync({ connector, chainId: CHAIN_ID });
       setPickerOpen(false);
+      void signInAfterConnect(accounts[0]);
     } catch (cause) {
       const msg = cause instanceof Error ? cause.message : "Could not connect.";
       setError(msg.length > 150 ? `${msg.slice(0, 150)}…` : msg);
     } finally {
       setPendingUid(null);
+    }
+  };
+
+  // Connecting goes straight on to the sign-in signature. A live session for the same
+  // wallet is reused, and a declined signature just leaves the Sign in button.
+  const signInAfterConnect = async (account: `0x${string}` | undefined) => {
+    if (!account) return;
+    try {
+      const existing = await getSession().catch(() => null);
+      if (existing?.address.toLowerCase() === account.toLowerCase()) await refresh();
+      else await signIn(account);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Sign-in failed.");
     }
   };
 
