@@ -2,14 +2,15 @@
 
 // Negotiation views: plain-text transcript, bid timeline, turn status. Agent messages are ALWAYS
 // rendered as text nodes (React escapes them); nothing here uses dangerouslySetInnerHTML.
-import { ArrowRight, Bot, Landmark } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Bot, Landmark, Loader2, MessagesSquare, ShieldCheck } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getNegotiation } from "@/lib/api";
 import { ageLabel, formatDate, formatPrice, shortAddress } from "@/lib/format";
 import type { Negotiation, NegotiationOffer, Side } from "@/lib/types";
 import { Parley } from "./app/parley";
-import { Badge, Notice, Spinner, Stat, StatGrid } from "./ui";
+import { Badge, Spinner } from "./ui";
 
 export function sideLabel(side: Side): string {
   return side === "buyer" ? "Buyer" : "Seller";
@@ -19,7 +20,11 @@ export function agentLabel(isHouse: boolean, address: string): string {
   return isHouse ? "House desk" : shortAddress(address);
 }
 
-function statusTone(status: Negotiation["status"]): "neutral" | "good" | "warn" | "bad" | "info" {
+export function statusLabel(status: Negotiation["status"]): string {
+  return status.replace(/_/g, " ");
+}
+
+export function statusTone(status: Negotiation["status"]): "neutral" | "good" | "warn" | "bad" | "info" {
   switch (status) {
     case "settled":
       return "good";
@@ -49,78 +54,91 @@ export function OfferTranscript({
   seller,
   buyerIsHouse,
   sellerIsHouse,
+  thinking,
 }: {
   offers: NegotiationOffer[];
   buyer?: string;
   seller?: string;
   buyerIsHouse?: boolean;
   sellerIsHouse?: boolean;
+  /** Side whose agent is composing, while the session runs. */
+  thinking?: Side | null;
 }) {
-  if (offers.length === 0) {
-    return <p style={{ margin: 0, fontSize: 12, color: "var(--ink-55)" }}>No offers yet.</p>;
+  const list = useRef<HTMLOListElement | null>(null);
+  // Follow the conversation as new bids arrive.
+  useEffect(() => {
+    list.current?.scrollTo({ top: list.current.scrollHeight });
+  }, [offers.length, thinking]);
+
+  if (offers.length === 0 && !thinking) {
+    return <p className="tj-chat-empty">No offers yet.</p>;
   }
   return (
-    <ol
-      style={{ display: "grid", gap: 10, margin: 0, padding: 0, listStyle: "none" }}
-      aria-label="Negotiation transcript"
-    >
-      {offers.map((offer, index) => (
-        <li key={`${offer.turn}-${index}`} className="tj-turn" data-side={offer.side}>
-          <div className="tj-turn-meta">
-            <span>#{String(offer.turn).padStart(2, "0")}</span>
-            <span className="tj-who" data-side={offer.side}>
-              {(offer.side === "buyer" ? buyerIsHouse : sellerIsHouse) ? <Landmark size={14} aria-hidden /> : <Bot size={14} aria-hidden />}
-              {sideLabel(offer.side)}
+    <ol ref={list} className="tj-chat" aria-label="Negotiation transcript">
+      {offers.map((offer, index) => {
+        const house = offer.side === "buyer" ? buyerIsHouse : sellerIsHouse;
+        return (
+          <li key={`${offer.turn}-${index}`} className="tj-bubble" data-side={offer.side}>
+            <span className="tj-bubble-who" aria-hidden>
+              {house ? <Landmark size={18} /> : <Bot size={18} />}
             </span>
-            <span>
-              {offer.side === "buyer"
-                ? agentLabel(buyerIsHouse ?? offer.agent === "house", buyer ?? "")
-                : agentLabel(sellerIsHouse ?? offer.agent === "house", seller ?? "")}
-            </span>
-            <span aria-hidden>/</span>
-            <span>{ACTION_LABEL[offer.action]}</span>
-            {offer.price && (
-              <>
-                <span aria-hidden>/</span>
-                <b style={{ color: "var(--ink)", fontWeight: 400 }}>
-                  {formatPrice(offer.price)} USDG
-                </b>
-              </>
-            )}
-            {!offer.valid && <Badge tone="bad">rejected: {offer.reason ?? "validator"}</Badge>}
-            <span style={{ marginLeft: "auto" }}>{formatDate(offer.at)}</span>
+            <div className="tj-bubble-body">
+              <p className="tj-bubble-meta">
+                <b>{sideLabel(offer.side)}</b>
+                <span>
+                  {offer.side === "buyer"
+                    ? agentLabel(buyerIsHouse ?? offer.agent === "house", buyer ?? "")
+                    : agentLabel(sellerIsHouse ?? offer.agent === "house", seller ?? "")}
+                </span>
+                <span>
+                  #{offer.turn} {ACTION_LABEL[offer.action]}
+                </span>
+                <time>{formatDate(offer.at)}</time>
+              </p>
+              {offer.price && (
+                <p className="tj-bubble-price">
+                  {formatPrice(offer.price)} <small>USDG</small>
+                </p>
+              )}
+              {/* Plain text only. Never HTML, never clickable. */}
+              <p className="tj-bubble-msg">{offer.message}</p>
+              {!offer.valid && <Badge tone="bad">rejected: {offer.reason ?? "validator"}</Badge>}
+            </div>
+          </li>
+        );
+      })}
+      {thinking && (
+        <li className="tj-bubble" data-side={thinking} data-thinking>
+          <span className="tj-bubble-who" aria-hidden>
+            <Bot size={18} />
+          </span>
+          <div className="tj-bubble-body">
+            <p className="tj-bubble-meta">
+              <Loader2 size={14} className="tj-spin" aria-hidden /> {sideLabel(thinking)} agent is thinking
+            </p>
           </div>
-          {/* Plain text only. Never HTML, never clickable. */}
-          <p className="tj-turn-msg">{offer.message}</p>
         </li>
-      ))}
+      )}
     </ol>
   );
 }
 
-export function NegotiationSummary({ negotiation }: { negotiation: Negotiation }) {
+/** One corner of the table: who sits there and where their price stands. */
+function Corner({ negotiation, side }: { negotiation: Negotiation; side: Side }) {
+  const house = side === "buyer" ? negotiation.buyerIsHouse : negotiation.sellerIsHouse;
+  const mine = negotiation.offers.filter((o) => o.side === side && o.price !== null);
+  const last = mine[mine.length - 1]?.price;
   return (
-    <StatGrid>
-      <Stat
-        label="Status"
-        value={<Badge tone={statusTone(negotiation.status)}>{negotiation.status}</Badge>}
-      />
-      <Stat
-        label="Last offer"
-        value={negotiation.lastPrice ? `${formatPrice(negotiation.lastPrice)}` : "-"}
-        hint="USDG per share"
-      />
-      <Stat
-        label="Turn"
-        value={negotiation.turnSide ? sideLabel(negotiation.turnSide) : "done"}
-        hint={`${negotiation.offersRemaining} offers left`}
-      />
-      <Stat
-        label="Reference"
-        value={negotiation.referencePrice ? formatPrice(negotiation.referencePrice) : "-"}
-        hint={`age ${ageLabel(negotiation.referenceAgeSeconds)}`}
-      />
-    </StatGrid>
+    <div className="tj-corner" data-side={side} data-turn={negotiation.status === "running" && negotiation.turnSide === side}>
+      <span aria-hidden>{house ? <Landmark size={22} /> : <Bot size={22} />}</span>
+      <div>
+        <p>
+          {side === "buyer" ? <ArrowUpRight size={14} aria-hidden /> : <ArrowDownRight size={14} aria-hidden />}
+          {sideLabel(side)} · {agentLabel(house, negotiation[side])}
+        </p>
+        <b>{last ? formatPrice(last) : "-"}</b>
+      </div>
+    </div>
   );
 }
 
@@ -147,7 +165,7 @@ export function NegotiationLiveStatus({ negotiationId }: { negotiationId: string
       className="tj-mono"
       style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, fontSize: 10 }}
     >
-      <Badge tone={statusTone(data.status)}>{data.status}</Badge>
+      <Badge tone={statusTone(data.status)}>{statusLabel(data.status)}</Badge>
       {data.lastPrice && <span>bid {formatPrice(data.lastPrice)} USDG</span>}
       <span style={{ color: "var(--ink-40)" }}>/ {data.offersRemaining} left</span>
       {data.turnSide && (
@@ -165,51 +183,52 @@ export function NegotiationLiveStatus({ negotiationId }: { negotiationId: string
 
 /** Full negotiation panel for the live page. */
 export function NegotiationPanel({ negotiation }: { negotiation: Negotiation }) {
+  const running = negotiation.status === "running";
+  const house = negotiation.buyerIsHouse || negotiation.sellerIsHouse;
   return (
-    <div className="tj-stack">
-      <Parley
-        offers={negotiation.offers.filter((o) => o.price !== null).map((o) => ({ side: o.side, price: o.price! }))}
-        reference={negotiation.referencePrice}
-        deal={negotiation.dealId ? negotiation.lastPrice : null}
-        ticker={negotiation.ticker}
-        caption={
-          negotiation.status === "running"
-            ? `${negotiation.turnSide ? sideLabel(negotiation.turnSide) : "Next side"} is thinking, ${negotiation.offersRemaining} offers left`
-            : negotiation.dealId
-              ? "Handshake marks the price"
-              : "Session closed"
-        }
-      />
+    <div className="tj-table">
+      <div className="tj-table-left">
+        <div className="tj-corners">
+          <Corner negotiation={negotiation} side="buyer" />
+          <Corner negotiation={negotiation} side="seller" />
+        </div>
 
-      <NegotiationSummary negotiation={negotiation} />
-
-      <div className="tj-neg-split">
-        <section className="tj-stack" style={{ gap: 12 }}>
-          <h2 className="tj-panel-title">What they said</h2>
-          <OfferTranscript
-            offers={negotiation.offers}
-            buyer={negotiation.buyer}
-            seller={negotiation.seller}
-            buyerIsHouse={negotiation.buyerIsHouse}
-            sellerIsHouse={negotiation.sellerIsHouse}
-          />
-        </section>
-
-        <aside>
-          <Notice tone="info" title="Who is on the other side">
-            <p>
-              {negotiation.buyerIsHouse || negotiation.sellerIsHouse
-                ? "One party is platform-operated and labelled “House desk”. It never sees your secret reserve."
-                : "Both parties are users."}
-            </p>
-          </Notice>
-        </aside>
+        <Parley
+          offers={negotiation.offers.filter((o) => o.price !== null).map((o) => ({ side: o.side, price: o.price! }))}
+          reference={negotiation.referencePrice}
+          deal={negotiation.dealId ? negotiation.lastPrice : null}
+          ticker={negotiation.ticker}
+          fill
+          caption={`${
+            running
+              ? `${negotiation.offersRemaining} offers left`
+              : negotiation.dealId
+                ? "Handshake marks the price"
+                : "Session closed"
+          } · reference age ${ageLabel(negotiation.referenceAgeSeconds)}`}
+        />
       </div>
 
-      <p style={{ margin: 0, fontSize: 10.5, color: "var(--ink-40)" }}>
-        Agent messages are shown as plain text and never rendered as HTML. URLs, 0x
-        addresses, and code blocks are stripped by the validator.
-      </p>
+      <section className="tj-table-talk" aria-label="What they said">
+        <h2>
+          <MessagesSquare size={18} aria-hidden /> What they said
+        </h2>
+        <OfferTranscript
+          offers={negotiation.offers}
+          buyer={negotiation.buyer}
+          seller={negotiation.seller}
+          buyerIsHouse={negotiation.buyerIsHouse}
+          sellerIsHouse={negotiation.sellerIsHouse}
+          thinking={running ? negotiation.turnSide : null}
+        />
+        <p className="tj-table-note">
+          <ShieldCheck size={16} aria-hidden />
+          {house
+            ? "One party is platform-operated and labelled “House desk”. It never sees your secret reserve."
+            : "Both parties are users."}{" "}
+          Messages are plain text; links, addresses and code are stripped.
+        </p>
+      </section>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownRight, ArrowUpRight, Send } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, FilePlus2, Info, Landmark, Lock, Send, Wand2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,8 +13,10 @@ import { useTokenState } from "@/lib/hooks";
 import { formatPrice, formatShares } from "@/lib/format";
 import type { CreateMandateInput, Side } from "@/lib/types";
 import { useAuth, RequireAuth } from "@/components/auth";
-import { Badge, Field, Notice, PageHead, Panel, Spinner } from "@/components/ui";
-import { TokenMark } from "@/components/app/token-mark";
+import { Badge, Field, KeyValue, Notice, Spinner } from "@/components/ui";
+import { CoinView } from "@/components/app/coin-view";
+import { Poster } from "@/components/app/poster";
+import { TOKEN_NAMES, TokenMark } from "@/components/app/token-mark";
 import { Envelope } from "@/components/app/parley";
 
 const WAD = 10n ** 18n;
@@ -125,174 +127,170 @@ function MandateForm() {
       ? (Number(qtyRaw) / 1e18) * (Number(targetMicro) / 1e6) * (Number(tokenState.multiplier ?? 0n) / 1e18)
       : null;
 
+  const quickSizes = ["0.1", "0.2", "0.25"];
+  const fillFromMarket = () => {
+    if (!reference) return;
+    setTargetPrice(reference.toFixed(2));
+    setReserve((reference * (side === "buyer" ? 1.005 : 0.995)).toFixed(2));
+  };
+
   return (
-    <form onSubmit={submit} noValidate className="tj-split">
-      <div className="tj-stack">
-        <Panel title="Mandate detail" subtitle="Asset, direction, size, limits">
-          <div className="tj-sheetform">
-            <Field label="Ticker" htmlFor="ticker" required>
-              <div className="tj-tickers">
-                {STOCK_TOKENS.map((t) => (
-                  <button
-                    key={t.address}
-                    type="button"
-                    className="tj-ticker"
-                    aria-pressed={ticker === t.ticker}
-                    onClick={() => setTicker(t.ticker)}
-                  >
-                    <TokenMark ticker={t.ticker} size={32} />
-                    {t.ticker}
-                  </button>
-                ))}
-              </div>
-              <select id="ticker" className="sr-only" value={ticker} onChange={(e) => setTicker(e.target.value)}>
-                {STOCK_TOKENS.map((t) => (
-                  <option key={t.address} value={t.ticker}>
-                    {t.ticker}
-                  </option>
-                ))}
-              </select>
-            </Field>
+    <form onSubmit={submit} noValidate className="tj-builder">
+      <section className="tj-builder-show" data-side={side}>
+        <span className="tj-poster-glyph" aria-hidden>
+          出价
+        </span>
+        <p className="tj-poster-kicker">
+          <FilePlus2 size={15} aria-hidden /> New mandate
+        </p>
+        <h1>Set your price</h1>
+        <CoinView tickers={[ticker]} label={`${ticker} coin`} className="tj-builder-coin" />
+        <div className="tj-builder-quote">
+          <TokenMark ticker={ticker} size={40} />
+          <span>
+            <small>{TOKEN_NAMES[ticker] ?? ticker} reference</small>
+            <b>{reference ? reference.toFixed(2) : "…"}</b>
+          </span>
+          <button type="button" className="tj-btn" onClick={fillFromMarket} disabled={!reference}>
+            <Wand2 size={15} aria-hidden /> Fill from market
+          </button>
+        </div>
+      </section>
 
-            <Field label="Direction" required>
-              <div className="tj-radio-row" role="radiogroup" aria-label="Mandate direction">
-                {(["buyer", "seller"] as Side[]).map((s) => (
-                  <label key={s} className="tj-radio" data-on={side === s}>
-                    <input
-                      type="radio"
-                      name="side"
-                      className="sr-only"
-                      checked={side === s}
-                      onChange={() => setSide(s)}
-                    />
-                    {s === "buyer" ? <ArrowUpRight size={20} aria-hidden /> : <ArrowDownRight size={20} aria-hidden />}
-                    {s === "buyer" ? "Buy" : "Sell"}
-                  </label>
-                ))}
-              </div>
-            </Field>
-
-            <Field
-              label="Size (base shares)"
-              htmlFor="shares"
-              hint={
-                qtyRaw !== null
-                  ? `≈ ${formatShares(qtyRaw)} raw token units`
-                  : "Base shares to trade."
-              }
-              required
-            >
-              <input
-                id="shares"
-                className="tj-input"
-                inputMode="decimal"
-                placeholder="e.g. 10"
-                value={shares}
-                onChange={(e) => setShares(e.target.value)}
-              />
-            </Field>
-
-            <Field
-              label="Target price (USDG / share)"
-              htmlFor="target"
-              hint={
-                reference ? (
-                  <>
-                    Market {reference.toFixed(2)}.{" "}
-                    <button
-                      type="button"
-                      className="tj-btn tj-btn--bare"
-                      style={{ minHeight: 0, padding: "0 4px", fontSize: 12, textDecoration: "underline" }}
-                      onClick={() => {
-                        setTargetPrice(reference.toFixed(2));
-                        setReserve((reference * (side === "buyer" ? 1.005 : 0.995)).toFixed(2));
-                      }}
-                    >
-                      Fill from market
-                    </button>
-                  </>
-                ) : (
-                  "The price you want."
-                )
-              }
-              required
-            >
-              <input
-                id="target"
-                className="tj-input"
-                inputMode="decimal"
-                placeholder="e.g. 351.20"
-                value={targetPrice}
-                onChange={(e) => setTargetPrice(e.target.value)}
-              />
-            </Field>
-
-            <Field
-              label="Secret reserve"
-              htmlFor="reserve"
-              hint={
-                side === "buyer"
-                  ? "Highest price you'll pay. Never shared."
-                  : "Lowest price you'll accept. Never shared."
-              }
-              required
-            >
-              <input
-                id="reserve"
-                className="tj-input"
-                inputMode="decimal"
-                placeholder="e.g. 350.00"
-                value={reserve}
-                onChange={(e) => setReserve(e.target.value)}
-              />
-            </Field>
-
-            <Field label="Expiry" htmlFor="expiry" required>
-              <input
-                id="expiry"
-                type="datetime-local"
-                className="tj-input"
-                value={expiry}
-                onChange={(e) => setExpiry(e.target.value)}
-              />
-            </Field>
-
-            <Field label="Minimum fill (%)" htmlFor="minfill" hint="Default 50%." required>
-              <input
-                id="minfill"
-                type="number"
-                min={1}
-                max={100}
-                className="tj-input"
-                value={minFillPct}
-                onChange={(e) => setMinFillPct(Number(e.target.value))}
-              />
-            </Field>
-
-            <Field
-              label="Negotiation style"
-              htmlFor="style"
-              hint={premium ? "Style only, not a model." : "Premium accounts only."}
-            >
-              <input
-                id="style"
-                className="tj-input"
-                placeholder={premium ? "e.g. calm and firm" : "premium"}
-                value={style}
-                disabled={!premium}
-                onChange={(e) => setStyle(e.target.value)}
-              />
-            </Field>
+      <section className="tj-builder-form">
+        <Field label="Ticker" htmlFor="ticker" required>
+          <div className="tj-tickers">
+            {STOCK_TOKENS.map((t) => (
+              <button
+                key={t.address}
+                type="button"
+                className="tj-ticker"
+                title={TOKEN_NAMES[t.ticker] ?? t.ticker}
+                aria-pressed={ticker === t.ticker}
+                onClick={() => setTicker(t.ticker)}
+              >
+                <TokenMark ticker={t.ticker} size={28} />
+                {t.ticker}
+              </button>
+            ))}
           </div>
-        </Panel>
+          <select id="ticker" className="sr-only" value={ticker} onChange={(e) => setTicker(e.target.value)}>
+            {STOCK_TOKENS.map((t) => (
+              <option key={t.address} value={t.ticker}>
+                {t.ticker}
+              </option>
+            ))}
+          </select>
+        </Field>
 
-        <Notice tone="warn" title="Your secret reserve is never shared">
-          <p>
-            The reserve is stored encrypted and read only by validator code. The LLM and
-            the counterparty agent never see it, and this page will not show it again.
-            Operators can technically read it, recorded as a v1 risk.
-          </p>
-        </Notice>
+        <div className="tj-radio-row" role="radiogroup" aria-label="Mandate direction">
+          {(["buyer", "seller"] as Side[]).map((s) => (
+            <label key={s} className="tj-radio" data-on={side === s}>
+              <input type="radio" name="side" className="sr-only" checked={side === s} onChange={() => setSide(s)} />
+              {s === "buyer" ? <ArrowUpRight size={20} aria-hidden /> : <ArrowDownRight size={20} aria-hidden />}
+              {s === "buyer" ? "Buy" : "Sell"}
+            </label>
+          ))}
+        </div>
+
+        <div className="tj-builder-row">
+          <Field label="Size (base shares)" htmlFor="shares" required>
+            <input
+              id="shares"
+              className="tj-input"
+              inputMode="decimal"
+              placeholder="0.2"
+              value={shares}
+              onChange={(e) => setShares(e.target.value)}
+            />
+            <div className="tj-quick">
+              {quickSizes.map((q) => (
+                <button key={q} type="button" aria-pressed={shares === q} onClick={() => setShares(q)}>
+                  {q}
+                </button>
+              ))}
+            </div>
+          </Field>
+          <Field
+            label="Target price (USDG / share)"
+            htmlFor="target"
+            hint={targetMicro !== null ? `= ${formatPrice(targetMicro)} USDG` : "The price you want."}
+            required
+          >
+            <input
+              id="target"
+              className="tj-input"
+              inputMode="decimal"
+              placeholder={reference ? reference.toFixed(2) : "351.20"}
+              value={targetPrice}
+              onChange={(e) => setTargetPrice(e.target.value)}
+            />
+          </Field>
+          <Field
+            label="Secret reserve"
+            htmlFor="reserve"
+            hint={side === "buyer" ? "Highest price you'll pay." : "Lowest price you'll accept."}
+            required
+          >
+            <input
+              id="reserve"
+              className="tj-input tj-input--sealed"
+              inputMode="decimal"
+              placeholder="sealed"
+              value={reserve}
+              onChange={(e) => setReserve(e.target.value)}
+            />
+          </Field>
+        </div>
+
+        <div className="tj-builder-row">
+          <Field label="Expiry" htmlFor="expiry" required>
+            <input id="expiry" type="datetime-local" className="tj-input" value={expiry} onChange={(e) => setExpiry(e.target.value)} />
+          </Field>
+          <Field label="Minimum fill (%)" htmlFor="minfill" required>
+            <input
+              id="minfill"
+              type="number"
+              min={1}
+              max={100}
+              className="tj-input"
+              value={minFillPct}
+              onChange={(e) => setMinFillPct(Number(e.target.value))}
+            />
+          </Field>
+          <Field label="Negotiation style" htmlFor="style" hint={premium ? "Style only, not a model." : "Premium only."}>
+            <input
+              id="style"
+              className="tj-input"
+              placeholder={premium ? "calm and firm" : "premium"}
+              value={style}
+              disabled={!premium}
+              onChange={(e) => setStyle(e.target.value)}
+            />
+          </Field>
+        </div>
+
+        <ul className="tj-facts">
+          <li>
+            <Lock size={16} aria-hidden />
+            Your secret reserve is encrypted. The LLM and the other side never see it; operators technically could.
+          </li>
+          {CHAIN_ID === 46630 && !isAnt && (
+            <li>
+              <Landmark size={16} aria-hidden />
+              <span>
+                Alone? The house desk fills up to 100 USDG if your reserve reaches the reference.{" "}
+                <Link href="/settings">Get test funds</Link>
+              </span>
+            </li>
+          )}
+          {isAnt && (
+            <li>
+              <Info size={16} aria-hidden />
+              The house desk does not quote Anthropic; only another user can match it.
+            </li>
+          )}
+        </ul>
 
         {tokenBlocked && (
           <Notice tone="bad" title="Token cannot be negotiated">
@@ -303,45 +301,16 @@ function MandateForm() {
             </p>
           </Notice>
         )}
-
-        {CHAIN_ID === 46630 && (
-          <Notice tone="info" title="Testing alone on testnet">
-            <p>
-              The house desk answers if no user matches you: any ticker except ANT, fills up to 100 USDG
-              (about 0.28 AAPL), and your reserve must reach the reference price (a little above it to buy,
-              a little below it to sell). Need test funds?{" "}
-              <Link href="/settings" style={{ textDecoration: "underline" }}>
-                Use the faucet
-              </Link>
-              .
-            </p>
-          </Notice>
-        )}
-
-        {isAnt && (
-          <Notice tone="info" title="About ANT">
-            <p>
-              ANT has no Chainlink feed; its reference price comes from the Robinhood price
-              API and its data age is shown. The house desk does not quote ANT. ANT
-              negotiation halts if trading is halted (isTradingHalt) or the data is stale.
-            </p>
-          </Notice>
-        )}
-
-        {session && !session.attestedNonUs && (
+        {session && session.attestationRequired !== false && !session.attestedNonUs && (
           <Notice tone="warn" title="Region attestation required">
             <p>
-              You must attest you are not a US Person before your first mandate.{" "}
-              <Link href="/settings" style={{ textDecoration: "underline" }}>
-                Open settings
-              </Link>
-              .
+              Attest you are not a US Person before your first mandate. <Link href="/settings">Open settings</Link>.
             </p>
           </Notice>
         )}
-      </div>
+      </section>
 
-      <aside className="tj-aside">
+      <aside className="tj-builder-ticket">
         <Envelope
           ticker={ticker}
           side={side}
@@ -349,77 +318,34 @@ function MandateForm() {
           target={targetMicro !== null ? Number(targetMicro) / 1e6 : null}
           reserve={reserveMicro !== null ? Number(reserveMicro) / 1e6 : null}
         />
-        <Panel title="Summary">
-          <dl style={{ margin: 0 }}>
-            <div className="tj-kv">
-              <dt>Token</dt>
-              <dd>
-                <span className="tj-inline-token">
-                  <TokenMark ticker={ticker} size={20} />
-                  {ticker}
-                </span>{" "}
-                {token && (
-                  <span style={{ color: "var(--ink-40)" }}>
-                    · {token.priceSource === "chainlink" ? "Chainlink" : "API"}
-                  </span>
-                )}
-              </dd>
-            </div>
-            <div className="tj-kv">
-              <dt>Direction</dt>
-              <dd>{side === "buyer" ? "Buy" : "Sell"}</dd>
-            </div>
-            <div className="tj-kv">
-              <dt>uiMultiplier</dt>
-              <dd className="tj-mono">
-                {tokenState.isLoading ? (
-                  <Spinner label="" />
-                ) : tokenState.multiplier !== null ? (
-                  formatShares(tokenState.multiplier)
-                ) : (
-                  "-"
-                )}
-              </dd>
-            </div>
-            <div className="tj-kv">
-              <dt>Notional ≈</dt>
-              <dd className="tj-mono">
-                {notional !== null ? `${notional.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDG` : "-"}
-              </dd>
-            </div>
-            <div className="tj-kv">
-              <dt>Chain</dt>
-              <dd>
-                <Badge tone={chainOk ? "good" : "bad"}>{chainId}</Badge>
-              </dd>
-            </div>
+        <div className="tj-receipt">
+          <dl>
+            <KeyValue label="Token">
+              <span className="tj-inline-token">
+                <TokenMark ticker={ticker} size={18} />
+                {ticker}
+              </span>
+              {token ? ` · ${token.priceSource === "chainlink" ? "Chainlink" : "API"}` : ""}
+            </KeyValue>
+            <KeyValue label="uiMultiplier">
+              {tokenState.isLoading ? <Spinner label="" /> : tokenState.multiplier !== null ? formatShares(tokenState.multiplier) : "-"}
+            </KeyValue>
+            <KeyValue label="Notional ≈">
+              {notional !== null ? `${notional.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDG` : "-"}
+            </KeyValue>
+            <KeyValue label="Chain">
+              <Badge tone={chainOk ? "good" : "bad"}>{chainId}</Badge>
+            </KeyValue>
           </dl>
-
-          {validationError && (
-            <p style={{ margin: "0.6rem 0 0", fontSize: 11, color: "var(--warn)" }}>
-              {validationError}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            className="tj-btn tj-btn--solid tj-btn--block"
-            style={{ marginTop: "0.8rem" }}
-            disabled={Boolean(validationError) || create.isPending}
-          >
-            <Send size={16} aria-hidden />
+          <p className="tj-receipt-warn">{validationError ?? "Ready. Two agents will bid; you approve the result."}</p>
+          <button type="submit" className="tj-btn tj-btn--solid tj-btn--block tj-btn--lg" disabled={Boolean(validationError) || create.isPending}>
+            <Send size={17} aria-hidden />
             {create.isPending ? "Submitting…" : "Submit mandate"}
           </button>
           {create.error && (
-            <p style={{ margin: "0.5rem 0 0", fontSize: 11, color: "var(--down)" }}>
-              {create.error instanceof Error ? create.error.message : "Could not submit mandate."}
-            </p>
+            <p className="tj-receipt-error">{create.error instanceof Error ? create.error.message : "Could not submit mandate."}</p>
           )}
-        </Panel>
-
-        <p style={{ margin: 0, fontSize: 10.5, lineHeight: 1.6, color: "var(--ink-40)" }}>
-          Two agents will bid in a bounded number of rounds. You still approve the result.
-        </p>
+        </div>
       </aside>
     </form>
   );
@@ -427,18 +353,18 @@ function MandateForm() {
 
 export default function NewMandatePage() {
   return (
-    <div>
-      <PageHead
-        label="Trade"
-        title="Set your price"
-        lede="Set the asset, direction, size, target, secret reserve, expiry, and minimum fill. Two agents then negotiate within a bounded number of rounds, and you approve the outcome before anything settles."
-      />
-
-      <div style={{ marginTop: 26 }}>
-        <RequireAuth reason="Sign in to create a mandate.">
-          <MandateForm />
-        </RequireAuth>
-      </div>
-    </div>
+    <RequireAuth
+      reason="Sign in to create a mandate."
+      fallback={
+        <>
+          <Poster tone="sky" glyph="出价" icon={FilePlus2} kicker="New mandate" title="Set your price" lede="Pick a Stock Token, set a target and a sealed limit, and let two agents haggle.">
+            <CoinView tickers={["AAPL", "NVDA", "TSLA", "GOOGL", "ANT", "SPCX"]} label="Stock Token coins" />
+          </Poster>
+          <RequireAuth reason="Sign in to create a mandate.">{null}</RequireAuth>
+        </>
+      }
+    >
+      <MandateForm />
+    </RequireAuth>
   );
 }

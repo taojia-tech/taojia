@@ -433,3 +433,181 @@ export function createCoinScene(
     },
   };
 }
+
+/**
+ * A showcase of one or several Stock Token coins: a single coin that turns slowly,
+ * or a carousel when there are many. Drag to spin it.
+ */
+export function createCoinGallery(
+  canvas: HTMLCanvasElement,
+  host: HTMLElement,
+  options: { reducedMotion: boolean },
+) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.96;
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const environment = pmrem.fromScene(new RoomEnvironment(), 0.035);
+  scene.environment = environment.texture;
+  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 80);
+  const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+  sun.position.set(-3, 5, 6);
+  scene.add(sun);
+  const rose = new THREE.PointLight(0xf0384f, 18, 18);
+  rose.position.set(5, 0, 3);
+  const blue = new THREE.PointLight(0x1c4bff, 22, 18);
+  blue.position.set(-5, -1, 3);
+  scene.add(rose, blue);
+  const stage = new THREE.Group();
+  scene.add(stage);
+
+  let coins: ReturnType<typeof makeCoin>[] = [];
+  let signature = "";
+  let disposed = false;
+  let radius = 0;
+  let flipAt = -10;
+  let clock = 0;
+  let width = 1;
+  let height = 1;
+
+  const release = (group: THREE.Group) => {
+    group.traverse((object) => {
+      const mesh = object as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      mesh.geometry.dispose();
+      const material = mesh.material as THREE.MeshPhysicalMaterial;
+      material.map?.dispose();
+      material.dispose();
+    });
+  };
+
+  const frame = () => {
+    const many = coins.length > 1;
+    const aspect = width / height;
+    const reach = many ? radius + R : R * 1.25;
+    // Fit both the height of a coin and, for a carousel, its full width.
+    const distance = Math.max((R * 1.35) / Math.tan((14 * Math.PI) / 180), reach / (Math.tan((14 * Math.PI) / 180) * aspect));
+    camera.position.set(0, many ? distance * 0.16 : 0.5, distance + (many ? radius : 0));
+    camera.lookAt(0, 0, 0);
+    camera.aspect = aspect;
+    camera.updateProjectionMatrix();
+  };
+
+  const setCoins = async (specs: CoinSpec[]) => {
+    const next = specs.map((s) => s.ticker).join(",");
+    if (next === signature) return;
+    const swapping = coins.length === 1 && specs.length === 1;
+    signature = next;
+    await Promise.all([document.fonts.load('100px "Druk"'), document.fonts.load('60px "TjMono"')]).catch(() => undefined);
+    const faces = await Promise.all(specs.map((s) => (s.ticker === "USDG" ? usdgFace() : stockFace(s))));
+    if (disposed || signature !== next) return faces.forEach((f) => f.dispose());
+    if (swapping) {
+      coins[0]!.setFace(faces[0]!);
+      flipAt = clock;
+    } else {
+      coins.forEach((c) => {
+        stage.remove(c.group);
+        release(c.group);
+      });
+      coins = specs.map((spec, i) => {
+        const coin = makeCoin(spec.ticker === "USDG" ? 0x7f9a2c : 0xdfe2ea);
+        coin.setFace(faces[i]!);
+        stage.add(coin.group);
+        return coin;
+      });
+      radius = specs.length > 1 ? Math.max(R * 1.4, (specs.length * R * 2.15) / (Math.PI * 2)) : 0;
+    }
+    frame();
+    draw();
+  };
+
+  let drag: number | null = null;
+  let spin = 0;
+  let angle = 0;
+  const down = (event: PointerEvent) => {
+    drag = event.clientX;
+    canvas.setPointerCapture(event.pointerId);
+  };
+  const move = (event: PointerEvent) => {
+    if (drag === null) return;
+    spin = (event.clientX - drag) * 0.006;
+    angle += spin;
+    drag = event.clientX;
+    if (options.reducedMotion) draw();
+  };
+  const up = () => {
+    drag = null;
+  };
+  canvas.addEventListener("pointerdown", down);
+  canvas.addEventListener("pointermove", move);
+  canvas.addEventListener("pointerup", up);
+  canvas.addEventListener("pointercancel", up);
+
+  function draw() {
+    if (coins.length === 1) {
+      const coin = coins[0]!.group;
+      const flip = clamp01((clock - flipAt) / 0.8);
+      const sway = options.reducedMotion ? 0.45 : Math.sin(clock * 0.7) * 0.55;
+      coin.position.set(0, options.reducedMotion ? 0 : Math.sin(clock * 1.4) * 0.08, 0);
+      coin.rotation.set(-0.08, sway + angle + (flip < 1 ? easeInOut(flip) * Math.PI * 2 : 0), 0.04);
+    } else {
+      coins.forEach((c, i) => {
+        const a = (i / coins.length) * Math.PI * 2 + angle + (options.reducedMotion ? 0 : clock * 0.22);
+        c.group.position.set(Math.sin(a) * radius, Math.sin(a * 2 + clock) * 0.12, Math.cos(a) * radius - radius);
+        // Coins turn with the wheel but never fully edge-on at the front.
+        c.group.rotation.set(0, Math.sin(a) * 0.75, 0);
+      });
+    }
+    renderer.render(scene, camera);
+  }
+
+  const resize = () => {
+    width = Math.max(1, host.clientWidth);
+    height = Math.max(1, host.clientHeight);
+    renderer.setSize(width, height, false);
+    frame();
+    draw();
+  };
+  const observer = new ResizeObserver(resize);
+  observer.observe(host);
+  let visible = true;
+  const visibility = new IntersectionObserver(([entry]) => {
+    visible = Boolean(entry?.isIntersecting);
+  });
+  visibility.observe(host);
+  let last = performance.now();
+  if (!options.reducedMotion) {
+    renderer.setAnimationLoop((now: number) => {
+      const delta = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (!visible) return;
+      clock += delta;
+      if (drag === null) {
+        angle += spin;
+        spin *= 0.93;
+        if (coins.length === 1) angle *= 0.96;
+      }
+      draw();
+    });
+  }
+
+  return {
+    setCoins,
+    dispose() {
+      disposed = true;
+      renderer.setAnimationLoop(null);
+      observer.disconnect();
+      visibility.disconnect();
+      canvas.removeEventListener("pointerdown", down);
+      canvas.removeEventListener("pointermove", move);
+      canvas.removeEventListener("pointerup", up);
+      canvas.removeEventListener("pointercancel", up);
+      release(stage);
+      environment.dispose();
+      pmrem.dispose();
+      renderer.dispose();
+    },
+  };
+}

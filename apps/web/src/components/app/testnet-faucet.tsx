@@ -4,10 +4,11 @@
 // tester can fund their own wallet. Gas still needs testnet ETH from the chain faucet.
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { ExternalLink } from "lucide-react";
 import { useAccount, useChainId, usePublicClient, useWalletClient } from "wagmi";
 import { parseAbi, parseUnits } from "viem";
 import { CHAIN_ID, STOCK_TOKENS, USDG_ADDRESS, explorerTxUrl, getToken } from "@/lib/chain";
-import { Notice, Panel } from "@/components/ui";
+import { Notice, Panel, Spinner } from "@/components/ui";
 import { TokenMark } from "@/components/app/token-mark";
 
 const MINT_ABI = parseAbi(["function mint(address to, uint256 amount)"]);
@@ -44,39 +45,46 @@ export function TestnetFaucet() {
   const url = mint.data ? explorerTxUrl(mint.data) : null;
 
   return (
-    <Panel title="Testnet faucet" subtitle="Mock tokens only. They have no value.">
-      <p style={{ margin: "0 0 0.7rem", fontSize: 12, color: "var(--ink-70)" }}>
-        First get testnet{" "}
-        <span className="tj-inline-token">
-          <TokenMark ticker="ETH" size={18} />
-          ETH
-        </span>{" "}
-        for gas from the{" "}
-        <a href={GAS_FAUCET_URL} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>
+    <Panel title="Testnet faucet" subtitle="Mock tokens only. They have no value." className="tj-faucet">
+      <a className="tj-faucet-gas" href={GAS_FAUCET_URL} target="_blank" rel="noopener noreferrer">
+        <TokenMark ticker="ETH" size={34} />
+        <span>
+          <b>1. Get testnet ETH for gas</b>
           Robinhood Chain faucet
-        </a>
-        , then mint test balances to your connected wallet. Buy mandates need USDG; sell mandates need the stock token.
+        </span>
+        <ExternalLink size={18} aria-hidden />
+      </a>
+      <p className="tj-faucet-step">
+        <b>2. Mint test balances.</b> Buy mandates need USDG; sell mandates need the stock token.
       </p>
-      <div className="tj-row">
-        <button type="button" className="tj-btn tj-btn--solid" disabled={disabled} onClick={() => mint.mutate("usdg")}>
-          <TokenMark ticker="USDG" size={22} /> Mint 1,000 test USDG
+      <div className="tj-tickers tj-faucet-tokens" role="group" aria-label="Pick a stock token">
+        {STOCK_TOKENS.map((t) => (
+          <button key={t.address} type="button" className="tj-ticker" aria-pressed={ticker === t.ticker} onClick={() => setTicker(t.ticker)}>
+            <TokenMark ticker={t.ticker} size={30} />
+            {t.ticker}
+          </button>
+        ))}
+      </div>
+      <select className="sr-only" aria-label="Test stock token" value={ticker} onChange={(e) => setTicker(e.target.value)}>
+        {STOCK_TOKENS.map((t) => (
+          <option key={t.address} value={t.ticker}>
+            {t.ticker}
+          </option>
+        ))}
+      </select>
+      <div className="tj-faucet-mint">
+        <button type="button" className="tj-btn tj-btn--solid tj-btn--lg" disabled={disabled} onClick={() => mint.mutate("usdg")}>
+          <TokenMark ticker="USDG" size={26} /> Mint 1,000 test USDG
         </button>
-        <select className="tj-select" aria-label="Test stock token" value={ticker} onChange={(e) => setTicker(e.target.value)} style={{ width: "auto" }}>
-          {STOCK_TOKENS.map((t) => (
-            <option key={t.address} value={t.ticker}>
-              {t.ticker}
-            </option>
-          ))}
-        </select>
-        <button type="button" className="tj-btn" disabled={disabled} onClick={() => mint.mutate("stock")}>
-          <TokenMark ticker={ticker} size={22} /> Mint 10 test shares
+        <button type="button" className="tj-btn tj-btn--lg" disabled={disabled} onClick={() => mint.mutate("stock")}>
+          <TokenMark ticker={ticker} size={26} /> Mint 10 test shares
         </button>
       </div>
-      {mint.isPending && <p style={{ margin: "0.6rem 0 0", fontSize: 11 }}>Waiting for the mint transaction…</p>}
+      {mint.isPending && <Spinner label="Waiting for the mint transaction…" />}
       {mint.data && (
         <Notice tone="good" title="Test tokens minted">
           {url ? (
-            <a href={url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>
+            <a href={url} target="_blank" rel="noopener noreferrer">
               View transaction
             </a>
           ) : (

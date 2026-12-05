@@ -1,76 +1,75 @@
 "use client";
 
-import { RefreshCw } from "lucide-react";
+import { ArrowRight, Coins, ExternalLink, Handshake, Landmark, RefreshCw, ScrollText, UserRound } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { getHistory } from "@/lib/api";
 import { explorerTxUrl } from "@/lib/chain";
 import { formatDate, formatShares, formatUsdg, shortAddress } from "@/lib/format";
 import type { HistoryDeal } from "@/lib/types";
-import { Badge, EmptyState, Notice, PageHead, Panel, Spinner, Stat, StatGrid } from "@/components/ui";
+import { EmptyState, Notice, Spinner } from "@/components/ui";
+import { CoinView } from "@/components/app/coin-view";
+import { Poster } from "@/components/app/poster";
 import { TokenMark } from "@/components/app/token-mark";
 
 function partyLabel(address: string, isHouse: boolean): string {
   return isHouse ? "House desk" : shortAddress(address);
 }
 
-function HistoryRow({ deal }: { deal: HistoryDeal }) {
+function micro(value: string | null): number {
+  if (value === null) return 0;
+  try {
+    return Number(BigInt(value)) / 1e6;
+  } catch {
+    return 0;
+  }
+}
+
+function Party({ role, address, isHouse }: { role: string; address: string; isHouse: boolean }) {
+  return (
+    <span className="tj-party" data-house={isHouse || undefined}>
+      {isHouse ? <Landmark size={18} aria-hidden /> : <UserRound size={18} aria-hidden />}
+      <span>
+        <small>{role}</small>
+        {partyLabel(address, isHouse)}
+      </span>
+    </span>
+  );
+}
+
+function DealCard({ deal }: { deal: HistoryDeal }) {
   const url = deal.txHash ? explorerTxUrl(deal.txHash) : null;
   return (
-    <tr>
-      <th scope="row">
-        <div className="tj-history-asset">
-          <TokenMark ticker={deal.ticker} size={32} />
-          <span className="tj-druk" style={{ fontSize: 17 }}>
-            {deal.ticker}
-          </span>
+    <li className="tj-done">
+      <div className="tj-done-asset">
+        <TokenMark ticker={deal.ticker} size={52} />
+        <div>
+          <b>{deal.ticker}</b>
+          <small>{formatShares(deal.rawAmount)} shares</small>
         </div>
-        <div className="tj-mono" style={{ fontSize: 9.5, color: "var(--ink-40)" }}>
-          {formatDate(deal.settledAt)}
+      </div>
+      <div className="tj-done-total">
+        <TokenMark ticker="USDG" size={28} />
+        <div>
+          <b>{formatUsdg(deal.usdgAmount, 2)}</b>
+          <small>fee {formatUsdg(deal.feeTotal, 4)}</small>
         </div>
-      </th>
-      <td>
-        <div className="tj-kicker" style={{ fontSize: 8 }}>
-          Size
-        </div>
-        <span className="tj-mono">{formatShares(deal.rawAmount)}</span>
-      </td>
-      <td>
-        <div className="tj-kicker" style={{ fontSize: 8 }}>
-          Total
-        </div>
-        <span className="tj-mono">{formatUsdg(deal.usdgAmount, 2)} USDG</span>
-        <div className="tj-mono" style={{ fontSize: 9.5, color: "var(--ink-40)" }}>
-          fee {formatUsdg(deal.feeTotal, 4)}
-        </div>
-      </td>
-      <td>
-        <div className="tj-mono" style={{ fontSize: 10.5 }}>
-          {partyLabel(deal.buyer, deal.buyerIsHouse)} → {partyLabel(deal.seller, deal.sellerIsHouse)}
-        </div>
-        {(deal.buyerIsHouse || deal.sellerIsHouse) && (
-          <div style={{ marginTop: 4 }}>
-            <Badge tone="warn">house</Badge>
-          </div>
-        )}
-      </td>
-      <td>
+      </div>
+      <div className="tj-done-parties">
+        <Party role="Buyer" address={deal.buyer} isHouse={deal.buyerIsHouse} />
+        <ArrowRight size={18} aria-hidden />
+        <Party role="Seller" address={deal.seller} isHouse={deal.sellerIsHouse} />
+      </div>
+      <div className="tj-done-end">
+        <time>{formatDate(deal.settledAt)}</time>
         {url ? (
-          <a
-            className="tj-btn"
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer nofollow"
-            style={{ padding: "0.2rem 0.5rem", fontSize: 8.5 }}
-          >
-            Explorer ↗
+          <a className="tj-btn" href={url} target="_blank" rel="noopener noreferrer nofollow">
+            <ExternalLink size={15} aria-hidden /> Explorer
           </a>
         ) : (
-          <span className="tj-mono" style={{ fontSize: 10 }}>
-            {shortAddress(deal.txHash, 6)}
-          </span>
+          <code>{shortAddress(deal.txHash, 6)}</code>
         )}
-      </td>
-    </tr>
+      </div>
+    </li>
   );
 }
 
@@ -82,109 +81,88 @@ export default function HistoryPage() {
   });
 
   const deals = data?.deals ?? [];
-  const notional = deals.reduce((sum, d) => {
-    try {
-      return sum + Number(BigInt(d.usdgAmount)) / 1e6;
-    } catch {
-      return sum;
-    }
-  }, 0);
-  const fees = deals.reduce((sum, d) => {
-    if (d.feeTotal === null) return sum;
-    try {
-      return sum + Number(BigInt(d.feeTotal)) / 1e6;
-    } catch {
-      return sum;
-    }
-  }, 0);
+  const notional = deals.reduce((sum, d) => sum + micro(d.usdgAmount), 0);
+  const fees = deals.reduce((sum, d) => sum + micro(d.feeTotal), 0);
+
+  // Volume per ticker, biggest first: drives the coin carousel and the share bars.
+  const volume = new Map<string, number>();
+  for (const d of deals) volume.set(d.ticker, (volume.get(d.ticker) ?? 0) + micro(d.usdgAmount));
+  const ranked = [...volume.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const coins = ranked.length > 0 ? ranked.map(([t]) => t) : ["USDG"];
 
   return (
-    <div>
-      <PageHead
-        label="Trade"
+    <div className="tj-page">
+      <Poster
+        tone="mint"
+        glyph="记录"
+        icon={ScrollText}
+        kicker="Settled on-chain"
         title="Done deals"
-        lede={
+        actions={
           <>
-            Settled deals read from the <span className="tj-mono">Settled</span> event by the
-            indexer. Every row links to its transaction on the explorer.
+            <div className="tj-big">
+              <TokenMark ticker="USDG" size={40} />
+              <b>{isLoading ? "…" : notional.toLocaleString("en-US", { maximumFractionDigits: 0 })}</b>
+              <small>USDG settled</small>
+            </div>
+            <button type="button" className="tj-btn" onClick={() => void refetch()} disabled={isFetching}>
+              <RefreshCw size={15} aria-hidden />
+              {isFetching ? "Refreshing…" : "Refresh"}
+            </button>
           </>
         }
-        actions={
-          <button type="button" className="tj-btn" onClick={() => void refetch()} disabled={isFetching}>
-            <RefreshCw size={15} aria-hidden />
-            {isFetching ? "Refreshing…" : "Refresh"}
-          </button>
-        }
-      />
+      >
+        <CoinView tickers={coins} label="Traded tokens" />
+      </Poster>
 
-      <div className="tj-stack" style={{ marginTop: 26 }}>
-        <StatGrid>
-          <Stat label="Deals" value={String(deals.length).padStart(2, "0")} />
-          <Stat
-            label="Notional"
-            value={notional.toLocaleString("en-US", { maximumFractionDigits: 0 })}
-            hint="USDG settled"
-          />
-          <Stat
-            label="Fees"
-            value={fees.toLocaleString("en-US", { maximumFractionDigits: 2 })}
-            hint="USDG to treasury"
-          />
-          <Stat label="Status" value={isLoading ? "…" : error ? "stale" : "live"} />
-        </StatGrid>
-
-        <Panel flush>
-          <div className="tj-panel-head">
-            <h2 className="tj-panel-title">Settled tape</h2>
-            <span className="tj-kicker">newest first</span>
-          </div>
-
-          {isLoading && (
-            <div className="tj-panel-body">
-              <Spinner label="Loading history…" />
-            </div>
+      <div className="tj-figures">
+        <div>
+          <Handshake size={26} aria-hidden />
+          <b>{String(deals.length).padStart(2, "0")}</b>
+          <small>Deals</small>
+        </div>
+        <div>
+          <Coins size={26} aria-hidden />
+          <b>{fees.toLocaleString("en-US", { maximumFractionDigits: 2 })}</b>
+          <small>USDG fees to treasury</small>
+        </div>
+        <div className="tj-figures-wide">
+          {ranked.length === 0 ? (
+            <small>Volume per token appears after the first settlement.</small>
+          ) : (
+            ranked.map(([t, v]) => (
+              <p key={t}>
+                <TokenMark ticker={t} size={22} />
+                <span>{t}</span>
+                <i style={{ width: `${Math.max(4, (v / ranked[0]![1]) * 100)}%` }} />
+                <em>{v.toLocaleString("en-US", { maximumFractionDigits: 0 })}</em>
+              </p>
+            ))
           )}
-
-          {!isLoading && error && (
-            <div className="tj-panel-body">
-              <Notice tone="bad" title="Could not load history">
-                <p>{error instanceof Error ? error.message : "Something went wrong."}</p>
-              </Notice>
-            </div>
-          )}
-
-          {!isLoading && !error && deals.length === 0 && (
-            <div className="tj-panel-body">
-              <EmptyState title="No settled deals yet">
-                Deals appear here once a <span className="tj-mono">settle()</span> transaction
-                is confirmed.
-              </EmptyState>
-            </div>
-          )}
-
-          {deals.length > 0 && (
-            <div className="tj-scroll">
-              <table className="tj-table" style={{ minWidth: 760 }}>
-                <caption>Settled deal history</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Ticker</th>
-                    <th scope="col">Size</th>
-                    <th scope="col">Total</th>
-                    <th scope="col">Parties</th>
-                    <th scope="col">Tx</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {deals.map((deal) => (
-                    <HistoryRow key={deal.dealId} deal={deal} />
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </Panel>
+        </div>
       </div>
+
+      {isLoading && <Spinner label="Loading history…" />}
+
+      {!isLoading && error && (
+        <Notice tone="bad" title="Could not load history">
+          <p>{error instanceof Error ? error.message : "Something went wrong."}</p>
+        </Notice>
+      )}
+
+      {!isLoading && !error && deals.length === 0 && (
+        <EmptyState title="No settled deals yet">
+          Deals appear here once a <span className="tj-mono">settle()</span> transaction is confirmed.
+        </EmptyState>
+      )}
+
+      {deals.length > 0 && (
+        <ul className="tj-tape" aria-label="Settled deal history, newest first">
+          {deals.map((deal) => (
+            <DealCard key={deal.dealId} deal={deal} />
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

@@ -1,14 +1,20 @@
 "use client";
 
-import { LogOut } from "lucide-react";
+import {
+  ArrowLeftRight, Ban, Check, Crown, LogOut, MapPin, PenLine, RefreshCw, Settings2, ShieldAlert,
+  ShieldCheck, Ticket, Wallet,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useAccount, useChainId, useDisconnect, usePublicClient, useSwitchChain, useWalletClient } from "wagmi";
 import { CHAIN_ID, USDG_ADDRESS } from "@/lib/chain";
 import { activatePremium, getTierInfo } from "@/lib/api";
-import { formatDate } from "@/lib/format";
+import { formatDate, shortAddress } from "@/lib/format";
 import { useAuth, RequireAuth } from "@/components/auth";
-import { Badge, KeyValue, Notice, PageHead, Panel, Spinner } from "@/components/ui";
+import { Badge, Notice, Panel, Spinner } from "@/components/ui";
+import { CoinView } from "@/components/app/coin-view";
+import { Poster } from "@/components/app/poster";
+import { TokenMark } from "@/components/app/token-mark";
 import { TestnetFaucet } from "@/components/app/testnet-faucet";
 import type { Hex } from "viem";
 
@@ -74,145 +80,181 @@ function SettingsBody() {
   }
 
   const premium = session.tier === "premium";
+  const plans = [
+    { key: "free", name: "Free", price: "0", icon: Ticket, perks: ["3 active mandates", "Both agents haggle for you", "House desk on testnet"] },
+    {
+      key: "premium",
+      name: "Premium",
+      price: tierInfo.data ? String(tierInfo.data.priceUsdg) : "…",
+      icon: Crown,
+      perks: ["20 active mandates", "Custom negotiation style", tierInfo.data ? `${tierInfo.data.periodDays} days per payment` : "Paid per period"],
+    },
+  ];
+  const used = session.activeMandateLimit ? Math.min(100, (session.activeMandates / session.activeMandateLimit) * 100) : 0;
 
   return (
-    <div className="tj-grid-2">
-      <TestnetFaucet />
-      <Panel title="Wallet" subtitle="This wallet signs your mandates and deals.">
-        <dl style={{ margin: 0 }}>
-          <KeyValue label="Session address">
-            <span className="tj-mono" style={{ fontSize: 10.5 }}>{session.address}</span>
-          </KeyValue>
-          <KeyValue label="Connected wallet">
-            <span className="tj-mono" style={{ fontSize: 10.5 }}>{address ?? "-"}</span>
-          </KeyValue>
-          <KeyValue label="Network">
-            <Badge tone={chainId === CHAIN_ID ? "good" : "bad"}>{chainId}</Badge>
-          </KeyValue>
-        </dl>
-
-        <div className="tj-row" style={{ marginTop: "0.8rem" }}>
-          {chainId !== CHAIN_ID && (
-            <button
-              type="button"
-              className="tj-btn"
-              disabled={switching}
-              onClick={() => switchChain({ chainId: CHAIN_ID })}
-            >
-              {switching ? "Switching…" : `Switch to ${CHAIN_ID}`}
-            </button>
-          )}
-          <button type="button" className="tj-btn" onClick={() => disconnect()}>
-            <LogOut size={15} aria-hidden /> Disconnect wallet
-          </button>
-          <button type="button" className="tj-btn" onClick={() => void refresh()}>
-            Refresh session
-          </button>
-        </div>
-      </Panel>
-
-      <Panel title="Tier" subtitle="Free: 3 active mandates. Premium: 20 active mandates + custom negotiation style.">
-        <dl style={{ margin: 0 }}>
-          <KeyValue label="Tier">
+    <div className="tj-settings">
+      <section className="tj-account">
+        <span className="tj-account-face" aria-hidden>
+          <Wallet size={30} />
+        </span>
+        <div className="tj-account-id">
+          <small>Session address</small>
+          <code>{session.address}</code>
+          <p>
+            <Badge tone={chainId === CHAIN_ID ? "good" : "bad"}>chain {chainId}</Badge>
             <Badge tone={premium ? "solid" : "neutral"}>{session.tier}</Badge>
-          </KeyValue>
-          <KeyValue label="Active mandates">
-            {session.activeMandates} / {session.activeMandateLimit}
-          </KeyValue>
-          <KeyValue label="Premium activation">{tierInfo.data ? `${tierInfo.data.priceUsdg} USDG / ${tierInfo.data.periodDays} days` : "Loading…"}</KeyValue>
-          {premium && session.tierExpiresAt && <KeyValue label="Premium through">{formatDate(session.tierExpiresAt)}</KeyValue>}
-        </dl>
-        {!premium && (
-          <div style={{ marginTop: "0.8rem" }}>
-            <p style={{ margin: "0 0 0.7rem", fontSize: 11, color: "var(--ink-55)" }}>
-              Pay from this wallet to the on-chain settlement treasury. Your wallet signs and sends the USDG transfer; the Worker verifies its receipt before activating the tier.
-            </p>
-            <p className="tj-mono" style={{ overflowWrap: "anywhere", fontSize: 9, color: "var(--ink-40)" }}>
-              Treasury: {tierInfo.data?.treasury ?? "Loading…"}
-            </p>
-            <button
-              type="button"
-              className="tj-btn tj-btn--solid"
-              disabled={premiumMutation.isPending || !tierInfo.data || !walletClient || !address || address.toLowerCase() !== session.address.toLowerCase() || chainId !== CHAIN_ID}
-              onClick={() => premiumMutation.mutate()}
-            >
-              {premiumMutation.isPending ? (pendingPaymentHash ? "Verifying payment…" : "Waiting for transfer…") : pendingPaymentHash ? "Retry premium activation" : `Pay ${tierInfo.data?.priceUsdg ?? "—"} USDG and activate`}
-            </button>
-            {tierInfo.isError && <Notice tone="bad" title="Tier price unavailable"><p>{tierInfo.error.message}</p></Notice>}
-            {premiumMutation.error && <Notice tone="bad" title="Premium activation failed"><p>{premiumMutation.error.message}</p></Notice>}
-          </div>
-        )}
-        {premiumMutation.data && (
-          <Notice tone="good" title="Premium active">
-            <p>Payment confirmed: <span className="tj-mono">{premiumMutation.data}</span></p>
-          </Notice>
-        )}
-      </Panel>
-
-      <Panel title="Region attestation" subtitle="Required before your first mandate.">
-        {session.attestedNonUs ? (
-          <Notice tone="good" title="Attestation on file">
-            <p>
-              You declared you are not a US Person. Recorded{" "}
-              {session.attestedAt ? formatDate(session.attestedAt) : "at an unknown time"}.
-            </p>
-          </Notice>
-        ) : (
-          <div style={{ display: "grid", gap: "0.7rem" }}>
-            <p style={{ margin: 0, fontSize: 12, color: "var(--ink-70)" }}>
-              By continuing you declare that you are <strong>not a US Person</strong> and
-              are not located in a restricted region. This is not legal proof; IP blocking
-              is imperfect (VPNs) and the attestation is stored with a timestamp.
-            </p>
-            <button
-              type="button"
-              className="tj-btn tj-btn--solid"
-              disabled={attestMutation.isPending}
-              onClick={() => {
-                setAttestError(null);
-                attestMutation.mutate();
-              }}
-            >
-              {attestMutation.isPending ? "Saving…" : "I am not a US Person"}
-            </button>
-            {attestError && (
-              <p style={{ margin: 0, fontSize: 11, color: "var(--down)" }}>{attestError}</p>
-            )}
-          </div>
-        )}
-
-        <div style={{ marginTop: "1rem" }}>
-          <p className="tj-label" style={{ marginBottom: 6 }}>Regions blocked at the edge</p>
-          <p style={{ display: "flex", flexWrap: "wrap", gap: 4, margin: 0 }}>
-            {BLOCKED_REGIONS.map((code) => (
-              <Badge key={code} tone="warn">{code}</Badge>
-            ))}
+            {address && address.toLowerCase() !== session.address.toLowerCase() && <Badge tone="warn">other wallet connected</Badge>}
           </p>
-          {session.country && (
-            <p style={{ margin: "0.5rem 0 0", fontSize: 10.5, color: "var(--ink-40)" }}>
-              Edge-detected country: <strong>{session.country}</strong>
-              {session.blocked ? " (blocked)." : "."}
-            </p>
-          )}
         </div>
-      </Panel>
-
-      <Panel title="Session" subtitle="What the worker knows about this browser.">
-        <dl style={{ margin: 0 }}>
-          <KeyValue label="Authenticated">{session.address ? "yes" : "no"}</KeyValue>
-          <KeyValue label="Attested non-US">{session.attestedNonUs ? "yes" : "no"}</KeyValue>
-          <KeyValue label="Country">{session.country ?? "-"}</KeyValue>
-          <KeyValue label="Edge block">{session.blocked ? "yes" : "no"}</KeyValue>
-          <KeyValue label="Mandate limit">
+        <div className="tj-account-use">
+          <small>Active mandates</small>
+          <b>
             {session.activeMandates} / {session.activeMandateLimit}
-          </KeyValue>
-        </dl>
-        <div style={{ marginTop: "0.8rem" }}>
+          </b>
+          <i>
+            <u style={{ width: `${used}%` }} />
+          </i>
+        </div>
+        <div className="tj-row">
+          {chainId !== CHAIN_ID && (
+            <button type="button" className="tj-btn tj-btn--solid" disabled={switching} onClick={() => switchChain({ chainId: CHAIN_ID })}>
+              <ArrowLeftRight size={15} aria-hidden /> {switching ? "Switching…" : `Switch to ${CHAIN_ID}`}
+            </button>
+          )}
           <button type="button" className="tj-btn" onClick={() => void refresh()}>
-            Refresh
+            <RefreshCw size={15} aria-hidden /> Refresh
+          </button>
+          <button type="button" className="tj-btn" onClick={() => disconnect()}>
+            <LogOut size={15} aria-hidden /> Disconnect
           </button>
         </div>
-      </Panel>
+      </section>
+
+      <div className="tj-settings-grid" data-single={session.attestationRequired === false || undefined}>
+        <TestnetFaucet />
+
+        {/* An open demo deployment switches the gate off; then there is nothing to attest. */}
+        {session.attestationRequired !== false && (
+          <Panel title="Region attestation" subtitle="Required before your first mandate.">
+            {session.attestedNonUs ? (
+              <div className="tj-attest" data-ok>
+                <ShieldCheck size={48} aria-hidden />
+                <div>
+                  <b>Attestation on file</b>
+                  <p>
+                    You declared you are not a US Person. Recorded{" "}
+                    {session.attestedAt ? formatDate(session.attestedAt) : "at an unknown time"}.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="tj-attest">
+                <ShieldAlert size={48} aria-hidden />
+                <div>
+                  <p>
+                    By continuing you declare that you are <strong>not a US Person</strong> and are not located in a restricted
+                    region. This is not legal proof; IP blocking is imperfect and the attestation is stored with a timestamp.
+                  </p>
+                  <button
+                    type="button"
+                    className="tj-btn tj-btn--solid tj-btn--lg"
+                    disabled={attestMutation.isPending}
+                    onClick={() => {
+                      setAttestError(null);
+                      attestMutation.mutate();
+                    }}
+                  >
+                    <PenLine size={17} aria-hidden />
+                    {attestMutation.isPending ? "Saving…" : "I am not a US Person"}
+                  </button>
+                  {attestError && <p className="tj-receipt-error">{attestError}</p>}
+                </div>
+              </div>
+            )}
+
+            <p className="tj-label">
+              <Ban size={14} aria-hidden /> Regions blocked at the edge
+            </p>
+            <p className="tj-regions">
+              {BLOCKED_REGIONS.map((code) => (
+                <span key={code}>{code}</span>
+              ))}
+            </p>
+            <p className="tj-where">
+              <MapPin size={16} aria-hidden />
+              Edge-detected country: <strong>{session.country ?? "-"}</strong>
+              {session.blocked ? <Badge tone="bad">blocked</Badge> : <Badge tone="good">allowed</Badge>}
+            </p>
+          </Panel>
+        )}
+      </div>
+
+      <section className="tj-plans" aria-label="Tier">
+        {plans.map((plan) => {
+          const current = (plan.key === "premium") === premium;
+          return (
+            <article key={plan.key} data-plan={plan.key} data-current={current}>
+              <header>
+                <plan.icon size={30} aria-hidden />
+                <h2>{plan.name}</h2>
+                {current && <Badge tone="solid">current</Badge>}
+              </header>
+              <p className="tj-plan-price">
+                <TokenMark ticker="USDG" size={30} />
+                <b>{plan.price}</b> USDG
+              </p>
+              <ul>
+                {plan.perks.map((perk) => (
+                  <li key={perk}>
+                    <Check size={16} aria-hidden /> {perk}
+                  </li>
+                ))}
+              </ul>
+
+              {plan.key === "premium" && premium && session.tierExpiresAt && <p>Premium through {formatDate(session.tierExpiresAt)}</p>}
+
+              {plan.key === "premium" && !premium && (
+                <>
+                  <p className="tj-plan-note">
+                    Your wallet sends the USDG transfer to the settlement treasury; the Worker verifies the receipt before
+                    activating.
+                  </p>
+                  <p className="tj-plan-note">
+                    Treasury <code>{tierInfo.data?.treasury ?? "Loading…"}</code>
+                  </p>
+                  <button
+                    type="button"
+                    className="tj-btn tj-btn--solid tj-btn--lg tj-btn--block"
+                    disabled={premiumMutation.isPending || !tierInfo.data || !walletClient || !address || address.toLowerCase() !== session.address.toLowerCase() || chainId !== CHAIN_ID}
+                    onClick={() => premiumMutation.mutate()}
+                  >
+                    <Crown size={17} aria-hidden />
+                    {premiumMutation.isPending ? (pendingPaymentHash ? "Verifying payment…" : "Waiting for transfer…") : pendingPaymentHash ? "Retry premium activation" : `Pay ${tierInfo.data?.priceUsdg ?? "—"} USDG and activate`}
+                  </button>
+                  {tierInfo.isError && (
+                    <Notice tone="bad" title="Tier price unavailable">
+                      <p>{tierInfo.error.message}</p>
+                    </Notice>
+                  )}
+                  {premiumMutation.error && (
+                    <Notice tone="bad" title="Premium activation failed">
+                      <p>{premiumMutation.error.message}</p>
+                    </Notice>
+                  )}
+                </>
+              )}
+              {plan.key === "premium" && premiumMutation.data && (
+                <Notice tone="good" title="Premium active">
+                  <p>
+                    Payment confirmed: <span className="tj-mono">{shortAddress(premiumMutation.data, 8)}</span>
+                  </p>
+                </Notice>
+              )}
+            </article>
+          );
+        })}
+      </section>
     </div>
   );
 }
@@ -231,18 +273,14 @@ function SettingsGate() {
 
 export default function SettingsPage() {
   return (
-    <div>
-      <PageHead
-        label="Account"
-        title="Settings"
-        lede="Wallet, tier, region attestation, and the list of blocked regions. Premium activation is an on-chain USDG transfer from your connected wallet."
-      />
+    <div className="tj-page">
+      <Poster tone="lilac" glyph="设置" icon={Settings2} kicker="Account" title="Settings" lede="Your wallet, test funds and tier.">
+        <CoinView tickers={["ETH", "USDG", "AAPL"]} label="ETH, USDG and a Stock Token" />
+      </Poster>
 
-      <div style={{ marginTop: 26 }}>
-        <RequireAuth reason="Settings need a signed-in wallet.">
-          <SettingsGate />
-        </RequireAuth>
-      </div>
+      <RequireAuth reason="Settings need a signed-in wallet.">
+        <SettingsGate />
+      </RequireAuth>
     </div>
   );
 }

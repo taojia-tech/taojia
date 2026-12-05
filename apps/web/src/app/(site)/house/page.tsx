@@ -1,9 +1,14 @@
 "use client";
 
-import { RefreshCw } from "lucide-react";
+import {
+  Boxes, CalendarClock, Clock, Gauge, Landmark, Lock, OctagonPause, Power, PowerOff, RefreshCw,
+  ShieldAlert, Spline, Target, TrendingUp,
+} from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { getHouse } from "@/lib/api";
-import { Badge, EmptyState, KeyValue, Notice, PageHead, Panel, Spinner, Stat, StatGrid } from "@/components/ui";
+import { EmptyState, Notice, Spinner } from "@/components/ui";
+import { CoinView } from "@/components/app/coin-view";
+import { Poster } from "@/components/app/poster";
 import { TokenMark } from "@/components/app/token-mark";
 
 const DEFAULT_PARAMS = {
@@ -31,146 +36,132 @@ export default function HousePage() {
   const params = data?.parameters ?? DEFAULT_PARAMS;
   const running = Boolean(data?.enabled && !data?.halted);
 
+  const inventory = data?.inventory ?? [];
+  const limits = [
+    { icon: Target, label: "Quote target", value: `± ${params.quoteSpreadPct}%`, note: "around the reference" },
+    { icon: Lock, label: "Reserve (side limit)", value: `± ${params.reserveSpreadPct}%`, note: "never crossed" },
+    { icon: Boxes, label: "Max inventory / ticker", value: formatUsd(params.maxInventoryUsdPerTicker), note: "per Stock Token" },
+    { icon: Gauge, label: "Max deal size", value: formatUsd(params.maxDealUsd), note: "per negotiation" },
+    { icon: ShieldAlert, label: "Daily stop-loss", value: formatUsd(params.dailyStopLossUsd), note: "then it halts" },
+    { icon: Spline, label: "Model", value: params.usesLlm ? "LLM" : "Curve", note: params.usesLlm ? "language model" : "code concession curve, no LLM" },
+  ];
+
   return (
-    <div>
-      <PageHead
-        label="Protocol"
+    <div className="tj-page">
+      <Poster
+        tone="amber"
+        glyph="掌柜"
+        icon={Landmark}
+        kicker="Platform counterparty"
         title="House desk"
         lede={
           <>
-            The house desk exists so early users always have a counterparty. It is always
-            labelled <strong>House desk</strong>, never sees your secret reserve, and is kept
-            out of user metrics. It quotes from a deterministic concession curve, not an
-            LLM, and never offers ANT.
+            Always there so early users have someone to haggle with. Always labelled <strong>House desk</strong>, never sees
+            your secret reserve, never offers ANT.
           </>
         }
         actions={
-          <button type="button" className="tj-btn" onClick={() => void refetch()} disabled={isFetching}>
-            <RefreshCw size={15} aria-hidden />
-            {isFetching ? "Refreshing…" : "Refresh"}
-          </button>
+          <>
+            <span className="tj-state" data-on={running}>
+              {running ? <Power size={18} aria-hidden /> : <PowerOff size={18} aria-hidden />}
+              {data ? (running ? "running" : "halted") : "unknown"}
+            </span>
+            <button type="button" className="tj-btn" onClick={() => void refetch()} disabled={isFetching}>
+              <RefreshCw size={15} aria-hidden />
+              {isFetching ? "Refreshing…" : "Refresh"}
+            </button>
+          </>
         }
-      />
+      >
+        <CoinView tickers={params.tickers} label="Tokens the house desk quotes" />
+      </Poster>
 
-      <div className="tj-stack" style={{ marginTop: 26 }}>
-        {isLoading && <Spinner label="Loading house data…" />}
+      {isLoading && <Spinner label="Loading house data…" />}
 
-        {!isLoading && error && (
-          <Notice tone="warn" title="House data unavailable">
-            <p>{error instanceof Error ? error.message : "Something went wrong."}</p>
-            <p>Parameters below are policy defaults, not live data.</p>
-          </Notice>
-        )}
+      {!isLoading && error && (
+        <Notice tone="warn" title="House data unavailable">
+          <p>{error instanceof Error ? error.message : "Something went wrong."}</p>
+          <p>Parameters below are policy defaults, not live data.</p>
+        </Notice>
+      )}
 
-        <StatGrid>
-          <Stat
-            label="Status"
-            value={
-              data ? (
-                running ? (
-                  <Badge tone="good">running</Badge>
-                ) : (
-                  <Badge tone="warn">halted</Badge>
-                )
-              ) : (
-                "-"
-              )
-            }
-            hint={data?.haltReason ?? undefined}
-          />
-          <Stat label="Total PnL" value={data ? formatUsd(data.pnlUsd) : "-"} />
-          <Stat
-            label="PnL today"
-            value={data ? formatUsd(data.pnlTodayUsd) : "-"}
-            hint={`stop-loss ${formatUsd(params.dailyStopLossUsd)}`}
-          />
-          <Stat
-            label="Updated"
-            value={
-              data?.updatedAt
-                ? new Date(data.updatedAt).toLocaleTimeString("en-US", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })
-                : "-"
-            }
-            hint={data?.updatedAt ? new Date(data.updatedAt).toLocaleDateString("en-US") : undefined}
-          />
-        </StatGrid>
+      {data?.haltReason && (
+        <Notice tone="warn" title="Halted">
+          <p>{data.haltReason}</p>
+        </Notice>
+      )}
 
-        <div className="tj-grid-2">
-          <Panel
-            title="Inventory"
-            subtitle="On-chain holdings; quote cap $300 per ticker and $100 per deal."
-            flush
-          >
-            {data && data.inventory.length > 0 ? (
-              <div className="tj-scroll">
-                <table className="tj-table" style={{ minWidth: 380 }}>
-                  <caption>House inventory per ticker</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Ticker</th>
-                      <th scope="col">Value (USD)</th>
-                      <th scope="col">Shares</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.inventory.map((row) => (
-                      <tr key={row.ticker}>
-                        <th scope="row" style={{ fontFamily: "TjMono, monospace", fontWeight: 500 }}>
-                          <span className="tj-inventory-token">
-                            <TokenMark ticker={row.ticker} size={30} />
-                            {row.ticker}
-                          </span>
-                        </th>
-                        <td className="tj-mono">{formatUsd(row.inventoryUsd)}</td>
-                        <td className="tj-mono" style={{ color: "var(--ink-55)" }}>
-                          {row.shares}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <div className="tj-panel-body">
-                <EmptyState title="No inventory">
-                  The house desk may be disabled or holding no positions.
-                </EmptyState>
-              </div>
-            )}
-          </Panel>
-
-          <Panel title="Parameters" subtitle="Defaults; calibrate against test data.">
-            <dl style={{ margin: 0 }}>
-              <KeyValue label="Tickers">
-                <span className="tj-ticker-list">
-                  {params.tickers.map((t) => (
-                    <span key={t} title={t}>
-                      <TokenMark ticker={t} size={26} />
-                      <span className="sr-only">{t}</span>
-                    </span>
-                  ))}
-                </span>
-              </KeyValue>
-              <KeyValue label="Quote target">ref ± {params.quoteSpreadPct}%</KeyValue>
-              <KeyValue label="Reserve (side limit)">ref ± {params.reserveSpreadPct}%</KeyValue>
-              <KeyValue label="Max inventory / ticker">
-                {formatUsd(params.maxInventoryUsdPerTicker)}
-              </KeyValue>
-              <KeyValue label="Max deal size">{formatUsd(params.maxDealUsd)}</KeyValue>
-              <KeyValue label="Daily stop-loss">{formatUsd(params.dailyStopLossUsd)}</KeyValue>
-              <KeyValue label="Model">
-                {params.usesLlm ? "LLM" : "code concession curve"}
-              </KeyValue>
-              <KeyValue label="Auto-halt">
-                feed &gt; 24h, oracle/token paused, pending multiplier, weekend
-              </KeyValue>
-            </dl>
-          </Panel>
+      <div className="tj-figures">
+        <div data-sign={data ? Math.sign(data.pnlUsd) : 0}>
+          <TrendingUp size={26} aria-hidden />
+          <b>{data ? formatUsd(data.pnlUsd) : "-"}</b>
+          <small>Total PnL</small>
+        </div>
+        <div data-sign={data ? Math.sign(data.pnlTodayUsd) : 0}>
+          <CalendarClock size={26} aria-hidden />
+          <b>{data ? formatUsd(data.pnlTodayUsd) : "-"}</b>
+          <small>PnL today</small>
+        </div>
+        <div>
+          <Boxes size={26} aria-hidden />
+          <b>{data ? formatUsd(inventory.reduce((sum, r) => sum + r.inventoryUsd, 0)) : "-"}</b>
+          <small>Inventory value</small>
+        </div>
+        <div>
+          <Clock size={26} aria-hidden />
+          <b>{data?.updatedAt ? new Date(data.updatedAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) : "-"}</b>
+          <small>{data?.updatedAt ? new Date(data.updatedAt).toLocaleDateString("en-US") : "Updated"}</small>
         </div>
       </div>
+
+      <section className="tj-block">
+        <h2>
+          <Boxes size={22} aria-hidden /> Inventory
+        </h2>
+        {inventory.length > 0 ? (
+          <ul className="tj-shelf">
+            {inventory.map((row) => (
+              <li key={row.ticker}>
+                <TokenMark ticker={row.ticker} size={48} />
+                <span>{row.ticker}</span>
+                <b>{formatUsd(row.inventoryUsd)}</b>
+                <small>{row.shares} shares</small>
+                <i
+                  role="meter"
+                  aria-label={`${row.ticker} inventory against cap`}
+                  aria-valuemin={0}
+                  aria-valuemax={params.maxInventoryUsdPerTicker}
+                  aria-valuenow={Math.round(row.inventoryUsd)}
+                >
+                  <u style={{ width: `${Math.min(100, Math.max(0, (row.inventoryUsd / params.maxInventoryUsdPerTicker) * 100))}%` }} />
+                </i>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState title="No inventory">The house desk may be disabled or holding no positions.</EmptyState>
+        )}
+      </section>
+
+      <section className="tj-block">
+        <h2>
+          <Gauge size={22} aria-hidden /> Parameters
+        </h2>
+        <ul className="tj-limits">
+          {limits.map((l) => (
+            <li key={l.label}>
+              <l.icon size={24} aria-hidden />
+              <small>{l.label}</small>
+              <b>{l.value}</b>
+              <span>{l.note}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="tj-halt">
+          <OctagonPause size={18} aria-hidden />
+          Auto-halt: feed older than 24h, oracle or token paused, pending multiplier, weekend.
+        </p>
+      </section>
     </div>
   );
 }

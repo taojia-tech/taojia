@@ -21,6 +21,7 @@ export function Parley({
   deal,
   caption,
   ticker,
+  fill,
 }: {
   offers: ParleyOffer[];
   reference?: string | null;
@@ -28,19 +29,24 @@ export function Parley({
   deal?: string | null;
   caption?: ReactNode;
   ticker?: string;
+  /** Take the height of the parent instead of deriving it from the width. */
+  fill?: boolean;
 }) {
   // Draw at the real pixel width so labels stay the same size on a phone and a wide screen.
   const [W, setWidth] = useState(640);
+  const [boxHeight, setHeight] = useState(0);
   const measure = useCallback((node: HTMLDivElement | null) => {
     if (!node) return;
     const observer = new ResizeObserver(([entry]) => {
-      if (entry) setWidth(Math.max(280, Math.round(entry.contentRect.width)));
+      if (!entry) return;
+      setWidth(Math.max(280, Math.round(entry.contentRect.width)));
+      setHeight(Math.round(entry.contentRect.height));
     });
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
 
-  const H = Math.round(Math.min(360, Math.max(250, W * 0.42)));
+  const H = fill && boxHeight > 0 ? Math.max(150, boxHeight) : Math.round(Math.min(360, Math.max(250, W * 0.42)));
   const PAD = { top: 34, right: 84, bottom: 30, left: 14 };
   const points = offers.map((offer, index) => ({ ...offer, index, value: Number(offer.price) }));
   const ref = reference ? Number(reference) : null;
@@ -71,7 +77,7 @@ export function Parley({
 
   if (points.length === 0) {
     return (
-      <figure className="tj-parley">
+      <figure className="tj-parley" data-fill={fill || undefined}>
         {head}
         <div className="tj-parley-empty">The agents are taking their seats. First bid in a few seconds.</div>
       </figure>
@@ -91,9 +97,9 @@ export function Parley({
   const summary = `${points.length} offers${dealValue !== null ? `, deal at ${dealValue} USDG` : ""}`;
 
   return (
-    <figure className="tj-parley">
+    <figure className="tj-parley" data-fill={fill || undefined}>
       {head}
-      <div ref={measure}>
+      <div ref={measure} className="tj-parley-plot">
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Negotiation chart: ${summary}`}>
           {Array.from({ length: slots }, (_, i) => (
             <rect key={i} x={PAD.left + i * step} y={0} width={step} height={H} fill={i % 2 ? "#ffffff" : "#f3f4f7"} />

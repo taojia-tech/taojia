@@ -5,10 +5,13 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { cancelMandate, getMandates } from "@/lib/api";
 import { RequireAuth } from "@/components/auth";
-import { ArrowRight, Plus, RefreshCw, Trash2 } from "lucide-react";
+import {
+  Archive, ArrowDownRight, ArrowRight, ArrowUpRight, BadgeCheck, Hourglass, Landmark, LayoutGrid,
+  Lock, MessagesSquare, Percent, Plus, RefreshCw, Timer, Trash2,
+} from "lucide-react";
 import { HaggleStage } from "@/components/app/haggle-stage";
 import { NegotiationLiveStatus } from "@/components/negotiation";
-import { Badge, EmptyState, Notice, Spinner, Stat, StatGrid } from "@/components/ui";
+import { Badge, EmptyState, Notice, Spinner } from "@/components/ui";
 import { formatDate, formatPrice } from "@/lib/format";
 import type { Mandate, MandateStatus } from "@/lib/types";
 import { GuestMarketBoard } from "@/components/app/guest-market-board";
@@ -38,104 +41,84 @@ function sizeLabel(mandate: Mandate): string {
   }
 }
 
-/** One line of the blotter. Expands in place instead of opening a new page. */
-function BlotterRow({
-  mandate,
-  index,
-  open,
-  onToggle,
-}: {
-  mandate: Mandate;
-  index: number;
-  open: boolean;
-  onToggle: () => void;
-}) {
+const STAGES = [
+  { label: "Open", icon: Hourglass },
+  { label: "Haggling", icon: MessagesSquare },
+  { label: "Filled", icon: BadgeCheck },
+] as const;
+
+const FILTERS = [
+  { key: "all", label: "All", icon: LayoutGrid, match: () => true },
+  { key: "open", label: "Open", icon: Hourglass, match: (s: MandateStatus) => s === "open" },
+  { key: "live", label: "Haggling", icon: MessagesSquare, match: (s: MandateStatus) => s === "negotiating" },
+  { key: "filled", label: "Filled", icon: BadgeCheck, match: (s: MandateStatus) => s === "filled" },
+  { key: "closed", label: "Closed", icon: Archive, match: (s: MandateStatus) => s === "cancelled" || s === "expired" },
+] as const;
+
+/** One order, drawn as a trade ticket: side colour, token, terms, progress, actions. */
+function Ticket({ mandate }: { mandate: Mandate }) {
   const queryClient = useQueryClient();
   const cancel = useMutation({
     mutationFn: () => cancelMandate(mandate.id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["mandates"] }),
   });
-
   const cancellable = mandate.status === "open" || mandate.status === "negotiating";
+  const reached = mandate.status === "filled" ? 2 : mandate.status === "negotiating" ? 1 : 0;
+  const closed = mandate.status === "cancelled" || mandate.status === "expired";
+  const buy = mandate.side === "buyer";
 
   return (
-    <div className="tj-row-item" data-open={open || undefined}>
-      <button
-        type="button"
-        className="tj-row-btn"
-        onClick={onToggle}
-        aria-expanded={open}
-        aria-controls={`mandate-${mandate.id}`}
-      >
-        <span className="tj-row-idx">{String(index + 1).padStart(2, "0")}</span>
-
-        <span className="tj-row-main">
-          <TokenMark ticker={mandate.ticker} size={38} />
-          <span className="tj-row-copy">
-            <span style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
-              <span className="tj-druk" style={{ fontSize: 22, lineHeight: 1 }}>
-                {mandate.ticker}
-              </span>
-              <span className="tj-mono" style={{ fontSize: 10, opacity: 0.6 }}>
-                {mandate.side === "buyer" ? "BUY" : "SELL"} {sizeLabel(mandate)}
-                {mandate.targetPrice ? ` @ ${formatPrice(mandate.targetPrice)}` : ""}
-              </span>
-            </span>
-          </span>
-        </span>
-
-        <span className="tj-row-side">
+    <article className="tj-ticket" data-side={mandate.side} data-closed={closed || undefined}>
+      <div className="tj-ticket-side">
+        {buy ? <ArrowUpRight size={20} aria-hidden /> : <ArrowDownRight size={20} aria-hidden />}
+        <span>{buy ? "Buy" : "Sell"}</span>
+      </div>
+      <div className="tj-ticket-body">
+        <header>
+          <TokenMark ticker={mandate.ticker} size={52} />
+          <div>
+            <h3>{mandate.ticker}</h3>
+            <p>
+              {sizeLabel(mandate)} shares{mandate.targetPrice ? ` at ${formatPrice(mandate.targetPrice)} USDG` : ""}
+            </p>
+          </div>
           <Badge tone={STATUS_TONE[mandate.status]}>{mandate.status}</Badge>
-          <span className="tj-mono" style={{ fontSize: 11, opacity: 0.4 }}>
-            {open ? "−" : "+"}
-          </span>
-        </span>
-      </button>
+        </header>
 
-      {open && (
-        <div className="tj-row-detail" id={`mandate-${mandate.id}`}>
-          <dl style={{ margin: 0 }}>
-            <div className="tj-kv">
-              <dt>Side</dt>
-              <dd>{mandate.side === "buyer" ? "Buy" : "Sell"}</dd>
-            </div>
-            <div className="tj-kv">
-              <dt>Base shares</dt>
-              <dd className="tj-mono">{sizeLabel(mandate)}</dd>
-            </div>
-            {mandate.targetPrice && (
-              <div className="tj-kv">
-                <dt>Target</dt>
-                <dd className="tj-mono">{formatPrice(mandate.targetPrice)} USDG</dd>
-              </div>
-            )}
-            <div className="tj-kv">
-              <dt>Min fill</dt>
-              <dd className="tj-mono">{mandate.minFillPct}%</dd>
-            </div>
-            <div className="tj-kv">
-              <dt>Expires</dt>
-              <dd className="tj-mono">{formatDate(mandate.expiresAt)}</dd>
-            </div>
-            {mandate.counterpartyIsHouse && (
-              <div className="tj-kv">
-                <dt>Counterparty</dt>
-                <dd>House desk</dd>
-              </div>
-            )}
-          </dl>
+        <ol className="tj-track">
+          {STAGES.map((stage, i) => (
+            <li key={stage.label} data-on={!closed && i <= reached}>
+              <stage.icon size={15} aria-hidden />
+              {stage.label}
+            </li>
+          ))}
+        </ol>
 
-          <p style={{ margin: 0, fontSize: 10.5, color: "inherit", opacity: 0.55 }}>
-            Your secret reserve is encrypted at rest and is never shown here or anywhere else.
-          </p>
-
-          {mandate.negotiationId && mandate.status === "negotiating" && (
-            <NegotiationLiveStatus negotiationId={mandate.negotiationId} />
+        <ul className="tj-ticket-meta">
+          <li title="Minimum fill">
+            <Percent size={14} aria-hidden /> min {mandate.minFillPct}%
+          </li>
+          <li title="Expires">
+            <Timer size={14} aria-hidden /> {formatDate(mandate.expiresAt)}
+          </li>
+          <li title="Reserve is never shown">
+            <Lock size={14} aria-hidden /> limit sealed
+          </li>
+          {mandate.counterpartyIsHouse && (
+            <li>
+              <Landmark size={14} aria-hidden /> House desk
+            </li>
           )}
+        </ul>
 
+        {mandate.negotiationId && mandate.status === "negotiating" && (
+          <NegotiationLiveStatus negotiationId={mandate.negotiationId} />
+        )}
+
+        {(mandate.negotiationId || cancellable) && (
           <div className="tj-row">
             {mandate.negotiationId && (
-              <Link href={`/negotiations/${mandate.negotiationId}`} className="tj-btn">
+              <Link href={`/negotiations/${mandate.negotiationId}`} className="tj-btn tj-btn--solid">
                 Open transcript <ArrowRight size={15} aria-hidden />
               </Link>
             )}
@@ -154,21 +137,15 @@ function BlotterRow({
               </button>
             )}
           </div>
-
-          {cancel.error && (
-            <p style={{ margin: 0, fontSize: 11, color: "var(--down)" }}>
-              {cancel.error instanceof Error ? cancel.error.message : "Could not cancel."}
-            </p>
-          )}
-        </div>
-      )}
-    </div>
+        )}
+        {cancel.error && <p className="tj-receipt-error">{cancel.error instanceof Error ? cancel.error.message : "Could not cancel."}</p>}
+      </div>
+    </article>
   );
 }
 
 function MandatesList() {
-  const [openId, setOpenId] = useState<string | null>(null);
-
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>("all");
   const { data, isLoading, error, refetch, isFetching } = useQuery({
     queryKey: ["mandates"],
     queryFn: getMandates,
@@ -176,65 +153,54 @@ function MandatesList() {
   });
 
   if (isLoading) return <Spinner label="Loading mandates…" />;
-
   if (error) {
     return (
       <Notice tone="bad" title="Could not load mandates">
         <p>{error instanceof Error ? error.message : "Something went wrong."}</p>
-        <button type="button" className="tj-btn" style={{ marginTop: 8 }} onClick={() => void refetch()}>
-          Retry
+        <button type="button" className="tj-btn" onClick={() => void refetch()}>
+          <RefreshCw size={15} aria-hidden /> Retry
         </button>
       </Notice>
     );
   }
 
   const mandates = data?.mandates ?? [];
-  const open = mandates.filter((m) => m.status === "open").length;
-  const live = mandates.filter((m) => m.status === "negotiating").length;
-  const filled = mandates.filter((m) => m.status === "filled").length;
+  const active = FILTERS.find((f) => f.key === filter)!;
+  const shown = mandates.filter((m) => active.match(m.status));
 
   return (
-    <div className="tj-stack">
-      <StatGrid>
-        <Stat label="Book" value={String(mandates.length).padStart(2, "0")} hint="all mandates" />
-        <Stat label="Open" value={String(open).padStart(2, "0")} hint="awaiting match" />
-        <Stat label="Live" value={String(live).padStart(2, "0")} hint="negotiating now" />
-        <Stat label="Filled" value={String(filled).padStart(2, "0")} hint="settled" />
-      </StatGrid>
-
-      <section>
-        <div className="tj-panel-head">
-          <h2 className="tj-panel-title">Blotter</h2>
-          <div className="tj-row" style={{ gap: 10 }}>
-            <span className="tj-kicker">tap a line</span>
-            <button type="button" className="tj-btn tj-btn--bare" onClick={() => void refetch()} disabled={isFetching}>
-              <RefreshCw size={15} aria-hidden />
-              {isFetching ? "Refreshing…" : "Refresh"}
+    <section className="tj-board" aria-label="Your mandates">
+      <div className="tj-board-head">
+        <h2>Your book</h2>
+        <div className="tj-tabs" role="group" aria-label="Filter mandates">
+          {FILTERS.map((f) => (
+            <button key={f.key} type="button" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}>
+              <f.icon size={15} aria-hidden />
+              {f.label}
+              <b>{mandates.filter((m) => f.match(m.status)).length}</b>
             </button>
-          </div>
+          ))}
         </div>
+        <button type="button" className="tj-btn" onClick={() => void refetch()} disabled={isFetching}>
+          <RefreshCw size={15} aria-hidden />
+          {isFetching ? "Refreshing…" : "Refresh"}
+        </button>
+      </div>
 
-        {mandates.length === 0 ? (
-          <EmptyState title="No mandates on the book">
-            <Link className="tj-btn tj-btn--solid" href="/mandates/new">
-              <Plus size={16} aria-hidden /> Create your first mandate
-            </Link>
-          </EmptyState>
-        ) : (
-          <div className="tj-blotter">
-            {mandates.map((mandate, i) => (
-              <BlotterRow
-                key={mandate.id}
-                mandate={mandate}
-                index={i}
-                open={openId === mandate.id}
-                onToggle={() => setOpenId(openId === mandate.id ? null : mandate.id)}
-              />
-            ))}
-          </div>
-        )}
-      </section>
-    </div>
+      {shown.length === 0 ? (
+        <EmptyState title={mandates.length === 0 ? "No mandates on the book" : `Nothing ${active.label.toLowerCase()}`}>
+          <Link className="tj-btn tj-btn--solid" href="/mandates/new">
+            <Plus size={16} aria-hidden /> New mandate
+          </Link>
+        </EmptyState>
+      ) : (
+        <div className="tj-tickets">
+          {shown.map((mandate) => (
+            <Ticket key={mandate.id} mandate={mandate} />
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
 

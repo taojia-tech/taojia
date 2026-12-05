@@ -321,11 +321,11 @@ try {
     await page.waitForTimeout(500);
     if (route === "/house") {
       await page.waitForFunction(
-        () => [...document.querySelectorAll(".tj-table tbody tr")].some((row) => row.textContent?.includes("AAPL")),
+        () => [...document.querySelectorAll(".tj-shelf li")].some((row) => row.textContent?.includes("AAPL")),
         undefined,
         { timeout: 30_000 },
       );
-      const inventoryRows = await page.locator(".tj-table tbody tr").allInnerTexts();
+      const inventoryRows = await page.locator(".tj-shelf li").allInnerTexts();
       const aaplInventory = inventoryRows.find((row) => row.includes("AAPL")) ?? "";
       record("house on-chain inventory rendered", /996\.8/.test(aaplInventory), aaplInventory.slice(0, 140));
     }

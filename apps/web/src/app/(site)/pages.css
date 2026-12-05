@@ -1,0 +1,2001 @@
+/* ============================================================================
+   Page compositions. Each page opens on its own flat colour with its glyph and a
+   visual of its own; app.css holds the shared controls. No gradients, no dots.
+   ========================================================================== */
+
+.tj-app .tj-page {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+  padding-top: 14px;
+}
+
+.tj-app .tj-page > *,
+.tj-app .tj-room > *,
+.tj-app .tj-deal > *,
+.tj-app .tj-settings > * {
+  min-width: 0;
+}
+
+/* ----------------------------------------------------------------- poster */
+
+.tj-poster {
+  --tone: #1c4bff;
+  --on: #fff;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--tone);
+  color: var(--on);
+}
+
+.tj-poster[data-tone="sky"] { --tone: #c9e6ff; --on: #0a0b16; }
+.tj-poster[data-tone="rose"] { --tone: #e8273f; }
+.tj-poster[data-tone="ink"] { --tone: #0a0b16; }
+.tj-poster[data-tone="cobalt"] { --tone: #1c4bff; }
+.tj-poster[data-tone="mint"] { --tone: #bdf2d3; --on: #06271a; }
+.tj-poster[data-tone="amber"] { --tone: #ffc43d; --on: #1d1300; }
+.tj-poster[data-tone="lilac"] { --tone: #d9ceff; --on: #160d3a; }
+
+.tj-poster-glyph {
+  position: absolute;
+  z-index: -1;
+  right: -0.06em;
+  bottom: -0.22em;
+  font-size: clamp(150px, 24vw, 330px);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0.1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.tj-poster-copy {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 14px;
+  padding: clamp(20px, 3.4vw, 46px);
+}
+
+.tj-poster-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: "TjMono", monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.tj-poster h1,
+.tj-builder-show h1,
+.tj-room-head h1,
+.tj-deal-head h1 {
+  margin: 0;
+  font-family: "Druk", "Arial Narrow", Impact, sans-serif;
+  font-weight: 400;
+  line-height: 0.86;
+  text-transform: uppercase;
+}
+
+.tj-poster h1 {
+  font-size: clamp(3.4rem, min(9.5vw, 17vh), 9rem);
+}
+
+.tj-poster-lede {
+  max-width: 440px;
+  margin: 0;
+  font-size: 15.5px;
+}
+
+.tj-poster-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.tj-poster-visual {
+  position: relative;
+  min-height: 250px;
+}
+
+@media (min-width: 900px) {
+  .tj-poster {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    min-height: clamp(264px, 40vh, 420px);
+  }
+}
+
+.tj-coinview {
+  position: relative;
+  min-height: 180px;
+}
+
+.tj-poster-visual > .tj-coinview {
+  position: absolute;
+  inset: 0;
+}
+
+.tj-coinview canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.tj-coinview canvas:active {
+  cursor: grabbing;
+}
+
+.tj-coinview-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+/* -------------------------------------------------------- mandates board */
+
+.tj-board {
+  display: grid;
+  gap: 16px;
+  padding-top: 26px;
+}
+
+.tj-board-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.tj-app .tj-board-head h2,
+.tj-app .tj-block > h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: "Druk", Impact, sans-serif;
+  font-weight: 400;
+  font-size: 40px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.tj-board-head > .tj-btn {
+  margin-left: auto;
+}
+
+.tj-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tj-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  padding: 7px 8px 7px 13px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tj-tabs button:hover {
+  border-color: var(--ink);
+}
+
+.tj-tabs button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.tj-tabs b {
+  min-width: 22px;
+  border-radius: 999px;
+  background: var(--paper);
+  padding: 0 6px;
+  color: var(--ink);
+  font-family: "TjMono", monospace;
+  font-weight: 400;
+  font-size: 12px;
+  text-align: center;
+}
+
+.tj-ticket .tj-mono .tj-btn {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+}
+
+.tj-app .tj-tickets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 14px;
+}
+
+.tj-ticket {
+  --side: var(--buy);
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: #fff;
+  transition: translate var(--fast) var(--ease);
+}
+
+.tj-ticket:hover {
+  translate: 0 -3px;
+}
+
+.tj-ticket[data-side="seller"] {
+  --side: var(--sell);
+}
+
+.tj-ticket[data-closed] {
+  --side: #8b8fa8;
+  border-color: var(--line);
+}
+
+.tj-ticket-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--side);
+  padding: 16px 0;
+  color: #fff;
+}
+
+.tj-ticket-side span {
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  font-family: "Druk", Impact, sans-serif;
+  font-size: 30px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.tj-ticket-body {
+  display: grid;
+  align-content: start;
+  gap: 13px;
+  min-width: 0;
+  padding: 16px 18px;
+}
+
+.tj-ticket header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 13px;
+}
+
+.tj-app .tj-ticket h3 {
+  margin: 0;
+  font-family: "Druk", Impact, sans-serif;
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 1;
+}
+
+.tj-ticket header p {
+  margin: 3px 0 0;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.tj-app .tj-track {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tj-track li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 7px;
+  background: var(--paper);
+  padding: 7px 4px;
+  color: var(--ink-40);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tj-track li[data-on="true"] {
+  background: var(--side);
+  color: #fff;
+}
+
+.tj-app .tj-ticket-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-55);
+  font-size: 12.5px;
+}
+
+.tj-ticket-meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ------------------------------------------------------- mandate builder */
+
+.tj-builder {
+  display: grid;
+  gap: 16px;
+  padding-top: 14px;
+}
+
+.tj-builder > * {
+  min-width: 0;
+}
+
+.tj-builder-show {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 20px;
+  background: var(--buy);
+  padding: 20px;
+  color: #fff;
+  transition: background 0.35s var(--ease);
+}
+
+.tj-builder-show[data-side="seller"] {
+  background: var(--sell);
+}
+
+.tj-builder-show .tj-poster-glyph {
+  top: 24%;
+  bottom: auto;
+  font-size: 190px;
+}
+
+.tj-builder-show h1 {
+  font-size: clamp(2.8rem, 4.6vw, 4.6rem);
+}
+
+.tj-builder-coin {
+  flex: 1;
+  min-height: 200px;
+}
+
+.tj-builder-quote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 11px;
+  border-radius: 14px;
+  background: #fff;
+  padding: 11px;
+  color: var(--ink);
+}
+
+.tj-builder-quote > span:not(.tj-token-mark) {
+  display: grid;
+  margin-right: auto;
+}
+
+.tj-builder-quote small {
+  color: var(--ink-55);
+  font-size: 11px;
+}
+
+.tj-builder-quote b {
+  font-family: "TjMono", monospace;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.tj-builder-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  border: 2px solid var(--ink);
+  border-radius: 20px;
+  background: #fff;
+  padding: 18px;
+}
+
+.tj-builder .tj-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 5px;
+  border: 0;
+  padding: 0;
+}
+
+.tj-builder .tj-label {
+  padding: 0;
+  white-space: nowrap;
+}
+
+.tj-builder .tj-hint {
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.tj-builder-form .tj-tickers {
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 5px;
+}
+
+.tj-builder-form .tj-ticker {
+  gap: 4px;
+  padding: 7px 2px 5px;
+  font-size: 10px;
+}
+
+@media (min-width: 1500px) {
+  .tj-builder-form .tj-tickers {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+.tj-builder-row {
+  display: grid;
+  gap: 12px;
+}
+
+@media (min-width: 620px) {
+  .tj-builder-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.tj-builder-row .tj-input {
+  width: 100%;
+  min-width: 0;
+}
+
+.tj-quick {
+  display: flex;
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.tj-quick button {
+  flex: 1;
+  border: 1.5px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  padding: 2px 0;
+  color: var(--ink);
+  font-family: "TjMono", monospace;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.tj-quick button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.tj-app .tj-facts {
+  display: grid;
+  gap: 6px;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-55);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.tj-facts li {
+  display: flex;
+  gap: 9px;
+}
+
+.tj-facts svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--ink);
+}
+
+.tj-facts a,
+.tj-builder .tj-notice a {
+  color: var(--buy);
+  font-weight: 650;
+  text-decoration: underline;
+}
+
+.tj-builder-ticket {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tj-builder-ticket .tj-envelope {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.tj-builder-ticket .tj-envelope-ruler {
+  flex: 1;
+  height: auto;
+  min-height: 210px;
+}
+
+.tj-receipt {
+  border: 2px solid var(--ink);
+  border-radius: var(--r-lg);
+  background: #fff;
+  padding: 10px 14px 14px;
+}
+
+.tj-receipt dl {
+  margin: 0 0 8px;
+}
+
+.tj-receipt .tj-kv {
+  padding-block: 5px;
+}
+
+.tj-app .tj-receipt-warn {
+  margin: 0 0 9px;
+  color: var(--ink-55);
+  font-size: 12.5px;
+}
+
+.tj-app .tj-receipt-error {
+  margin: 8px 0 0;
+  color: var(--down);
+  font-size: 12.5px;
+}
+
+@media (min-width: 780px) {
+  .tj-builder {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+
+  .tj-builder-ticket {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1180px) {
+  .tj-builder {
+    grid-template-columns: minmax(250px, 0.85fr) minmax(0, 1.5fr) minmax(300px, 0.95fr);
+    min-height: calc(100dvh - var(--mast) - var(--rail) - 12px);
+  }
+
+  .tj-builder-ticket {
+    grid-column: auto;
+  }
+}
+
+/* ------------------------------------------------------- negotiation room */
+
+.tj-room,
+.tj-deal {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 14px;
+}
+
+.tj-room-head,
+.tj-deal-head {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  overflow: hidden;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  border-radius: 20px;
+  background: var(--ink);
+  padding: 10px 20px;
+  color: #fff;
+}
+
+.tj-deal-head {
+  background: var(--buy);
+}
+
+.tj-room-head .tj-poster-glyph,
+.tj-deal-head .tj-poster-glyph {
+  right: 24%;
+  bottom: -0.3em;
+  font-size: 150px;
+}
+
+.tj-room-head h1,
+.tj-deal-head h1 {
+  margin-top: 5px;
+  font-size: clamp(2.2rem, min(4.4vw, 7vh), 4.2rem);
+}
+
+.tj-room-head .tj-steps,
+.tj-deal-head .tj-steps {
+  margin: 0 0 0 auto;
+}
+
+.tj-app .tj-room-head .tj-btn,
+.tj-app .tj-account .tj-btn:not(.tj-btn--solid) {
+  border-color: #fff;
+  background: transparent;
+  color: #fff;
+}
+
+.tj-app .tj-room-head .tj-btn:hover,
+.tj-app .tj-account .tj-btn:not(.tj-btn--solid):hover {
+  background: #fff;
+  color: var(--ink);
+}
+
+.tj-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  border-radius: 16px;
+  background: var(--buy);
+  padding: 10px 18px;
+  color: #fff;
+}
+
+.tj-banner[data-tone="none"] {
+  background: #ffc43d;
+  color: #1d1300;
+}
+
+.tj-banner > div {
+  flex: 1 1 260px;
+}
+
+.tj-app .tj-banner h2 {
+  margin: 0;
+  font-family: "Druk", Impact, sans-serif;
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.tj-app .tj-banner p {
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.tj-app .tj-banner .tj-btn--solid {
+  border-color: #fff;
+  background: #fff;
+  color: var(--ink);
+}
+
+.tj-table {
+  display: grid;
+  gap: 14px;
+}
+
+.tj-table > *,
+.tj-table-left > * {
+  min-width: 0;
+}
+
+.tj-table-left {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tj-corners {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tj-corner {
+  --side: var(--buy);
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border: 2px solid var(--side);
+  border-radius: 14px;
+  background: #fff;
+  padding: 10px 14px;
+  color: var(--side);
+}
+
+.tj-corner[data-side="seller"] {
+  --side: var(--sell);
+}
+
+.tj-corner[data-turn="true"] {
+  background: var(--side);
+  color: #fff;
+}
+
+.tj-corner > div {
+  min-width: 0;
+}
+
+.tj-app .tj-corner p {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.tj-corner b {
+  font-family: "TjMono", monospace;
+  font-weight: 400;
+  font-size: clamp(20px, 2.4vw, 30px);
+  line-height: 1.2;
+}
+
+.tj-table-talk {
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.tj-app .tj-table-talk h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  border-bottom: 2px solid var(--ink);
+  padding: 11px 15px;
+  font-family: "Druk", Impact, sans-serif;
+  font-weight: 400;
+  font-size: 22px;
+  text-transform: uppercase;
+}
+
+.tj-app .tj-chat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  max-height: 460px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 14px;
+  list-style: none;
+}
+
+.tj-app .tj-chat-empty {
+  flex: 1;
+  margin: 0;
+  padding: 24px;
+  color: var(--ink-55);
+  text-align: center;
+}
+
+.tj-bubble {
+  --side: var(--buy);
+  --soft: var(--buy-soft);
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  max-width: 94%;
+  animation: tj-rise 0.45s var(--ease) both;
+}
+
+.tj-bubble[data-side="seller"] {
+  --side: var(--sell);
+  --soft: var(--sell-soft);
+  flex-direction: row-reverse;
+  align-self: flex-end;
+}
+
+.tj-bubble-who {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--side);
+  color: #fff;
+}
+
+.tj-bubble-body {
+  min-width: 0;
+  border-radius: 14px;
+  background: var(--soft);
+  padding: 9px 13px 11px;
+}
+
+.tj-app .tj-bubble-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 9px;
+  margin: 0;
+  color: var(--ink-55);
+  font-size: 11.5px;
+}
+
+.tj-bubble-meta b {
+  color: var(--side);
+}
+
+.tj-app .tj-bubble-price {
+  margin: 3px 0 0;
+  font-family: "TjMono", monospace;
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.tj-bubble-price small {
+  font-size: 11px;
+}
+
+.tj-app .tj-bubble-msg {
+  margin: 3px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.tj-spin {
+  animation: tj-spin 0.9s linear infinite;
+}
+
+@keyframes tj-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.tj-app .tj-table-note {
+  display: flex;
+  gap: 9px;
+  margin: 0;
+  border-top: 1px solid var(--line);
+  padding: 10px 15px;
+  color: var(--ink-55);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.tj-table-note svg {
+  flex: none;
+}
+
+@media (min-width: 1080px) {
+  .tj-table {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+
+  /* The chat takes the height of the chart column and scrolls inside it. */
+  .tj-table-talk {
+    height: 0;
+    min-height: 100%;
+  }
+
+  .tj-app .tj-chat {
+    max-height: none;
+  }
+}
+
+.tj-table .tj-parley[data-fill] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.tj-table .tj-parley-plot {
+  position: relative;
+  flex: 1;
+  min-height: 260px;
+}
+
+.tj-table .tj-parley-plot > svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+/* On a desk-sized screen the whole room fits between the masthead and the rail. */
+@media (min-width: 1080px) and (min-height: 640px) {
+  .tj-room {
+    height: calc(100dvh - var(--mast) - var(--rail) - 8px);
+    min-height: 560px;
+    padding-bottom: 6px;
+  }
+
+  .tj-room > .tj-table {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .tj-room .tj-table-left {
+    min-height: 0;
+  }
+
+  .tj-room .tj-parley-plot {
+    min-height: 200px;
+  }
+}
+
+/* ----------------------------------------------------------- deal room */
+
+.tj-deal-grid {
+  display: grid;
+  gap: 14px;
+  align-items: start;
+}
+
+.tj-deal-grid > * {
+  min-width: 0;
+}
+
+.tj-deal-main {
+  display: grid;
+  grid-template-rows: auto auto;
+  align-content: start;
+  gap: 12px;
+}
+
+.tj-deal-main > * {
+  min-width: 0;
+}
+
+@media (min-width: 1080px) {
+  .tj-deal-grid {
+    grid-template-columns: minmax(0, 1.45fr) minmax(340px, 1fr);
+    align-items: stretch;
+  }
+}
+
+.tj-price {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 34px;
+  border-radius: 16px;
+  background: var(--ink);
+  padding: 11px 20px;
+  color: #fff;
+}
+
+.tj-price span {
+  font-size: 12px;
+}
+
+.tj-price small {
+  display: block;
+  color: #a9adca;
+  font-size: 11px;
+}
+
+.tj-price b {
+  font-family: "Druk", Impact, sans-serif;
+  font-weight: 400;
+  font-size: clamp(28px, min(3.4vw, 5.4vh), 46px);
+  line-height: 1.05;
+}
+
+.tj-deal .tj-swap-leg {
+  align-content: start;
+  justify-items: start;
+  gap: 7px;
+  padding: 18px 20px;
+}
+
+.tj-deal .tj-swap-leg strong {
+  font-size: clamp(1.7rem, 3vw, 2.7rem);
+}
+
+.tj-swap-leg code {
+  font-family: "TjMono", monospace;
+  font-size: 11.5px;
+  opacity: 0.75;
+}
+
+.tj-settled {
+  display: grid;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #087a4c;
+  color: #fff;
+}
+
+.tj-settled .tj-coinview {
+  min-height: clamp(220px, 36vh, 360px);
+}
+
+.tj-settled > div:last-child {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 10px;
+  padding: 22px;
+}
+
+.tj-app .tj-settled h2 {
+  margin: 0;
+  font-family: "Druk", Impact, sans-serif;
+  font-weight: 400;
+  font-size: 44px;
+  line-height: 0.95;
+}
+
+.tj-app .tj-settled p {
+  margin: 0;
+}
+
+.tj-settled .tj-btn {
+  background: #fff;
+}
+
+@media (min-width: 700px) {
+  .tj-settled {
+    grid-template-columns: 1fr 1.2fr;
+  }
+}
+
+.tj-sign {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  background: #fff;
+  padding: 14px;
+}
+
+.tj-app .tj-sign h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-family: "Druk", Impact, sans-serif;
+  font-weight: 400;
+  font-size: 24px;
+  text-transform: uppercase;
+}
+
+.tj-sign .tj-notice ul {
+  margin: 6px 0;
+  padding-left: 18px;
+}
+
+.tj-sign .tj-notice {
+  padding: 9px 13px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.tj-sign .tj-notice p {
+  margin: 3px 0 0;
+}
+
+.tj-sign .tj-notice a {
+  text-decoration: underline;
+}
+
+.tj-checks {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.tj-checks > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 10px;
+  background: var(--paper);
+  padding: 6px 12px;
+}
+
+.tj-checks dt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tj-checks dd {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  color: var(--warn);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.tj-checks > div[data-state="present"] {
+  background: #e2f9ee;
+}
+
+.tj-checks > div[data-state="present"] dd {
+  color: var(--up);
+}
+
+.tj-checks > div[data-state="not needed"] dd {
+  color: var(--ink-55);
+}
+
+.tj-app .tj-sign-role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.tj-sign-role span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 10px;
+}
+
+.tj-app .tj-sign-note {
+  margin: 0;
+  color: var(--ink-70);
+  font-size: 12.5px;
+}
+
+.tj-sign > .tj-btn--block {
+  margin-top: auto;
+}
+
+.tj-fine {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.tj-fine summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 17px;
+  font-weight: 650;
+  list-style: none;
+  cursor: pointer;
+}
+
+.tj-fine summary::-webkit-details-marker {
+  display: none;
+}
+
+.tj-fine summary svg:last-child {
+  margin-left: auto;
+  transition: rotate var(--fast) var(--ease);
+}
+
+.tj-fine[open] summary svg:last-child {
+  rotate: 180deg;
+}
+
+.tj-fine > .tj-panel {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+
+/* ----------------------------------------------------- history and house */
+
+.tj-big {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.tj-big b {
+  font-family: "Druk", Impact, sans-serif;
+  font-weight: 400;
+  font-size: clamp(3rem, 6vw, 5.4rem);
+  line-height: 0.95;
+}
+
+.tj-big small {
+  font-weight: 650;
+}
+
+.tj-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.tj-figures > div {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 6px;
+  min-width: 0;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: #fff;
+  padding: 16px 18px;
+}
+
+.tj-figures b {
+  font-family: "Druk", Impact, sans-serif;
+  font-weight: 400;
+  font-size: 46px;
+  line-height: 1;
+}
+
+.tj-figures small {
+  color: var(--ink-55);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.tj-figures > div[data-sign="1"] b,
+.tj-figures > div[data-sign="1"] > svg {
+  color: var(--up);
+}
+
+.tj-figures > div[data-sign="-1"] b,
+.tj-figures > div[data-sign="-1"] > svg {
+  color: var(--down);
+}
+
+.tj-figures > .tj-figures-wide {
+  grid-column: span 2;
+  justify-items: stretch;
+  align-content: center;
+}
+
+.tj-app .tj-figures-wide p {
+  display: grid;
+  grid-template-columns: 22px 52px minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.tj-figures-wide i {
+  display: block;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--ink);
+}
+
+.tj-figures-wide em {
+  font-family: "TjMono", monospace;
+  font-style: normal;
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .tj-figures > .tj-figures-wide {
+    grid-column: auto;
+  }
+}
+
+.tj-app .tj-tape {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tj-done {
+  display: grid;
+  align-items: center;
+  gap: 14px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  padding: 14px 18px;
+  transition: translate var(--fast) var(--ease), border-color var(--fast) var(--ease);
+}
+
+.tj-done:hover {
+  translate: 0 -2px;
+  border-color: var(--ink);
+}
+
+.tj-done > * {
+  min-width: 0;
+}
+
+.tj-done-asset,
+.tj-done-total,
+.tj-done-parties,
+.tj-done-end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tj-done-asset > div,
+.tj-done-total > div,
+.tj-party > span {
+  display: grid;
+}
+
+.tj-done b {
+  font-family: "Druk", Impact, sans-serif;
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.05;
+}
+
+.tj-done small {
+  color: var(--ink-55);
+  font-size: 11.5px;
+}
+
+.tj-done-parties {
+  flex-wrap: wrap;
+}
+
+.tj-party {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 10px;
+  background: var(--paper);
+  padding: 6px 11px;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.tj-party[data-house] {
+  background: #ffe9ad;
+}
+
+.tj-done-end {
+  justify-content: space-between;
+}
+
+.tj-done-end time {
+  color: var(--ink-55);
+  font-size: 12px;
+}
+
+@media (min-width: 720px) {
+  .tj-done {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1240px) {
+  .tj-done {
+    grid-template-columns: 200px 180px minmax(0, 1fr) auto;
+  }
+}
+
+.tj-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 999px;
+  background: #0a0b16;
+  padding: 9px 17px;
+  color: #ff9aa8;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.tj-state[data-on="true"] {
+  color: #6ff0b2;
+}
+
+.tj-block {
+  display: grid;
+  gap: 14px;
+}
+
+.tj-app .tj-shelf,
+.tj-app .tj-limits {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tj-app .tj-shelf {
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+}
+
+.tj-shelf li {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: #fff;
+  padding: 15px;
+  transition: translate var(--fast) var(--ease);
+}
+
+.tj-shelf li:hover {
+  translate: 0 -3px;
+}
+
+.tj-shelf li > span:not(.tj-token-mark) {
+  font-family: "TjMono", monospace;
+  font-size: 12px;
+}
+
+.tj-shelf b,
+.tj-limits b {
+  font-family: "Druk", Impact, sans-serif;
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 1;
+}
+
+.tj-shelf small {
+  color: var(--ink-55);
+  font-size: 11.5px;
+}
+
+.tj-shelf i,
+.tj-account-use i {
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--paper-deep);
+}
+
+.tj-shelf u,
+.tj-account-use u {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+}
+
+.tj-app .tj-limits {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+.tj-limits li {
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+  border-radius: 16px;
+  background: var(--ink);
+  padding: 18px;
+  color: #fff;
+}
+
+.tj-limits li > svg {
+  color: #ffc43d;
+}
+
+.tj-limits small {
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.tj-limits span {
+  color: #a9adca;
+  font-size: 12px;
+}
+
+.tj-app .tj-halt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  border-radius: 12px;
+  background: #ffe9ad;
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tj-halt svg {
+  flex: none;
+}
+
+/* --------------------------------------------------------------- settings */
+
+.tj-settings {
+  display: grid;
+  gap: 16px;
+}
+
+.tj-account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 26px;
+  border-radius: 18px;
+  background: var(--ink);
+  padding: 18px 22px;
+  color: #fff;
+}
+
+.tj-account-face {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background: var(--buy);
+}
+
+.tj-account-id {
+  display: grid;
+  flex: 1 1 280px;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tj-account small {
+  color: #a9adca;
+  font-size: 11.5px;
+}
+
+.tj-account code {
+  font-family: "TjMono", monospace;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.tj-app .tj-account-id p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  color: var(--ink);
+}
+
+.tj-account-id .tj-chip {
+  background: #fff;
+}
+
+.tj-account-use {
+  display: grid;
+  gap: 3px;
+  width: 150px;
+}
+
+.tj-account-use b {
+  font-family: "Druk", Impact, sans-serif;
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 1;
+}
+
+.tj-account-use i {
+  background: #2c2f47;
+}
+
+.tj-account-use u {
+  background: #fff;
+}
+
+.tj-settings-grid {
+  display: grid;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.tj-settings-grid > * {
+  min-width: 0;
+}
+
+@media (min-width: 1000px) {
+  .tj-settings-grid {
+    grid-template-columns: 1.25fr 1fr;
+  }
+
+  .tj-settings-grid[data-single] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.tj-faucet .tj-panel-body {
+  display: grid;
+  gap: 13px;
+}
+
+.tj-faucet-gas {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 11px 14px;
+  color: var(--ink);
+  font-size: 12.5px;
+  text-decoration: none;
+}
+
+.tj-faucet-gas:hover {
+  background: var(--buy-soft);
+}
+
+.tj-faucet-gas span:not(.tj-token-mark) {
+  display: grid;
+  margin-right: auto;
+}
+
+.tj-faucet-gas b {
+  font-size: 14px;
+}
+
+.tj-app .tj-faucet-step {
+  margin: 0;
+  font-size: 13px;
+}
+
+.tj-faucet-tokens {
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+}
+
+.tj-faucet-mint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tj-faucet-mint > .tj-btn {
+  flex: 1 1 220px;
+  justify-content: center;
+}
+
+.tj-faucet .tj-notice a {
+  text-decoration: underline;
+}
+
+.tj-attest {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  border-radius: 14px;
+  background: #fff3d8;
+  padding: 16px;
+}
+
+.tj-attest[data-ok] {
+  background: #e2f9ee;
+}
+
+.tj-attest > svg {
+  flex: none;
+}
+
+.tj-attest p {
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+
+.tj-attest[data-ok] b {
+  display: block;
+  font-family: "Druk", Impact, sans-serif;
+  font-weight: 400;
+  font-size: 26px;
+}
+
+.tj-attest[data-ok] p {
+  margin: 0;
+}
+
+.tj-app .tj-settings .tj-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 16px 0 8px;
+}
+
+.tj-app .tj-regions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+}
+
+.tj-regions span {
+  border-radius: 6px;
+  background: var(--paper);
+  padding: 4px 8px;
+  font-family: "TjMono", monospace;
+  font-size: 11.5px;
+}
+
+.tj-app .tj-where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  font-size: 13px;
+}
+
+.tj-plans {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 800px) {
+  .tj-plans {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.tj-plans article {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  background: #fff;
+  padding: 20px;
+}
+
+.tj-plans article[data-plan="premium"] {
+  border-color: #d9ceff;
+  background: #d9ceff;
+}
+
+.tj-plans header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tj-plans header .tj-chip {
+  margin-left: auto;
+}
+
+.tj-app .tj-plans h2 {
+  margin: 0;
+  font-family: "Druk", Impact, sans-serif;
+  font-weight: 400;
+  font-size: 40px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.tj-app .tj-plan-price {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-weight: 650;
+}
+
+.tj-plan-price b {
+  font-family: "Druk", Impact, sans-serif;
+  font-weight: 400;
+  font-size: 56px;
+  line-height: 1;
+}
+
+.tj-app .tj-plans ul {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tj-plans li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.tj-app .tj-plan-note {
+  margin: 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.tj-plan-note code {
+  font-family: "TjMono", monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tj-bubble,
+  .tj-spin {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------ short desk screens */
+
+@media (max-width: 1500px) {
+  .tj-builder-row .tj-label {
+    font-size: 11.5px;
+    letter-spacing: 0;
+  }
+}
+
+@media (min-width: 1180px) and (max-height: 720px) {
+  .tj-app .tj-builder {
+    gap: 12px;
+    padding-top: 8px;
+  }
+
+  .tj-builder-show {
+    gap: 4px;
+    padding: 14px;
+  }
+
+  .tj-builder-show h1 {
+    font-size: 2.7rem;
+  }
+
+  .tj-builder-coin {
+    min-height: 130px;
+  }
+
+  .tj-builder-quote {
+    padding: 8px;
+  }
+
+  .tj-builder-form {
+    gap: 8px;
+    padding: 12px 14px;
+  }
+
+  .tj-builder-form .tj-ticker {
+    gap: 2px;
+    padding: 4px 2px 3px;
+  }
+
+  .tj-builder-form .tj-ticker .tj-token-mark {
+    zoom: 0.82;
+  }
+
+  .tj-builder .tj-radio {
+    min-height: 0;
+    padding-block: 5px;
+  }
+
+  .tj-builder .tj-input {
+    min-height: 0;
+    padding-block: 7px;
+  }
+
+  .tj-builder .tj-hint {
+    margin-top: 0;
+  }
+
+  .tj-app .tj-facts {
+    gap: 3px;
+    font-size: 11.5px;
+  }
+
+  .tj-builder-ticket {
+    gap: 8px;
+  }
+
+  .tj-builder-ticket .tj-envelope-head {
+    padding-block: 6px;
+  }
+
+  .tj-builder-ticket .tj-envelope-ruler {
+    min-height: 110px;
+  }
+
+  .tj-receipt {
+    padding: 4px 12px 10px;
+  }
+
+  .tj-receipt dl {
+    margin-bottom: 4px;
+  }
+
+  .tj-receipt .tj-kv {
+    padding-block: 2px;
+  }
+
+  .tj-app .tj-receipt-warn {
+    margin-bottom: 6px;
+  }
+
+  .tj-receipt .tj-btn--lg {
+    min-height: 0;
+    padding-block: 8px;
+  }
+}
+
+@media (min-width: 1080px) and (min-height: 600px) and (max-height: 720px) {
+  .tj-app .tj-room {
+    height: calc(100dvh - var(--mast) - var(--rail) - 6px);
+    min-height: 0;
+    gap: 8px;
+    padding-top: 8px;
+  }
+
+  .tj-room-head {
+    padding-block: 6px;
+  }
+
+  .tj-room-head > .tj-token-mark {
+    zoom: 0.8;
+  }
+
+  .tj-banner {
+    padding-block: 6px;
+  }
+
+  .tj-app .tj-banner h2 {
+    font-size: 22px;
+  }
+
+  .tj-banner > svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .tj-corner {
+    padding-block: 5px;
+  }
+
+  .tj-corner b {
+    font-size: 21px;
+  }
+
+  .tj-room .tj-parley-plot {
+    min-height: 150px;
+  }
+
+  .tj-app .tj-table-talk h2 {
+    padding-block: 7px;
+  }
+
+  .tj-app .tj-table-note {
+    padding-block: 6px;
+  }
+}
