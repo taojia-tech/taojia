@@ -48,6 +48,11 @@ const ACTION_LABEL: Record<NegotiationOffer["action"], string> = {
   walk_away: "walks away",
 };
 
+/** Swaps long dashes for commas. */
+function plainDashes(text: string): string {
+  return text.replace(/\s*[\u2014\u2015]\s*/g, ", ");
+}
+
 export function OfferTranscript({
   offers,
   buyer,
@@ -101,7 +106,7 @@ export function OfferTranscript({
                 </p>
               )}
               {/* Plain text only. Never HTML, never clickable. */}
-              <p className="tj-bubble-msg">{offer.message}</p>
+              <p className="tj-bubble-msg">{plainDashes(offer.message)}</p>
               {!offer.valid && <Badge tone="bad">rejected: {offer.reason ?? "validator"}</Badge>}
             </div>
           </li>

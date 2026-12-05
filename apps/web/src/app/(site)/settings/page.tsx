@@ -234,7 +234,7 @@ function SettingsBody() {
                     onClick={() => premiumMutation.mutate()}
                   >
                     <Crown size={17} aria-hidden />
-                    {premiumMutation.isPending ? (pendingPaymentHash ? "Verifying payment…" : "Waiting for transfer…") : pendingPaymentHash ? "Retry premium activation" : `Pay ${tierInfo.data?.priceUsdg ?? "—"} USDG and activate`}
+                    {premiumMutation.isPending ? (pendingPaymentHash ? "Verifying payment…" : "Waiting for transfer…") : pendingPaymentHash ? "Retry premium activation" : `Pay ${tierInfo.data?.priceUsdg ?? "…"} USDG and activate`}
                   </button>
                   {tierInfo.isError && (
                     <Notice tone="bad" title="Tier price unavailable">

@@ -72,7 +72,7 @@ export function GuestMarketBoard() {
                   </span>
                 </div>
                 <div className="tj-market-price-row">
-                  <strong>{token.priceUsdg ? `${formatPrice(token.priceUsdg)} USDG` : "—"}</strong>
+                  <strong>{token.priceUsdg ? `${formatPrice(token.priceUsdg)} USDG` : "No price"}</strong>
                   <span>{token.priceAgeSeconds === null ? "No timestamp" : `Updated ${ageLabel(token.priceAgeSeconds)}`}</span>
                 </div>
                 {(token.tokenPaused || token.multiplierChanged || token.halted || token.priceAgeSeconds === null) && (

@@ -4,12 +4,12 @@
 // limit, so the testnet worker uses a self-rescheduling DO alarm instead of [triggers].
 //
 // SCHEDULER_MODE:
-//   "off"     (default) — inert, native cron handles mainnet
-//   "price"             — run the price cron every minute (real Chainlink feeds)
-//   "seed"              — keep the seeded mock prices fresh (testnet, no feeds)
-//   "indexer"           — run the chain indexer every minute (Settled/Cancelled -> D1)
-//   "both"              — keep mock prices fresh AND run the indexer (testnet default)
-//   "live"              — real price feeds AND the indexer every minute (mainnet)
+//   "off"     (default) : inert, native cron handles mainnet
+//   "price"             : run the price cron every minute (real Chainlink feeds)
+//   "seed"              : keep the seeded mock prices fresh (testnet, no feeds)
+//   "indexer"           : run the chain indexer every minute (Settled/Cancelled -> D1)
+//   "both"              : keep mock prices fresh AND run the indexer (testnet default)
+//   "live"              : real price feeds AND the indexer every minute (mainnet)
 import { runIndexerCron } from "../cron/indexer";
 import { runPriceCron } from "../cron/price";
 import { refreshSeededPrices } from "../cron/seed";

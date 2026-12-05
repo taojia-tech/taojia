@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildNegotiationPrompt, promptContainsReserve } from "../src/lib/prompt";
 import { codeOfferPrice, resolveAgentTurn } from "../src/lib/offer";
 
-const RESERVE_MICRO = 351_200_000n; // 351.2 USDG — must never reach a prompt
+const RESERVE_MICRO = 351_200_000n; // 351.2 USDG: must never reach a prompt
 
 const basePrompt = () =>
   buildNegotiationPrompt({
