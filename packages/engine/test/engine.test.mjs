@@ -130,7 +130,8 @@ test("session limits", () => {
   assert.deepEqual(sessionStatus({ offersCount: 0, sideCounts: { buyer: 0, seller: 0 }, startedAt: 0, now: 10 }).ended, false);
   assert.equal(sessionStatus({ offersCount: 0, sideCounts: { buyer: 0, seller: 0 }, startedAt: 0, now: 301 }).reason, "timeout");
   assert.equal(sessionStatus({ offersCount: 8, sideCounts: { buyer: 4, seller: 4 }, startedAt: 0, now: 1 }).reason, "max_offers");
-  assert.equal(sessionStatus({ offersCount: 2, sideCounts: { buyer: 4, seller: 0 }, startedAt: 0, now: 1 }).reason, "side_limit");
+  assert.equal(sessionStatus({ offersCount: 7, sideCounts: { buyer: 4, seller: 3 }, startedAt: 0, now: 1 }).ended, false);
+  assert.equal(sessionStatus({ offersCount: 2, sideCounts: { buyer: 4, seller: 4 }, startedAt: 0, now: 1 }).reason, "side_limit");
 });
 
 test("buildPrompt never leaks the reserve", () => {

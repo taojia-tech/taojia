@@ -22,6 +22,7 @@ interface PublicMandate {
   ticker: string;
   side: string;
   qtyRaw: string;
+  multiplier: string | null;
   minFillPct: number;
   targetPrice: string | null;
   expiresAt: number | null;
@@ -31,8 +32,9 @@ interface PublicMandate {
   createdAt: number;
 }
 
-function toPublic(row: MandateRow): PublicMandate {
+function toPublic(row: MandateRow, multiplier: string | null = null): PublicMandate {
   return {
+    multiplier,
     id: row.id,
     owner: row.owner as Address,
     ticker: row.ticker,
@@ -163,7 +165,8 @@ export const mandateRoutes = [
         row.status = "expired";
       }
     }
-    return json({ ok: true, mandates: rows.map(toPublic) });
+    const multipliers = new Map((await db.listPrices()).map((price) => [price.ticker, price.multiplier]));
+    return json({ ok: true, mandates: rows.map((row) => toPublic(row, multipliers.get(row.ticker) ?? null)) });
   }),
 
   route("DELETE", "/mandates/:id", async ({ request, env, params }) => {
@@ -288,6 +291,7 @@ async function tryCreateHouseCounterMandate(
       reserveEnc: houseMandate.reserve_enc,
       expiresAt: houseMandate.expires_at,
       createdAt: houseMandate.created_at,
+      counterFor: userMandate.id,
     })) as { negotiationId?: string | null; matched?: boolean } | null;
     if (!response?.matched) {
       await db.updateMandateStatus(id, "cancelled");

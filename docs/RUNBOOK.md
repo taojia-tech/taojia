@@ -49,16 +49,18 @@ Actions secrets tersedia). Tambahkan di **Settings → Secrets and variables →
 Selama rahasia ini belum ada, job deploy di-skip otomatis (verifikasi tetap hijau). Jangan menyalin
 token dari proyek lain atau menaruh nilai rahasia di repo/chat.
 
-## 6. Uji alur penuh di browser
-1. Buka web → connect wallet → ganti jaringan ke chainId aktif (46630).
-2. Login SIWE, centang atestasi non-US-person.
-3. Buat mandat (reserve rahasia), tunggu pencocokan; lawan bisa agent rumah.
-4. Tandatangani `Deal` EIP-712 + permit/3009 di halaman Persetujuan.
-5. Kirim `settle()` dari wallet → cek di explorer.
+## 6. Uji alur penuh di browser (sendirian, lawan house)
+1. Ambil ETH testnet untuk gas di https://faucet.testnet.chain.robinhood.com/.
+2. Buka https://taojia.asifaq.com/settings → connect wallet (chain 46630) → Sign in → atestasi non-US.
+3. Di panel **Testnet faucet**: mint USDG (untuk beli) atau stock token (untuk jual).
+4. New mandate: ticker selain ANT, ukuran ≤ 100 USDG (mis. 0.2 share), reserve sedikit di atas referensi (beli) atau di bawahnya (jual).
+5. Buka transkrip, tunggu deal (sekitar 1 menit), buka Approval → Sign deal → Send settle() dalam 15 menit.
 
-> E2E produksi memakai injected test wallet dan sudah mengirim settlement testnet dari UI.
-> Bukti dan hasil terakhir ada di `docs/VERIFICATION.md` §17. Untuk mengulang browser run:
-> `node scripts/e2e/browser-negotiation.mjs` (butuh wallet testnet lokal yang di-ignore).
+Otomatis dengan wallet baru (deployer hanya menalangi sedikit gas):
+```
+node scripts/e2e/house-solo.mjs     # API + on-chain, dua arah
+node scripts/e2e/browser-solo.mjs   # UI live di Chromium headless
+```
 
 ## 7. RPC testnet
 Web dan Worker memakai `https://robinhood-sepolia-rpc.publicnode.com`. Config ini sudah

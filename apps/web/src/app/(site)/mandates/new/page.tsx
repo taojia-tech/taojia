@@ -275,6 +275,20 @@ function MandateForm() {
           </Notice>
         )}
 
+        {CHAIN_ID === 46630 && (
+          <Notice tone="info" title="Testing alone on testnet">
+            <p>
+              The house desk answers if no user matches you: any ticker except ANT, fills up to 100 USDG
+              (about 0.28 AAPL), and your reserve must reach the reference price (a little above it to buy,
+              a little below it to sell). Need test funds?{" "}
+              <Link href="/settings" style={{ textDecoration: "underline" }}>
+                Use the faucet
+              </Link>
+              .
+            </p>
+          </Notice>
+        )}
+
         {isAnt && (
           <Notice tone="info" title="About ANT">
             <p>

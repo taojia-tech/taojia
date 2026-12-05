@@ -33,6 +33,8 @@ interface AddPayload {
   reserveEnc: string;
   expiresAt?: number | null;
   createdAt: number;
+  /** Set on a house counter-quote: it may only be matched with this mandate. */
+  counterFor?: string;
 }
 
 const MAX_MATCHES_PER_CALL = 5;
@@ -65,7 +67,7 @@ export class MandateBook implements DurableObject {
     if (request.method !== "POST") return json({ ok: false, error: "MethodNotAllowed" }, { status: 405 });
     try {
       if (path === "/add") return await this.handleAdd((await request.json()) as AddPayload);
-      if (path === "/reopen") return await this.handleReopen((await request.json()) as { negotiationId: string });
+      if (path === "/reopen") return await this.handleReopen((await request.json()) as { negotiationId: string; expireIds?: string[] });
       if (path === "/settled") return await this.handleSettled((await request.json()) as { negotiationId: string; fillRaw: string });
       if (path === "/remove") {
         const body = (await request.json()) as { id: string };
@@ -97,7 +99,9 @@ export class MandateBook implements DurableObject {
       payload.createdAt,
     );
 
-    const matches = await this.drainMatches();
+    const matches = payload.counterFor
+      ? [await this.matchOnce(new Set([payload.id, payload.counterFor]))].filter((m) => m !== null)
+      : await this.drainMatches();
     const first = matches[0] ?? null;
     return json({ ok: true, matched: matches.length > 0, count: matches.length, negotiationId: first?.negotiationId ?? null });
   }
@@ -107,7 +111,7 @@ export class MandateBook implements DurableObject {
     return json({ ok: true, id });
   }
 
-  private async handleReopen(payload: { negotiationId: string }): Promise<Response> {
+  private async handleReopen(payload: { negotiationId: string; expireIds?: string[] }): Promise<Response> {
     const db = database(this.env.DB);
     const negotiation = await db.getNegotiation(payload.negotiationId);
     if (!negotiation) return json({ ok: false, error: "NegotiationNotFound" }, { status: 404 });
@@ -116,7 +120,8 @@ export class MandateBook implements DurableObject {
       if (!id) continue;
       const row = await db.getMandate(id);
       if (!row || row.negotiation_id !== negotiation.id) continue;
-      const status = isHouseAddress(this.env, row.owner) ? "cancelled" : afterNegotiationFailure(row, now);
+      let status = isHouseAddress(this.env, row.owner) ? "cancelled" : afterNegotiationFailure(row, now);
+      if (status === "open" && payload.expireIds?.includes(id)) status = "expired";
       await db.updateMandateStatus(id, status, status === "open" ? null : undefined);
       this.ctx.storage.sql.exec("UPDATE queue SET status = ?2 WHERE id = ?1", id, status);
     }
@@ -164,7 +169,7 @@ export class MandateBook implements DurableObject {
     return created;
   }
 
-  private async matchOnce(): Promise<{ negotiationId: string } | null> {
+  private async matchOnce(only?: ReadonlySet<string>): Promise<{ negotiationId: string } | null> {
     const key = this.env.RESERVE_ENC_KEY;
     if (!key) throw new Error("RESERVE_ENC_KEY is not configured");
 
@@ -177,7 +182,7 @@ export class MandateBook implements DurableObject {
       this.ctx.storage.sql.exec("UPDATE queue SET status = 'expired' WHERE id = ?1", row.id);
       await database(this.env.DB).updateMandateStatus(row.id, "expired");
     }
-    const usable = rows.filter((row) => row.expires_at === null || row.expires_at > now);
+    const usable = rows.filter((row) => (row.expires_at === null || row.expires_at > now) && (!only || only.has(row.id)));
     if (usable.length < 2) return null;
 
     const mandates: MatchMandate[] = [];

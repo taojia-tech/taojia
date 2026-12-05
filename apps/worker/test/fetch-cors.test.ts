@@ -36,3 +36,14 @@ describe("Worker edge CORS and region guard", () => {
     expect(await response.json()).toMatchObject({ error: { code: "GeoBlocked" } });
   });
 });
+
+describe("Worker cross-site write guard", () => {
+  it("refuses a state change sent from a foreign origin", async () => {
+    const response = await worker.fetch!(new Request("https://api.taojia.asifaq.com/auth/logout", {
+      method: "POST",
+      headers: { origin: "https://evil.example", "content-type": "text/plain" },
+    }), env, ctx);
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ error: { code: "OriginNotAllowed" } });
+  });
+});

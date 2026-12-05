@@ -58,7 +58,8 @@ export function codeOfferPrice(ctx: ValidateCtx): bigint {
 
   let price: bigint;
   if (lastOppMicro != null) {
-    const own = lastOwnMicro ?? reserveMicro;
+    // A first counter starts at the reference, not at the secret reserve.
+    const own = lastOwnMicro ?? (fresh && refMicro != null ? clampToReserve(side, refMicro, reserveMicro) : reserveMicro);
     price = concessionCurve({ side, ownLastMicro: own, oppLastMicro: lastOppMicro, reserveMicro });
   } else if (fresh && refMicro != null) {
     // Open at the reference (clamped below): the old anchor-edge opening converged too
@@ -124,4 +125,43 @@ export function resolveAgentTurn(ctx: ValidateCtx, rawCandidate: unknown): TurnR
     return { ...fallback, reason: `CodeFallback:${parsed.code}` };
   }
   return codeTurn(ctx);
+}
+
+/** Gap, as a fraction of the reference, at which the house closes instead of countering (10 bps). */
+const CLOSE_GAP_DIVISOR = 1_000n;
+
+/**
+ * Fractional concessions approach each other without ever crossing, so the last turns
+ * close the gap:
+ *  - accept when the opponent's price is within reserve and this is the session's final
+ *    offer, or the house is on its own last turn or sees a negligible gap;
+ *  - otherwise a user agent's own last offer moves halfway to the opponent, within reserve.
+ */
+export function closeIfAcceptable(
+  ctx: ValidateCtx,
+  resolution: TurnResolution,
+  opts: { isFinal: boolean; isLastOwn: boolean; isHouse: boolean },
+): TurnResolution {
+  const { side, reserveMicro, lastOwnMicro, lastOppMicro, refMicro } = ctx;
+  const price = resolution.offer.priceMicro;
+  if (resolution.offer.action !== "offer" || price === undefined || lastOppMicro == null) return resolution;
+  const crosses = side === "buyer" ? price >= lastOppMicro : price <= lastOppMicro;
+  if (crosses) return resolution;
+  const acceptable = side === "buyer" ? lastOppMicro <= reserveMicro : lastOppMicro >= reserveMicro;
+  const gap = lastOwnMicro == null ? null : lastOwnMicro > lastOppMicro ? lastOwnMicro - lastOppMicro : lastOppMicro - lastOwnMicro;
+  const negligible = gap !== null && refMicro != null && gap <= refMicro / CLOSE_GAP_DIVISOR;
+  if (acceptable && (opts.isFinal || (opts.isHouse && (opts.isLastOwn || negligible)))) {
+    return {
+      offer: { action: "accept", priceMicro: lastOppMicro, message: "Closing at your last price." },
+      source: resolution.source,
+      reason: "ClosingAccept",
+    };
+  }
+  if (opts.isHouse || !opts.isLastOwn) return resolution;
+  const halfway = clampToReserve(side, (price + lastOppMicro) / 2n, reserveMicro);
+  return {
+    offer: { action: "offer", priceMicro: halfway, message: "Final offer, meeting you halfway." },
+    source: resolution.source,
+    reason: "ClosingOffer",
+  };
 }

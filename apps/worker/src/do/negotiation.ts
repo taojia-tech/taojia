@@ -31,7 +31,7 @@ import { buildDeal, type DealParties } from "../lib/deal";
 import { callGemini, parseKeyList } from "../lib/gemini";
 import { json } from "../lib/http";
 import { houseAddress, housePaymentAuthorizations, houseSignDeal, isHouseAddress } from "../lib/house-wallet";
-import { codeTurn, parseLlmJson, resolveAgentTurn, type TurnResolution } from "../lib/offer";
+import { closeIfAcceptable, codeTurn, parseLlmJson, resolveAgentTurn, type TurnResolution } from "../lib/offer";
 import { buildNegotiationPrompt } from "../lib/prompt";
 
 type Side = "buyer" | "seller";
@@ -279,7 +279,13 @@ export class Negotiation implements DurableObject {
       if (!call.ok || resolution.source === "code") state.schemaFailures += 1;
     }
 
-    const source = isHouseSide && resolution.offer.action === "offer" ? "house" : resolution.source;
+    resolution = closeIfAcceptable(ctx, resolution, {
+      isFinal: offers.length >= MAX_OFFERS - 1,
+      isLastOwn: state.sideCounts[side] >= OFFERS_PER_SIDE - 1,
+      isHouse: isHouseSide,
+    });
+
+    const source = isHouseSide && resolution.offer.action !== "walk_away" ? "house" : resolution.source;
     const offerRow = {
       negotiation_id: state.id,
       turn: state.turn,
@@ -330,7 +336,13 @@ export class Negotiation implements DurableObject {
     }
 
     if (dealMicro !== null) {
-      await this.formDeal(state, dealMicro, now);
+      try {
+        await this.formDeal(state, dealMicro, now);
+      } catch (error) {
+        // Never let the alarm retry into a misleading "max_offers"; record the real failure.
+        console.error("deal formation failed", state.id, error instanceof Error ? error.message : error);
+        await this.finalize(state, "failed", "DealFormationFailed", now);
+      }
       return;
     }
 
@@ -375,7 +387,7 @@ export class Negotiation implements DurableObject {
     }
     // Plan section 9: the house uses the deterministic code concession curve (no LLM),
     // while the House DO above still enforces inventory / stop-loss / market guards.
-    if (ctx.lastOwnMicro == null && ctx.lastOppMicro == null) {
+    if (ctx.lastOwnMicro == null) {
       return resolveAgentTurn(ctx, {
         action: "offer",
         price_usdg: fromMicro(BigInt(payload.decision.quoteMicro ?? refMicro.toString())),

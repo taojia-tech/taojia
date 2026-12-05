@@ -115,3 +115,20 @@ Migrasi ke Elysium (Kinetiq Orbit L2 di Hyperliquid), gas HYPE.
 - Final `pnpm check:all`: protocol/engine 19, contracts 61 (including invariant runs), Worker 77, web 5, secrets/syntax and both TypeScript checks all pass. `pnpm check:config`: 61 onchain checks pass.
 - GitHub Actions push pipeline completed successfully for commit `3d9c741`; verify + testnet deploy + domain smoke checks passed: `https://github.com/taojia-tech/taojia/actions/runs/47362781880`.
 - No mainnet deployments, secrets, transactions, or configuration changes were made.
+
+## 18. Tester sendirian dari wallet kosong (5 Des 2026)
+| Alur | Hasil | Bukti |
+|---|---|---|
+| API: house jual ke tester (AAPL) | tx `0x4f03878b3c87e746ac3d3de443edcb218d58b4182bb44ce65893c00944058e0c`, gas 197558, saldo tepat, terindeks | `evidence/e2e/house-solo-46630.json` |
+| API: house beli dari tester (NVDA) | tx `0x9f3934359967fd6f1d82bfbe90b6cd284a7e93ac16e9999d8e48d9c507c83eaa`, gas 214670, saldo tepat, terindeks | idem |
+| Browser: SIWE, atestasi, faucet, form mandat, negosiasi, tanda tangan, `settle()` | 7/7 langkah, deal `0x05132146009004f0dcc6520dd7033c050f2ef59376f34a8d08de4048ef6fdab9` | `evidence/e2e/browser-solo.json` + screenshot |
+
+Perbaikan yang diperlukan agar alur ini lolos:
+- Deal lawan house tidak pernah terbentuk (`v` BigInt tidak bisa di-JSON, dan `insertDeal` tidak menyimpan `payments`).
+- Sesi berakhir setelah 7 tawaran; sekarang tiap sisi mendapat 4. Giliran terakhir menutup selisih tanpa melewati reserve.
+- Testnet: house aktif 24/7 tanpa cap inventori; kuotasi house hanya dipasangkan dengan mandat pemintanya.
+- Deal lewat deadline di-expire setelah chain memastikan `dealId` belum terpakai.
+- Tulisan lintas-origin ditolak; indexer menyimpan progres per chunk; config worker legacy dinonaktifkan.
+- Faucet token mock di halaman Settings.
+
+Masih terbuka: 3 record deal lama (2 Des) tetap `awaiting_settlement` karena `dealId` sudah terpakai on-chain sebelum cursor indexer.

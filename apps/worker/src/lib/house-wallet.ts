@@ -82,7 +82,7 @@ export async function housePaymentAuthorizations(
         validAfter: "0",
         validBefore: deal.deadline.toString(),
         nonce,
-        v: parsed.v,
+        v: Number(parsed.v),
         r: parsed.r,
         s: parsed.s,
       },
@@ -123,7 +123,7 @@ export async function housePaymentAuthorizations(
     if (parsed.v === undefined || !parsed.r || !parsed.s) throw new Error("Could not split house stock permit signature");
     payments.seller = {
       kind: "permit",
-      value: { deadline: deal.deadline.toString(), v: parsed.v, r: parsed.r, s: parsed.s },
+      value: { deadline: deal.deadline.toString(), v: Number(parsed.v), r: parsed.r, s: parsed.s },
     };
   }
 

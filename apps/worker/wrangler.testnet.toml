@@ -28,7 +28,8 @@ SIWE_DOMAIN = "taojia-web-testnet.asysyifaq25.workers.dev"
 [[d1_databases]]
 binding = "DB"
 database_name = "taojia-testnet"
-database_id = "9708146c-ddf8-417b-899e-6fe72fc20c55"
+# RETIRED config: this used to share the live D1. Keep the id invalid so it cannot deploy.
+database_id = "RETIRED-USE-wrangler.toml"
 migrations_dir = "migrations"
 
 [[durable_objects.bindings]]

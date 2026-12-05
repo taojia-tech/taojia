@@ -2,6 +2,7 @@
 
 // Negotiation views: plain-text transcript, bid timeline, turn status. Agent messages are ALWAYS
 // rendered as text nodes (React escapes them); nothing here uses dangerouslySetInnerHTML.
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { getNegotiation } from "@/lib/api";
 import { ageLabel, formatDate, formatPrice, shortAddress } from "@/lib/format";
@@ -21,6 +22,7 @@ function statusTone(status: Negotiation["status"]): "neutral" | "good" | "warn" 
     case "settled":
       return "good";
     case "awaiting_signatures":
+    case "ready_to_settle":
       return "info";
     case "running":
       return "neutral";
@@ -199,6 +201,11 @@ export function NegotiationLiveStatus({ negotiationId }: { negotiationId: string
       <span style={{ color: "var(--ink-40)" }}>/ {data.offersRemaining} left</span>
       {data.turnSide && (
         <span style={{ color: "var(--ink-40)" }}>/ turn {sideLabel(data.turnSide)}</span>
+      )}
+      {data.dealId && (data.status === "awaiting_signatures" || data.status === "ready_to_settle") && (
+        <Link href={`/approval/${data.dealId}`} className="tj-btn tj-btn--solid">
+          {data.status === "ready_to_settle" ? "Send settle() →" : "Approve deal →"}
+        </Link>
       )}
     </div>
   );

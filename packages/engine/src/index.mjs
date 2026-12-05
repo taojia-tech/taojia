@@ -175,7 +175,8 @@ export function sessionStatus({ offersCount, sideCounts, startedAt, now, lastTur
   if (now - startedAt >= LIMITS.sessionTimeoutSeconds) return { ended: true, reason: "timeout" };
   if (lastTurnAt !== undefined && now - lastTurnAt >= LIMITS.turnTimeoutSeconds) return { ended: true, reason: "turn_timeout" };
   if (offersCount >= LIMITS.maxOffers) return { ended: true, reason: "max_offers" };
-  if ((sideCounts?.buyer ?? 0) >= LIMITS.offersPerSide || (sideCounts?.seller ?? 0) >= LIMITS.offersPerSide) {
+  // Each side gets its own quota; the session ends only when neither has a turn left.
+  if ((sideCounts?.buyer ?? 0) >= LIMITS.offersPerSide && (sideCounts?.seller ?? 0) >= LIMITS.offersPerSide) {
     return { ended: true, reason: "side_limit" };
   }
   return { ended: false, remainingOffers: LIMITS.maxOffers - offersCount };

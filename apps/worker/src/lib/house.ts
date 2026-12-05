@@ -20,6 +20,8 @@ export interface HouseQuoteInput {
   multiplierPending?: boolean;
   /** 24/5 market guard (weekends/holidays the house stands down). */
   marketOpen?: boolean;
+  /** Testnet only: mock inventory is not capped (brief: "testnet: tanpa batas"). */
+  unlimitedInventory?: boolean;
   /** Existing house inventory for this ticker, USD. */
   inventoryUsd?: number;
   /** House realised + unrealised PnL for the UTC day, USD. */
@@ -70,12 +72,13 @@ export function houseDecision(input: HouseQuoteInput, policy: Policy): HouseDeci
   if ((input.dailyPnlUsd ?? 0) <= -Math.abs(house.dailyStopLossUsd)) return { ok: false, code: "DailyStopLoss" };
   if (input.dealNotionalUsd > house.maxDealUsd) return { ok: false, code: "DealTooLarge" };
   if (
+    !input.unlimitedInventory &&
     input.houseSide === "buyer" &&
     (input.inventoryUsd ?? 0) + input.dealNotionalUsd > house.maxInventoryUsdPerTicker
   ) {
     return { ok: false, code: "InventoryLimit" };
   }
-  if (input.houseSide === "seller" && (input.inventoryUsd ?? 0) < input.dealNotionalUsd) {
+  if (!input.unlimitedInventory && input.houseSide === "seller" && (input.inventoryUsd ?? 0) < input.dealNotionalUsd) {
     return { ok: false, code: "InsufficientInventory" };
   }
 

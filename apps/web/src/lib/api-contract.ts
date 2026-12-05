@@ -180,8 +180,8 @@ export function normalizeDeal(value: unknown): DealPackage {
   const rawStatus = string(envelope.status, "deal response.status");
   const status: DealPackage["status"] = rawStatus === "settled"
     ? "settled"
-    : rawStatus === "cancelled"
-      ? "cancelled"
+    : rawStatus === "cancelled" || rawStatus === "expired"
+      ? rawStatus
       : rawStatus === "awaiting_settlement" || package_.ready
         ? "ready"
         : "awaiting_signatures";

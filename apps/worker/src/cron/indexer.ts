@@ -5,6 +5,7 @@ import { createPublicClient, http, parseAbi } from "viem";
 import type { Env, Address } from "../env";
 import { database, type DealRow } from "../db";
 import { houseAddress } from "../lib/house-wallet";
+import { expireStaleDeals } from "./expire";
 
 const SETTLEMENT_EVENTS = parseAbi([
   "event Settled(bytes32 indexed dealId, address indexed buyer, address indexed seller, address stockToken, uint256 rawAmount, uint256 usdgAmount, uint256 feeTotal)",
@@ -14,8 +15,15 @@ const SETTLEMENT_EVENTS = parseAbi([
 const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
 const CHUNK_SIZE = 2_000n;
 const DEFAULT_LOOKBACK = 5_000n;
+/** Bounds subrequests per run; a longer backlog is caught up over several runs. */
+const MAX_CHUNKS_PER_RUN = 10;
 
 export async function runIndexerCron(env: Env): Promise<void> {
+  await indexSettlementLogs(env);
+  await expireStaleDeals(env);
+}
+
+async function indexSettlementLogs(env: Env): Promise<void> {
   const settlement = env.SETTLEMENT_ADDRESS as Address;
   if (!settlement || settlement.toLowerCase() === ZERO_ADDRESS) return; // not deployed yet
 
@@ -29,7 +37,9 @@ export async function runIndexerCron(env: Env): Promise<void> {
 
   const now = Math.floor(Date.now() / 1000);
 
-  for (let from = startFrom; from <= latest; from += CHUNK_SIZE) {
+  let chunks = 0;
+  for (let from = startFrom; from <= latest && chunks < MAX_CHUNKS_PER_RUN; from += CHUNK_SIZE) {
+    chunks += 1;
     const to = from + CHUNK_SIZE - 1n > latest ? latest : from + CHUNK_SIZE - 1n;
     const logs = await client.getLogs({
       address: settlement,
@@ -134,7 +144,7 @@ export async function runIndexerCron(env: Env): Promise<void> {
         }
       }
     }
+    // Persist progress per chunk so a failure never replays the whole backlog.
+    await db.setState("last_block", to.toString());
   }
-
-  await db.setState("last_block", latest.toString());
 }

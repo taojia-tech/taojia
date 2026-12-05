@@ -53,10 +53,14 @@ export default function NegotiationPage() {
 
         {data && (
           <>
-            {(data.status === "awaiting_signatures" || data.status === "settled") && data.dealId && (
+            {(data.status === "awaiting_signatures" || data.status === "ready_to_settle" || data.status === "settled") && data.dealId && (
               <Notice tone="good" title="Negotiation reached a deal">
                 <p>
-                  The deal is waiting for your approval.{" "}
+                  {data.status === "settled"
+                    ? "The deal is settled."
+                    : data.status === "ready_to_settle"
+                      ? "Both parties signed. Send settle() before the deadline."
+                      : "The deal is waiting for your approval."}{" "}
                   <Link href={`/approval/${data.dealId}`} style={{ textDecoration: "underline" }}>
                     Open the approval page
                   </Link>

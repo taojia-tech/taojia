@@ -101,6 +101,10 @@ export const negotiationRoutes = [
       throw conflict("DealNotSignable", `deal is ${deal.status}`);
     }
 
+    if (deal.deadline <= Math.floor(Date.now() / 1000)) {
+      throw conflict("DealExpired", "the deal deadline has passed; it can no longer be settled");
+    }
+
     const buyer = negotiation.buyer.toLowerCase();
     const seller = negotiation.seller.toLowerCase();
     const caller = address.toLowerCase();

@@ -473,21 +473,6 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
       {/* ---- actions ---- */}
       <Panel title="Signature & settlement">
         {product.status === "settled" && (
-          <Notice tone="good" title="Deal settled">
-            {product.txHash && explorer ? (
-              <p>
-                Transaction:{" "}
-                <a href={explorer} target="_blank" rel="noopener noreferrer nofollow" style={{ textDecoration: "underline" }}>
-                  {product.txHash}
-                </a>
-              </p>
-            ) : (
-              <p>Transaction recorded.</p>
-            )}
-          </Notice>
-        )}
-
-        {product.status === "settled" && (
           <Notice tone="good" title="Settlement confirmed">
             <p>The on-chain settlement has completed. Both assets moved atomically under the signed deal.</p>
             {explorer && (
@@ -499,6 +484,12 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
         )}
 
         {product.status === "cancelled" && <Notice tone="warn" title="Deal cancelled" />}
+
+        {product.status === "expired" && (
+          <Notice tone="warn" title="Deal expired">
+            <p>The 15 minute deadline passed without settlement. No funds moved. Create a new mandate to try again.</p>
+          </Notice>
+        )}
 
         {(product.status === "awaiting_signatures" || product.status === "ready") && (
           <div style={{ display: "grid", gap: "0.9rem" }}>

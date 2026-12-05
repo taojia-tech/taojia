@@ -1,0 +1,41 @@
+{
+  "checkedAt": "2026-12-05T01:29:24.874Z",
+  "web": "https://taojia.asifaq.com",
+  "wallet": "0x466e2AEBe8b201061eD35161517f2522F724D351",
+  "steps": [
+    {
+      "name": "fresh wallet signed in with SIWE",
+      "ok": true,
+      "detail": "0x466e2AEBe8b201061eD35161517f2522F724D351"
+    },
+    {
+      "name": "attestation saved",
+      "ok": true
+    },
+    {
+      "name": "faucet minted test USDG",
+      "ok": true,
+      "detail": "1000"
+    },
+    {
+      "name": "mandate created from the form and matched",
+      "ok": true,
+      "detail": "neg_68c334cccf1d6602d86674b66923594e"
+    },
+    {
+      "name": "negotiation reached a deal",
+      "ok": true
+    },
+    {
+      "name": "deal and USDG authorization signed in the UI",
+      "ok": true
+    },
+    {
+      "name": "settle() sent from the UI and indexed as settled",
+      "ok": true,
+      "detail": "0x05132146009004f0dcc6520dd7033c050f2ef59376f34a8d08de4048ef6fdab9"
+    }
+  ],
+  "failure": null,
+  "rpcProxyRequests": 30
+}

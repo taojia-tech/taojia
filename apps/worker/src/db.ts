@@ -330,8 +330,8 @@ export class Database {
   async insertDeal(row: DealRow): Promise<void> {
     await this.db
       .prepare(
-        "INSERT OR IGNORE INTO deals (deal_id, buyer, seller, token, ticker, raw_amount, multiplier, price_usdg, usdg_amount, fee_bps_each, deadline, status, formed_at) " +
-          "VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
+        "INSERT OR IGNORE INTO deals (deal_id, buyer, seller, token, ticker, raw_amount, multiplier, price_usdg, usdg_amount, fee_bps_each, deadline, status, formed_at, payments) " +
+          "VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
       )
       .bind(
         row.deal_id,
@@ -347,6 +347,7 @@ export class Database {
         row.deadline,
         row.status,
         row.formed_at,
+        row.payments,
       )
       .run();
   }
@@ -398,6 +399,16 @@ export class Database {
     const result = await this.db
       .prepare("SELECT * FROM deals WHERE status = 'settled' ORDER BY settled_at DESC LIMIT ?1 OFFSET ?2")
       .bind(limit, offset)
+      .all<DealRow>();
+    return result.results;
+  }
+
+  async listDealsPastDeadline(now: number, limit: number): Promise<DealRow[]> {
+    const result = await this.db
+      .prepare(
+        "SELECT * FROM deals WHERE status IN ('awaiting_signatures','awaiting_settlement') AND deadline < ?1 ORDER BY deadline DESC LIMIT ?2",
+      )
+      .bind(now, limit)
       .all<DealRow>();
     return result.results;
   }

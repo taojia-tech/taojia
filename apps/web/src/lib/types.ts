@@ -193,7 +193,7 @@ export interface ReferencePrice {
   capturedAt: string;
 }
 
-export type DealPackageStatus = "awaiting_signatures" | "ready" | "settled" | "cancelled";
+export type DealPackageStatus = "awaiting_signatures" | "ready" | "settled" | "cancelled" | "expired";
 
 export interface DealPackage {
   dealId: Hex;

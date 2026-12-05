@@ -93,7 +93,9 @@ export class House implements DurableObject {
         halted: payload.halted,
         tokenPaused: payload.tokenPaused,
         multiplierPending: payload.multiplierPending,
-        marketOpen: isMarketOpen(now),
+        // Testnet uses mock tokens and seeded 24/7 prices: no market hours, no inventory cap (brief).
+        marketOpen: this.env.ENVIRONMENT === "testnet" || isMarketOpen(now),
+        unlimitedInventory: this.env.ENVIRONMENT === "testnet",
         inventoryUsd: state.inventory[payload.ticker] ?? 0,
         dailyPnlUsd: state.dailyPnlUsd,
         dealNotionalUsd: payload.dealNotionalUsd,

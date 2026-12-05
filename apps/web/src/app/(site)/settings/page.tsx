@@ -8,6 +8,7 @@ import { activatePremium, getTierInfo } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { useAuth, RequireAuth } from "@/components/auth";
 import { Badge, KeyValue, Notice, PageHead, Panel, Spinner } from "@/components/ui";
+import { TestnetFaucet } from "@/components/app/testnet-faucet";
 import type { Hex } from "viem";
 
 const USDG_TRANSFER_ABI = [{
@@ -75,6 +76,7 @@ function SettingsBody() {
 
   return (
     <div className="tj-grid-2">
+      <TestnetFaucet />
       <Panel title="Wallet" subtitle="This wallet signs your mandates and deals.">
         <dl style={{ margin: 0 }}>
           <KeyValue label="Session address">

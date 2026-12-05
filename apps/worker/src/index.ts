@@ -90,6 +90,12 @@ async function handleFetch(request: Request, env: Env, ctx: ExecutionContext): P
       }
     }
 
+    // CORS only hides responses; a cross-site form POST would still carry the
+    // SameSite=None session cookie. Browsers always send Origin on such requests.
+    if (request.method !== "GET" && request.method !== "HEAD" && request.headers.get("origin") && !allowedOrigin(request, env)) {
+      throw forbidden("OriginNotAllowed", "this origin may not change data");
+    }
+
     const url = new URL(request.url);
 
     // Arm the scheduler DO (idempotent). Mode decides what it runs; "off" is inert.
