@@ -33,7 +33,7 @@ RPC resmi `rpc.mainnet.chain.robinhood.com` gagal dari jaringan owner; RPC publi
    ```
 2. **Safe 2-of-3**: `pnpm run mainnet:safe` (simulasi), lalu `pnpm run mainnet:safe -- --broadcast`. Tulis alamatnya ke `TAOJIA_ADMIN_SAFE`. Buka Safe tersebut di https://app.safe.global dan pastikan para owner bisa membuat transaksi **sebelum** lanjut.
 3. **Contract**: `pnpm run deploy:settlement:mainnet` (simulasi + preflight), lalu `pnpm run deploy:settlement:mainnet:broadcast`. Initializer langsung meng-allowlist 11 token. Runner menulis alamat ke `config/chain.mainnet.json`.
-4. **Verifikasi**: `pnpm run mainnet:verify` harus semua PASS. Verifikasi source di https://robinhoodchain.blockscout.com. Commit `config/chain.mainnet.json`.
+4. **Verifikasi**: `pnpm run mainnet:verify` harus semua PASS. Publikasikan source: `pnpm run mainnet:verify-source` (pratinjau), lalu tambah `-- --submit`; bila explorer menolak (403 dari sebagian jaringan), unggah standard JSON lewat https://robinhoodchain.blockscout.com. Commit `config/chain.mainnet.json`.
 5. **Worker**: secret mainnet sudah/atau dibuat dengan `pnpm run mainnet:secrets` (`apps/worker/.dev.vars.mainnet`, git-ignored, cadangkan; kehilangan `RESERVE_ENC_KEY` membuat reserve tersimpan tak terbaca).
    ```
    pnpm run deploy:worker:mainnet

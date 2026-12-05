@@ -21,6 +21,7 @@
     "mainnet:safe": "node scripts/deploy/create-safe.mjs",
     "mainnet:secrets": "node scripts/deploy/prepare-mainnet-secrets.mjs",
     "mainnet:verify": "node scripts/deploy/verify-mainnet.mjs",
+    "mainnet:verify-source": "node scripts/deploy/verify-source.mjs",
     "mainnet:readiness": "node scripts/verify/verify-mainnet-readiness.mjs",
     "mainnet:fork-test": "node scripts/verify/mainnet-fork-test.mjs",
     "deploy:worker:mainnet": "node scripts/deploy/deploy-worker.mjs --profile mainnet",
