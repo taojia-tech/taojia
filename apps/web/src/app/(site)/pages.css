@@ -49,7 +49,7 @@
   z-index: -1;
   right: -0.06em;
   bottom: -0.22em;
-  font-size: clamp(150px, 24vw, 330px);
+  font-size: clamp(110px, 15vw, 210px);
   font-weight: 800;
   line-height: 1;
   white-space: nowrap;
@@ -62,8 +62,8 @@
   display: grid;
   align-content: center;
   justify-items: start;
-  gap: 14px;
-  padding: clamp(20px, 3.4vw, 46px);
+  gap: 8px;
+  padding: 18px clamp(18px, 2.4vw, 30px);
 }
 
 .tj-poster-kicker {
@@ -89,13 +89,14 @@
 }
 
 .tj-poster h1 {
-  font-size: clamp(3.4rem, min(9.5vw, 17vh), 9rem);
+  font-size: clamp(2.7rem, min(6vw, 9vh), 4.6rem);
 }
 
 .tj-poster-lede {
-  max-width: 440px;
+  max-width: 500px;
   margin: 0;
-  font-size: 15.5px;
+  font-size: 13.5px;
+  line-height: 1.45;
 }
 
 .tj-poster-actions {
@@ -107,13 +108,13 @@
 
 .tj-poster-visual {
   position: relative;
-  min-height: 250px;
+  min-height: 130px;
 }
 
 @media (min-width: 900px) {
   .tj-poster {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    min-height: clamp(264px, 40vh, 420px);
+    min-height: 196px;
   }
 }
 
@@ -1232,14 +1233,18 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  width: 100%;
+  gap: 10px;
+  margin-right: 8px;
+}
+
+.tj-big .tj-token-mark {
+  zoom: 0.85;
 }
 
 .tj-big b {
   font-family: "Druk", Impact, sans-serif;
   font-weight: 400;
-  font-size: clamp(3rem, 6vw, 5.4rem);
+  font-size: clamp(2.2rem, 3.4vw, 3rem);
   line-height: 0.95;
 }
 

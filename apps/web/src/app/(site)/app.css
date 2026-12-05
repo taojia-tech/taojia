@@ -1422,8 +1422,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  height: calc(100dvh - var(--mast) - var(--rail) - 24px);
-  min-height: 480px;
+  height: clamp(300px, 44vh, 400px);
   overflow: hidden;
   margin: 12px 0;
   border: 2px solid var(--ink);
@@ -1435,9 +1434,9 @@
   position: relative;
   z-index: 1;
   display: grid;
-  gap: 14px 40px;
-  align-items: end;
-  padding: clamp(14px, 3.2vh, 34px) clamp(16px, 3vw, 34px) 0;
+  gap: 8px 40px;
+  align-items: center;
+  padding: 14px clamp(16px, 2.4vw, 28px) 0;
 }
 
 @media (min-width: 900px) {
@@ -1449,19 +1448,41 @@
 
 .tj-stage-copy .tj-page-title {
   max-width: none;
-  font-size: clamp(3.6rem, min(12vw, 21vh), 11.5rem);
-  line-height: 0.82;
+  font-size: clamp(2.9rem, min(7vw, 10vh), 5.2rem);
+  line-height: 0.86;
 }
 
 .tj-stage-copy .tj-page-lede {
-  margin: 0 0 14px;
+  margin: 0 0 8px;
   color: var(--ink);
+  font-size: 13.5px;
 }
 
 .tj-stage-view {
   position: relative;
   flex: 1;
-  min-height: 190px;
+  min-height: 150px;
+}
+
+/* Wide screens: the coins get the whole banner, the copy floats on either side. */
+@media (min-width: 1200px) {
+  .tj-stage-copy {
+    position: absolute;
+    inset: 0 0 50px;
+    grid-template-columns: auto minmax(0, 330px);
+    padding-top: 0;
+    pointer-events: none;
+  }
+
+  .tj-stage-copy > * {
+    pointer-events: auto;
+  }
+}
+
+@media (max-width: 899px) {
+  .tj-stage {
+    height: 470px;
+  }
 }
 
 /* 讨价: "to haggle", set huge behind the coins. */
@@ -1473,7 +1494,7 @@
   place-items: center;
   font-family: "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
   font-weight: 900;
-  font-size: min(30vw, 40vh, 360px);
+  font-size: min(30vw, 28vh, 250px);
   line-height: 1;
   color: #b4c4fb;
   pointer-events: none;
@@ -1531,7 +1552,7 @@
 
 .tj-stage-deal {
   left: 50%;
-  bottom: 18px;
+  bottom: 8px;
   translate: -50% 0;
   background: var(--ink);
   font-size: 14px;
@@ -1561,7 +1582,7 @@
   gap: 12px;
   border-top: 2px solid var(--ink);
   background: #fff;
-  padding: 8px 12px;
+  padding: 6px 12px;
 }
 
 .tj-stage-foot p {
@@ -1582,8 +1603,8 @@
 .tj-stage-picker button {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 36px;
+  height: 36px;
   border: 1.5px solid var(--line);
   border-radius: 10px;
   background: #fff;
