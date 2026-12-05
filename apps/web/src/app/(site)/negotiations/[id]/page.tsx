@@ -1,11 +1,13 @@
 "use client";
 
+import { RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { getNegotiation } from "@/lib/api";
 import { NegotiationPanel } from "@/components/negotiation";
-import { Badge, Notice, PageHead, Panel, Spinner } from "@/components/ui";
+import { TokenMark } from "@/components/app/token-mark";
+import { Badge, DEAL_STEPS, Notice, PageHead, Spinner, Steps } from "@/components/ui";
 
 export default function NegotiationPage() {
   const params = useParams<{ id: string }>();
@@ -22,13 +24,19 @@ export default function NegotiationPage() {
     <div>
       <PageHead
         label="Mandates"
-        title="Negotiation"
-        lede="A human-readable agent transcript, the bid timeline, and the reference price with its data age."
+        title="The haggle"
+        lede="Watch both agents move toward each other, then approve the price if you like it."
         actions={
           <>
-            {data && <Badge tone="solid">{data.ticker}</Badge>}
+            {data && (
+              <Badge tone="solid">
+                <TokenMark ticker={data.ticker} size={20} />
+                {data.ticker}
+              </Badge>
+            )}
             <button type="button" className="tj-btn" onClick={() => void refetch()} disabled={isFetching}>
-              {isFetching ? "Refreshing…" : "Refresh"}
+              <RefreshCw size={15} aria-hidden />
+            {isFetching ? "Refreshing…" : "Refresh"}
             </button>
           </>
         }
@@ -53,6 +61,7 @@ export default function NegotiationPage() {
 
         {data && (
           <>
+            <Steps steps={DEAL_STEPS} current={data.status === "settled" ? 4 : data.status === "ready_to_settle" ? 3 : data.status === "awaiting_signatures" ? 2 : 1} />
             {(data.status === "awaiting_signatures" || data.status === "ready_to_settle" || data.status === "settled") && data.dealId && (
               <Notice tone="good" title="Negotiation reached a deal">
                 <p>
@@ -77,9 +86,7 @@ export default function NegotiationPage() {
               </Notice>
             )}
 
-            <Panel>
-              <NegotiationPanel negotiation={data} />
-            </Panel>
+            <NegotiationPanel negotiation={data} />
           </>
         )}
       </div>

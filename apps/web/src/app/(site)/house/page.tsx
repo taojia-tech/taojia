@@ -1,5 +1,6 @@
 "use client";
 
+import { RefreshCw } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { getHouse } from "@/lib/api";
 import { Badge, EmptyState, KeyValue, Notice, PageHead, Panel, Spinner, Stat, StatGrid } from "@/components/ui";
@@ -34,7 +35,7 @@ export default function HousePage() {
     <div>
       <PageHead
         label="Protocol"
-        title="House agent"
+        title="House desk"
         lede={
           <>
             The house desk exists so early users always have a counterparty. It is always
@@ -45,6 +46,7 @@ export default function HousePage() {
         }
         actions={
           <button type="button" className="tj-btn" onClick={() => void refetch()} disabled={isFetching}>
+            <RefreshCw size={15} aria-hidden />
             {isFetching ? "Refreshing…" : "Refresh"}
           </button>
         }
@@ -142,7 +144,16 @@ export default function HousePage() {
 
           <Panel title="Parameters" subtitle="Defaults; calibrate against test data.">
             <dl style={{ margin: 0 }}>
-              <KeyValue label="Tickers">{params.tickers.join(" / ")}</KeyValue>
+              <KeyValue label="Tickers">
+                <span className="tj-ticker-list">
+                  {params.tickers.map((t) => (
+                    <span key={t} title={t}>
+                      <TokenMark ticker={t} size={26} />
+                      <span className="sr-only">{t}</span>
+                    </span>
+                  ))}
+                </span>
+              </KeyValue>
               <KeyValue label="Quote target">ref ± {params.quoteSpreadPct}%</KeyValue>
               <KeyValue label="Reserve (side limit)">ref ± {params.reserveSpreadPct}%</KeyValue>
               <KeyValue label="Max inventory / ticker">

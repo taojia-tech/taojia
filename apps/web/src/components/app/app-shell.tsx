@@ -7,7 +7,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowUpRight,
+  Activity,
   BookOpen,
+  Eye,
+  History,
+  Landmark,
+  ListChecks,
+  TriangleAlert,
+  WifiOff,
   ChevronRight,
   FilePlus2,
   House,
@@ -21,14 +28,9 @@ import { getTokens } from "@/lib/api";
 import { ageLabel, formatPrice } from "@/lib/format";
 import { useAuth } from "@/components/auth";
 import { NonAffiliation, TokenDisclosure } from "@/components/compliance";
+import { TokenMark } from "./token-mark";
 import { WalletButton } from "./wallet-button";
-import { useMagnetic, useSheetReveal } from "./motion";
-
-/** Wraps page content so the reveal effect can target it after each route change. */
-function SheetMotion({ children }: { children: ReactNode }) {
-  const ref = useSheetReveal();
-  return <div ref={ref}>{children}</div>;
-}
+import { useMagnetic } from "./motion";
 
 /** Rail link with a magnetic lean toward the cursor. */
 function RailLink({
@@ -67,8 +69,8 @@ interface NavItem {
 const NAV: NavItem[] = [
   { href: "/mandates", label: "Mandates", hint: "Your open orders", icon: BookOpen },
   { href: "/mandates/new", label: "New mandate", hint: "Set target and reserve", icon: FilePlus2 },
-  { href: "/history", label: "History", hint: "Settled deals", icon: LayoutGrid },
-  { href: "/house", label: "House agent", hint: "Counterparty desk", icon: House },
+  { href: "/history", label: "History", hint: "Settled deals", icon: History },
+  { href: "/house", label: "House agent", hint: "Counterparty desk", icon: Landmark },
   { href: "/settings", label: "Settings", hint: "Wallet and region", icon: Settings2 },
 ];
 
@@ -99,7 +101,7 @@ function QuoteFlip() {
   if (!token) {
     return (
       <span className="tj-rail-live">
-        <span className="tj-dot" />
+        <WifiOff size={15} aria-hidden />
         no feed
       </span>
     );
@@ -107,9 +109,10 @@ function QuoteFlip() {
 
   return (
     <span className="tj-rail-live" key={token.ticker}>
-      <span className="tj-dot" data-live={token.halted ? undefined : "on"} />
+      <TokenMark ticker={token.ticker} size={22} />
       <b>{token.ticker}</b>
       <span>{token.priceUsdg ? formatPrice(token.priceUsdg) : "no price"}</span>
+      {token.halted ? <TriangleAlert size={14} aria-label="halted" /> : <Activity size={14} className="tj-live" aria-label="live" />}
       {token.priceAgeSeconds !== null && (
         <span style={{ opacity: 0.55 }}>{ageLabel(token.priceAgeSeconds)}</span>
       )}
@@ -289,7 +292,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span className="tj-mast-word">taojia</span>
               <span className="tj-mast-sub">
                 {session ? "signed in" : "read only"}
-                <i aria-hidden />
+                <ChevronRight size={13} aria-hidden />
                 {crumb}
               </span>
             </Link>
@@ -315,7 +318,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             {optimistic && optimistic !== pathname ? (
               <RoutePlaceholder label={NAV.find((i) => optimistic.startsWith(i.href))?.label} />
             ) : (
-              <SheetMotion>{children}</SheetMotion>
+              /* The key restarts the entrance on every route change. */
+              <div key={pathname} className="tj-enter">
+                <div>{children}</div>
+              </div>
             )}
           </main>
 
@@ -369,7 +375,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <div className="tj-rail-end">
           <span className="tj-rail-live" title="Session state">
-            <span className="tj-dot" data-live={session ? "on" : undefined} />
+            {session ? <ListChecks size={15} className="tj-live" aria-hidden /> : <Eye size={15} aria-hidden />}
             {session ? `${session.activeMandates}/${session.activeMandateLimit} open` : "guest"}
           </span>
           <WalletButton compact />

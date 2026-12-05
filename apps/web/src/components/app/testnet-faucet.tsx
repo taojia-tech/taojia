@@ -8,6 +8,7 @@ import { useAccount, useChainId, usePublicClient, useWalletClient } from "wagmi"
 import { parseAbi, parseUnits } from "viem";
 import { CHAIN_ID, STOCK_TOKENS, USDG_ADDRESS, explorerTxUrl, getToken } from "@/lib/chain";
 import { Notice, Panel } from "@/components/ui";
+import { TokenMark } from "@/components/app/token-mark";
 
 const MINT_ABI = parseAbi(["function mint(address to, uint256 amount)"]);
 const GAS_FAUCET_URL = "https://faucet.testnet.chain.robinhood.com/";
@@ -45,7 +46,12 @@ export function TestnetFaucet() {
   return (
     <Panel title="Testnet faucet" subtitle="Mock tokens only. They have no value.">
       <p style={{ margin: "0 0 0.7rem", fontSize: 12, color: "var(--ink-70)" }}>
-        First get testnet ETH for gas from the{" "}
+        First get testnet{" "}
+        <span className="tj-inline-token">
+          <TokenMark ticker="ETH" size={18} />
+          ETH
+        </span>{" "}
+        for gas from the{" "}
         <a href={GAS_FAUCET_URL} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>
           Robinhood Chain faucet
         </a>
@@ -53,7 +59,7 @@ export function TestnetFaucet() {
       </p>
       <div className="tj-row">
         <button type="button" className="tj-btn tj-btn--solid" disabled={disabled} onClick={() => mint.mutate("usdg")}>
-          Mint 1,000 test USDG
+          <TokenMark ticker="USDG" size={22} /> Mint 1,000 test USDG
         </button>
         <select className="tj-select" aria-label="Test stock token" value={ticker} onChange={(e) => setTicker(e.target.value)} style={{ width: "auto" }}>
           {STOCK_TOKENS.map((t) => (
@@ -63,7 +69,7 @@ export function TestnetFaucet() {
           ))}
         </select>
         <button type="button" className="tj-btn" disabled={disabled} onClick={() => mint.mutate("stock")}>
-          Mint 10 test shares
+          <TokenMark ticker={ticker} size={22} /> Mint 10 test shares
         </button>
       </div>
       {mint.isPending && <p style={{ margin: "0.6rem 0 0", fontSize: 11 }}>Waiting for the mint transaction…</p>}

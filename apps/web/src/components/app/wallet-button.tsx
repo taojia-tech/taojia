@@ -1,5 +1,6 @@
 "use client";
 
+import { Wallet as WalletIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -15,6 +16,7 @@ import { formatEther } from "viem";
 import { CHAIN_ID, EXPLORER_BASE } from "@/lib/chain";
 import { shortAddress } from "@/lib/format";
 import { useAuth } from "@/components/auth";
+import { TokenMark } from "./token-mark";
 
 type KnownWallet = {
   key: string;
@@ -182,7 +184,8 @@ export function WalletButton({ compact = false }: { compact?: boolean } = {}) {
           onClick={() => setPickerOpen(true)}
           style={compact ? { padding: "5px 9px", fontSize: 8.5 } : undefined}
         >
-          {compact ? "Connect" : <><span className="tj-dot" />Connect wallet</>}
+          <WalletIcon size={15} aria-hidden />
+          {compact ? "Connect" : "Connect wallet"}
         </button>
 
         {pickerOpen &&
@@ -351,7 +354,7 @@ export function WalletButton({ compact = false }: { compact?: boolean } = {}) {
         aria-expanded={menuOpen}
         aria-haspopup="menu"
       >
-        <span className="tj-dot" data-live="on" />
+        <WalletIcon size={15} aria-hidden />
         <span className="tj-num">{shortAddress(address)}</span>
       </button>
 
@@ -363,7 +366,8 @@ export function WalletButton({ compact = false }: { compact?: boolean } = {}) {
           </div>
           <div className="tj-pop-row">
             <span className="tj-kicker">Balance</span>
-            <span className="tj-mono">
+            <span className="tj-mono tj-inline-token">
+              <TokenMark ticker="ETH" size={18} />
               {balance ? `${Number(formatEther(balance.value)).toFixed(4)} ETH` : "-"}
             </span>
           </div>

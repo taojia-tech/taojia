@@ -5,8 +5,10 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { cancelMandate, getMandates } from "@/lib/api";
 import { RequireAuth } from "@/components/auth";
+import { ArrowRight, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { HaggleStage } from "@/components/app/haggle-stage";
 import { NegotiationLiveStatus } from "@/components/negotiation";
-import { Badge, EmptyState, Notice, PageHead, Spinner, Stat, StatGrid } from "@/components/ui";
+import { Badge, EmptyState, Notice, Spinner, Stat, StatGrid } from "@/components/ui";
 import { formatDate, formatPrice } from "@/lib/format";
 import type { Mandate, MandateStatus } from "@/lib/types";
 import { GuestMarketBoard } from "@/components/app/guest-market-board";
@@ -134,7 +136,7 @@ function BlotterRow({
           <div className="tj-row">
             {mandate.negotiationId && (
               <Link href={`/negotiations/${mandate.negotiationId}`} className="tj-btn">
-                Open transcript →
+                Open transcript <ArrowRight size={15} aria-hidden />
               </Link>
             )}
             {cancellable && (
@@ -147,6 +149,7 @@ function BlotterRow({
                   cancel.mutate();
                 }}
               >
+                <Trash2 size={15} aria-hidden />
                 {cancel.isPending ? "Cancelling…" : "Cancel mandate"}
               </button>
             )}
@@ -205,6 +208,7 @@ function MandatesList() {
           <div className="tj-row" style={{ gap: 10 }}>
             <span className="tj-kicker">tap a line</span>
             <button type="button" className="tj-btn tj-btn--bare" onClick={() => void refetch()} disabled={isFetching}>
+              <RefreshCw size={15} aria-hidden />
               {isFetching ? "Refreshing…" : "Refresh"}
             </button>
           </div>
@@ -213,7 +217,7 @@ function MandatesList() {
         {mandates.length === 0 ? (
           <EmptyState title="No mandates on the book">
             <Link className="tj-btn tj-btn--solid" href="/mandates/new">
-              Create your first mandate
+              <Plus size={16} aria-hidden /> Create your first mandate
             </Link>
           </EmptyState>
         ) : (
@@ -237,20 +241,18 @@ function MandatesList() {
 export default function MandatesPage() {
   return (
     <div>
-      <PageHead
-        label="Trade"
-        title="Mandates"
-        lede={
-          <>
-            Track live negotiations and manage open orders. Your secret reserve is never shown.
-          </>
-        }
-        actions={
+      <HaggleStage>
+        <h1 className="tj-page-title">Mandates</h1>
+        <div>
+          <p className="tj-page-lede">
+            Set a target and a sealed limit. Two agents haggle, you sign only the price you like. Your
+            secret reserve is never shown.
+          </p>
           <Link href="/mandates/new" className="tj-btn tj-btn--solid tj-btn--lg">
-            New mandate
+            <Plus size={18} aria-hidden /> New mandate
           </Link>
-        }
-      />
+        </div>
+      </HaggleStage>
 
       <div style={{ marginTop: 26 }}>
         <GuestMarketBoard />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Radio } from "lucide-react";
+import { Activity, Radio, TriangleAlert } from "lucide-react";
 import { getTokens } from "@/lib/api";
 import { ageLabel, formatPrice } from "@/lib/format";
 import { useAuth } from "@/components/auth";
@@ -37,7 +37,7 @@ export function GuestMarketBoard() {
       <header className="tj-market-head">
         <div>
           <p className="tj-market-eyebrow"><Radio size={13} aria-hidden /> Public market</p>
-          <h2 id="tj-market-title">A clearer view of the book.</h2>
+          <h2 id="tj-market-title">The market</h2>
           <p className="tj-market-copy">Browse public prices and token status. Your mandates stay private until you sign in.</p>
         </div>
       </header>
@@ -67,7 +67,8 @@ export function GuestMarketBoard() {
                     <span>{token.priceSource === "mock" ? "Mock reference" : token.priceSource === "chainlink" ? "Chainlink reference" : token.priceSource === "robinhoodApi" ? "API reference" : "Reference unavailable"}</span>
                   </div>
                   <span className={`tj-market-state${isTrading ? " is-live" : ""}`}>
-                    <i aria-hidden />{state}
+                    {isTrading ? <Activity size={13} aria-hidden /> : <TriangleAlert size={13} aria-hidden />}
+                    {state}
                   </span>
                 </div>
                 <div className="tj-market-price-row">

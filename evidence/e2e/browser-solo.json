@@ -1,12 +1,12 @@
 {
-  "checkedAt": "2026-12-05T01:29:24.874Z",
+  "checkedAt": "2026-12-05T03:05:18.315Z",
   "web": "https://taojia.asifaq.com",
-  "wallet": "0x466e2AEBe8b201061eD35161517f2522F724D351",
+  "wallet": "0xd497DCE1dF76daB3A2fa9Fc1eb63e05ef180229A",
   "steps": [
     {
       "name": "fresh wallet signed in with SIWE",
       "ok": true,
-      "detail": "0x466e2AEBe8b201061eD35161517f2522F724D351"
+      "detail": "0xd497DCE1dF76daB3A2fa9Fc1eb63e05ef180229A"
     },
     {
       "name": "attestation saved",
@@ -20,7 +20,7 @@
     {
       "name": "mandate created from the form and matched",
       "ok": true,
-      "detail": "neg_68c334cccf1d6602d86674b66923594e"
+      "detail": "neg_d9e8bc72fb4f3724aaec387688175180"
     },
     {
       "name": "negotiation reached a deal",
@@ -33,9 +33,9 @@
     {
       "name": "settle() sent from the UI and indexed as settled",
       "ok": true,
-      "detail": "0x05132146009004f0dcc6520dd7033c050f2ef59376f34a8d08de4048ef6fdab9"
+      "detail": "0x567c77816d388e0b38ff5276a97c4fafebbc047ae20d361d68a230e91fa377d9"
     }
   ],
   "failure": null,
-  "rpcProxyRequests": 30
+  "rpcProxyRequests": 19
 }

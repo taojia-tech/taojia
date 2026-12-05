@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { explorerAddressUrl, getTokenByAddress } from "@/lib/chain";
 import { shortAddress } from "@/lib/format";
+import { TONE_ICON, WordIcon } from "./app/word-icon";
 
 export function cn(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");
@@ -28,8 +29,8 @@ export function PageHead({
   return (
     <header className="tj-head">
       <p className="tj-head-kicker">
+        <WordIcon word={label} />
         <span>{label}</span>
-        <i />
       </p>
       <h1 className="tj-page-title">{title}</h1>
       {lede && <p className="tj-page-lede">{lede}</p>}
@@ -65,9 +66,16 @@ export function Panel({
     <Tag className={cn("tj-panel", className)}>
       {(title || actions) && (
         <header className="tj-panel-head">
-          <div style={{ minWidth: 0 }}>
-            {title && <h2 className="tj-panel-title">{title}</h2>}
-            {subtitle && <p className="tj-panel-sub">{subtitle}</p>}
+          <div className="tj-panel-heading">
+            {title && (
+              <span className="tj-title-icon">
+                <WordIcon word={title} size={18} />
+              </span>
+            )}
+            <div style={{ minWidth: 0 }}>
+              {title && <h2 className="tj-panel-title">{title}</h2>}
+              {subtitle && <p className="tj-panel-sub">{subtitle}</p>}
+            </div>
           </div>
           {actions}
         </header>
@@ -95,13 +103,19 @@ export function Notice({
   role?: "alert" | "status";
   className?: string;
 }) {
+  const ToneIcon = TONE_ICON[tone];
   return (
     <div
       role={role ?? (tone === "bad" ? "alert" : undefined)}
       className={cn("tj-notice", className)}
       data-tone={tone}
     >
-      {title && <p className="tj-notice-title">{title}</p>}
+      {title && (
+        <p className="tj-notice-title">
+          <ToneIcon size={16} aria-hidden />
+          {title}
+        </p>
+      )}
       {children}
     </div>
   );
@@ -124,8 +138,10 @@ export function Badge({
   children: ReactNode;
 }) {
   const mapped = BADGE_TONE[tone] ?? "neutral";
+  const ToneIcon = tone === "good" || tone === "warn" || tone === "bad" ? TONE_ICON[tone] : null;
   return (
     <span className="tj-chip" data-tone={mapped === "neutral" ? undefined : mapped}>
+      {ToneIcon && <ToneIcon size={12} strokeWidth={2.4} aria-hidden />}
       {children}
     </span>
   );
@@ -142,7 +158,10 @@ export function Stat({
 }) {
   return (
     <div className="tj-stat">
-      <div className="tj-stat-label">{label}</div>
+      <div className="tj-stat-label">
+        <WordIcon word={label} />
+        {label}
+      </div>
       <div className="tj-stat-value">{value}</div>
       {hint && <div className="tj-stat-hint">{hint}</div>}
     </div>
@@ -153,10 +172,32 @@ export function StatGrid({ children }: { children: ReactNode }) {
   return <div className="tj-stats">{children}</div>;
 }
 
+/** Where a deal stands. `current` is the index of the step in progress; past the end means all done. */
+export function Steps({ steps, current }: { steps: string[]; current: number }) {
+  return (
+    <ol className="tj-steps">
+      {steps.map((step, index) => {
+        const state = index < current ? "done" : index === current ? "now" : "next";
+        return (
+          <li key={step} className="tj-step" data-state={state} aria-current={state === "now" ? "step" : undefined}>
+            <WordIcon word={step} size={17} />
+            {step}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+export const DEAL_STEPS = ["Mandate", "Haggle", "Sign", "Settle"];
+
 export function KeyValue({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
     <div className="tj-kv">
-      <dt>{label}</dt>
+      <dt>
+        <WordIcon word={label} size={14} />
+        {label}
+      </dt>
       <dd>{children}</dd>
     </div>
   );
@@ -195,6 +236,7 @@ export function Field({
   return (
     <div className="tj-line">
       <label htmlFor={htmlFor} className="tj-label">
+        <WordIcon word={label} />
         {label}
         {required && <span className="req"> *</span>}
       </label>

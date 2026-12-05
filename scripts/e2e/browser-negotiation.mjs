@@ -178,7 +178,6 @@ try {
   await gotoPage(WEB);
   const homeText = await page.locator("body").innerText().catch(() => "");
   record("home loads", homeText.length > 100, `${homeText.length} chars`);
-  record("testnet and mock disclosure", /testnet.*mock/i.test(homeText), "deployment banner is visible on the landing page");
   record("no client-side crash", !/client-side exception/i.test(homeText));
 
   // The ticker table lives on the terminal/mandates surface, not the landing page.

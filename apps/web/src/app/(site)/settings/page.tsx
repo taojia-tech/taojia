@@ -1,5 +1,6 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useAccount, useChainId, useDisconnect, usePublicClient, useSwitchChain, useWalletClient } from "wagmi";
@@ -102,7 +103,7 @@ function SettingsBody() {
             </button>
           )}
           <button type="button" className="tj-btn" onClick={() => disconnect()}>
-            Disconnect wallet
+            <LogOut size={15} aria-hidden /> Disconnect wallet
           </button>
           <button type="button" className="tj-btn" onClick={() => void refresh()}>
             Refresh session

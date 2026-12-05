@@ -1,5 +1,6 @@
 "use client";
 
+import { RefreshCw } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { getHistory } from "@/lib/api";
 import { explorerTxUrl } from "@/lib/chain";
@@ -101,7 +102,7 @@ export default function HistoryPage() {
     <div>
       <PageHead
         label="Trade"
-        title="History"
+        title="Done deals"
         lede={
           <>
             Settled deals read from the <span className="tj-mono">Settled</span> event by the
@@ -110,6 +111,7 @@ export default function HistoryPage() {
         }
         actions={
           <button type="button" className="tj-btn" onClick={() => void refetch()} disabled={isFetching}>
+            <RefreshCw size={15} aria-hidden />
             {isFetching ? "Refreshing…" : "Refresh"}
           </button>
         }

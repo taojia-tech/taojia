@@ -1,4 +1,5 @@
 // GET /history: settled deals from the indexer (Plan section 8). Public.
+import { TOKEN_BY_ADDRESS } from "../config";
 import { database } from "../db";
 import { json, route } from "../lib/http";
 import { paginationQuery, parseQuery } from "../lib/validation";
@@ -15,7 +16,8 @@ export const historyRoutes = [
       buyer: row.buyer,
       seller: row.seller,
       token: row.token,
-      ticker: row.ticker,
+      // Rows indexed straight from a Settled event carry no ticker: derive it from the token address.
+      ticker: row.ticker ?? TOKEN_BY_ADDRESS.get(row.token.toLowerCase())?.ticker ?? "",
       rawAmount: row.raw_amount,
       priceUsdg: row.price_usdg,
       usdgAmount: row.usdg_amount,

@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeftRight, BadgeCheck, PenLine, Send } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -32,8 +33,9 @@ import { usePermitState, useTokenState, useUsdgBalance } from "@/lib/hooks";
 import { ageLabel, basisPointDiff, decimalPriceToMicro, formatDate, formatPrice, formatShares, formatUsdg } from "@/lib/format";
 import type { AuthorizationSig, DealPackage, PermitSig, RawDeal, SignDealBody } from "@/lib/types";
 import { RequireAuth } from "@/components/auth";
+import { TokenMark } from "@/components/app/token-mark";
 import { NonAffiliation, TokenDisclosure } from "@/components/compliance";
-import { Badge, EmptyState, KeyValue, Notice, PageHead, Panel, Spinner, Stat, StatGrid } from "@/components/ui";
+import { Badge, DEAL_STEPS, EmptyState, KeyValue, Notice, PageHead, Panel, Spinner, Stat, StatGrid, Steps } from "@/components/ui";
 
 function contractDeal(raw: RawDeal) {
   return {
@@ -319,6 +321,46 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
 
   return (
     <div className="tj-stack">
+      <Steps steps={DEAL_STEPS} current={product.status === "settled" ? 4 : product.status === "ready" ? 3 : 2} />
+
+      {product.status === "settled" && (
+        <div className="tj-success" role="status">
+          <BadgeCheck size={54} aria-hidden />
+          <h2>Settlement confirmed</h2>
+          <p>Both assets moved in one transaction, under the deal you signed.</p>
+          {explorer && (
+            <p>
+              <a href={explorer} target="_blank" rel="noopener noreferrer nofollow">
+                {txHash ?? product.txHash}
+              </a>
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* What changes hands, from your side of the table. */}
+      <div className="tj-swap">
+        <div className="tj-swap-leg">
+          <span>{role === "buyer" ? "You pay" : "Buyer pays"}</span>
+          <strong>
+            <TokenMark ticker="USDG" size={44} />
+            {formatUsdg(check.buyerTotal, 4)} USDG
+          </strong>
+          <small>Includes the buyer fee. {product.deal.buyer}</small>
+        </div>
+        <div className="tj-swap-mid" aria-hidden>
+          <ArrowLeftRight size={22} />
+        </div>
+        <div className="tj-swap-leg" data-side="seller">
+          <span>{role === "seller" ? "You deliver" : "Seller delivers"}</span>
+          <strong>
+            <TokenMark ticker={product.ticker} size={44} />
+            {formatShares(check.baseShares)} {product.ticker}
+          </strong>
+          <small>Receives {formatUsdg(check.sellerProceeds, 4)} USDG after fee. {product.deal.seller}</small>
+        </div>
+      </div>
+
       {/* ---- money guard banner ---- */}
       {activePackage && (!check.ok ? (
         <Notice tone="bad" title="Rejected: numbers do not match or are unsafe">
@@ -401,7 +443,11 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
               <span className="tj-mono" style={{ fontSize: 10.5 }}>{product.deal.seller}</span>
             </KeyValue>
             <KeyValue label="Stock Token">
-              {product.ticker} ·{" "}
+              <span className="tj-inline-token">
+                <TokenMark ticker={product.ticker} size={20} />
+                {product.ticker}
+              </span>{" "}
+              ·{" "}
               <span className="tj-mono" style={{ fontSize: 10 }}>
                 {getToken(product.ticker)?.address ?? product.deal.stockToken}
               </span>
@@ -471,18 +517,8 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
       </Panel>
 
       {/* ---- actions ---- */}
+      {product.status !== "settled" && (
       <Panel title="Signature & settlement">
-        {product.status === "settled" && (
-          <Notice tone="good" title="Settlement confirmed">
-            <p>The on-chain settlement has completed. Both assets moved atomically under the signed deal.</p>
-            {explorer && (
-              <a href={explorer} target="_blank" rel="noopener noreferrer nofollow" style={{ textDecoration: "underline" }}>
-                {txHash ?? product.txHash}
-              </a>
-            )}
-          </Notice>
-        )}
-
         {product.status === "cancelled" && <Notice tone="warn" title="Deal cancelled" />}
 
         {product.status === "expired" && (
@@ -549,6 +585,7 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
                     disabled={signing || busy || !check.ok || !guardOk || !chainOk}
                     onClick={() => void doSign()}
                   >
+                    <PenLine size={18} aria-hidden />
                     {signing || busy ? "Waiting for wallet…" : "Sign deal"}
                   </button>
                 </div>
@@ -575,6 +612,7 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
                     disabled={busy || !chainOk || !guardOk}
                     onClick={() => void doSettle()}
                   >
+                    <Send size={18} aria-hidden />
                     {busy ? "Sending…" : "Send settle()"}
                   </button>
                   {gasEstimate !== null && (
@@ -598,6 +636,7 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
           </div>
         )}
       </Panel>
+      )}
     </div>
   );
 }

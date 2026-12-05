@@ -1,12 +1,13 @@
 "use client";
 
+import { ArrowDownRight, ArrowUpRight, Send } from "lucide-react";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useChainId } from "wagmi";
 import { parseUnits } from "viem";
-import { createMandate } from "@/lib/api";
+import { createMandate, getTokens } from "@/lib/api";
 import { CHAIN_ID, STOCK_TOKENS, getToken } from "@/lib/chain";
 import { useTokenState } from "@/lib/hooks";
 import { formatPrice, formatShares } from "@/lib/format";
@@ -14,6 +15,7 @@ import type { CreateMandateInput, Side } from "@/lib/types";
 import { useAuth, RequireAuth } from "@/components/auth";
 import { Badge, Field, Notice, PageHead, Panel, Spinner } from "@/components/ui";
 import { TokenMark } from "@/components/app/token-mark";
+import { Envelope } from "@/components/app/parley";
 
 const WAD = 10n ** 18n;
 
@@ -47,6 +49,8 @@ function MandateForm() {
   const [style, setStyle] = useState("");
 
   const tokenState = useTokenState(ticker);
+  const market = useQuery({ queryKey: ["tokens"], queryFn: getTokens, refetchInterval: 60_000 });
+  const reference = Number(market.data?.tokens.find((t) => t.ticker === ticker)?.priceUsdg ?? 0) || null;
   const token = getToken(ticker);
   const isAnt = ticker === "ANT";
   const premium = session?.tier === "premium";
@@ -127,22 +131,27 @@ function MandateForm() {
         <Panel title="Mandate detail" subtitle="Asset, direction, size, limits">
           <div className="tj-sheetform">
             <Field label="Ticker" htmlFor="ticker" required>
-              <select
-                id="ticker"
-                className="tj-select"
-                value={ticker}
-                onChange={(e) => setTicker(e.target.value)}
-              >
+              <div className="tj-tickers">
+                {STOCK_TOKENS.map((t) => (
+                  <button
+                    key={t.address}
+                    type="button"
+                    className="tj-ticker"
+                    aria-pressed={ticker === t.ticker}
+                    onClick={() => setTicker(t.ticker)}
+                  >
+                    <TokenMark ticker={t.ticker} size={32} />
+                    {t.ticker}
+                  </button>
+                ))}
+              </div>
+              <select id="ticker" className="sr-only" value={ticker} onChange={(e) => setTicker(e.target.value)}>
                 {STOCK_TOKENS.map((t) => (
                   <option key={t.address} value={t.ticker}>
                     {t.ticker}
                   </option>
                 ))}
               </select>
-              <div className="tj-selected-asset" aria-live="polite">
-                <TokenMark ticker={ticker} size={34} />
-                <span><small>Selected asset</small><strong>{ticker}</strong></span>
-              </div>
             </Field>
 
             <Field label="Direction" required>
@@ -156,6 +165,7 @@ function MandateForm() {
                       checked={side === s}
                       onChange={() => setSide(s)}
                     />
+                    {s === "buyer" ? <ArrowUpRight size={20} aria-hidden /> : <ArrowDownRight size={20} aria-hidden />}
                     {s === "buyer" ? "Buy" : "Sell"}
                   </label>
                 ))}
@@ -185,7 +195,26 @@ function MandateForm() {
             <Field
               label="Target price (USDG / share)"
               htmlFor="target"
-              hint={targetMicro !== null ? `= ${formatPrice(targetMicro)} USDG` : "The price you want."}
+              hint={
+                reference ? (
+                  <>
+                    Market {reference.toFixed(2)}.{" "}
+                    <button
+                      type="button"
+                      className="tj-btn tj-btn--bare"
+                      style={{ minHeight: 0, padding: "0 4px", fontSize: 12, textDecoration: "underline" }}
+                      onClick={() => {
+                        setTargetPrice(reference.toFixed(2));
+                        setReserve((reference * (side === "buyer" ? 1.005 : 0.995)).toFixed(2));
+                      }}
+                    >
+                      Fill from market
+                    </button>
+                  </>
+                ) : (
+                  "The price you want."
+                )
+              }
               required
             >
               <input
@@ -312,13 +341,23 @@ function MandateForm() {
         )}
       </div>
 
-      <aside style={{ display: "grid", gap: "1rem", alignContent: "start" }}>
+      <aside className="tj-aside">
+        <Envelope
+          ticker={ticker}
+          side={side}
+          reference={reference}
+          target={targetMicro !== null ? Number(targetMicro) / 1e6 : null}
+          reserve={reserveMicro !== null ? Number(reserveMicro) / 1e6 : null}
+        />
         <Panel title="Summary">
           <dl style={{ margin: 0 }}>
             <div className="tj-kv">
               <dt>Token</dt>
               <dd>
-                {ticker}{" "}
+                <span className="tj-inline-token">
+                  <TokenMark ticker={ticker} size={20} />
+                  {ticker}
+                </span>{" "}
                 {token && (
                   <span style={{ color: "var(--ink-40)" }}>
                     · {token.priceSource === "chainlink" ? "Chainlink" : "API"}
@@ -368,6 +407,7 @@ function MandateForm() {
             style={{ marginTop: "0.8rem" }}
             disabled={Boolean(validationError) || create.isPending}
           >
+            <Send size={16} aria-hidden />
             {create.isPending ? "Submitting…" : "Submit mandate"}
           </button>
           {create.error && (
@@ -390,7 +430,7 @@ export default function NewMandatePage() {
     <div>
       <PageHead
         label="Trade"
-        title="New mandate"
+        title="Set your price"
         lede="Set the asset, direction, size, target, secret reserve, expiry, and minimum fill. Two agents then negotiate within a bounded number of rounds, and you approve the outcome before anything settles."
       />
 

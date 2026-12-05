@@ -143,3 +143,11 @@ Masih terbuka: 3 record deal lama (2 Des) tetap `awaiting_settlement` karena `de
 | Preflight | menolak Safe tanpa code dan deployer tanpa saldo | idem |
 | Build web + dry-run Worker/web mainnet | lolos; bundle tanpa alamat mock testnet | `deploy-web.mjs --profile mainnet --build-only` |
 | Tes | protocol/engine/script 21, contracts 64 (+1 fork, dilewati tanpa RPC), worker 92, web 5 | `pnpm run check:all` |
+
+## 20. E2E testnet setelah deploy `8b769a0` (5 Des 2026, koneksi dari NL)
+| Alur | Hasil | Bukti |
+|---|---|---|
+| API: house jual ke tester (AAPL) | tx `0xdd4d224c265086f5f47836d6ea47bf4fedc80a1b8e0d01d43059ec7b49f08a25`, gas 197558, saldo tepat, terindeks | `evidence/e2e/house-solo-46630.json` |
+| API: house beli dari tester (NVDA) | tx `0xc30a1f121ed7dc0ee5c62044d76db28051b4139e335cc5bfedf29e459d9603db`, gas 214658, saldo tepat, terindeks | idem |
+| Browser dengan wallet suntikan | 7/7 langkah sampai `settle()` terindeks | `evidence/e2e/browser-solo.json` + screenshot |
+| CI | verify + migrasi D1 + deploy + smoke hijau | run 47469560142 |

@@ -1,13 +1,12 @@
 /* ============================================================================
-   Taojia app - "the desk".
-   Not a dashboard shell. A printed dealing desk: an edge spine, a floor rail,
-   and full-bleed plates laid out like a broker's blotter.
+   Taojia app - "the parley".
+   Flat paper, solid ink, two sides of a haggle: cobalt is the buyer, red is the
+   seller. No gradients, no decorative dots; logos and icons carry meaning.
    Scoped to .tj-app so the immersive landing keeps its own world.
    ========================================================================== */
 
 @font-face {
   font-family: "Druk";
-  font-style: normal;
   font-weight: 400;
   font-display: swap;
   src: url("/landing/fonts/DrukMedium.otf") format("opentype");
@@ -15,7 +14,6 @@
 
 @font-face {
   font-family: "TjMono";
-  font-style: normal;
   font-weight: 400;
   font-display: swap;
   src: url("/landing/fonts/IBMPlexMono-Medium.ttf") format("truetype");
@@ -23,33 +21,53 @@
 
 .tj-app,
 .tj-portal {
-  --paper: #ecebe6;
-  --paper-deep: #e3e2db;
-  --paper-raise: #f5f4f0;
-  --ink: #0a0a0a;
-  --ink-70: rgba(10, 10, 10, 0.72);
-  --ink-55: rgba(10, 10, 10, 0.55);
-  --ink-40: rgba(10, 10, 10, 0.4);
-  --ink-25: rgba(10, 10, 10, 0.22);
-  --ink-12: rgba(10, 10, 10, 0.1);
-  --rule: rgba(10, 10, 10, 0.13);
-  --rule-mid: rgba(10, 10, 10, 0.3);
-  --up: #0d6b3f;
-  --down: #a0192c;
-  --warn: #7a4f00;
-  --ease: cubic-bezier(0.51, 0, 0.08, 1);
-  --fast: 0.26s;
-  --spine: 46px;
-  --rail: 54px;
+  --ink: #0a0b16;
+  --ink-70: #3a3d55;
+  --ink-55: #565a75;
+  --ink-40: #6f7392;
+  --ink-25: rgba(10, 11, 22, 0.2);
+  --ink-12: rgba(10, 11, 22, 0.09);
+  --rule: rgba(10, 11, 22, 0.09);
+  --rule-mid: rgba(10, 11, 22, 0.16);
+
+  --sky-top: #eef0f4;
+  --line: #d5d9e3;
+  --paper: #eef0f4;
+  --paper-deep: #e4e7ee;
+  --paper-raise: #ffffff;
+  --glass: #ffffff;
+
+  --buy: #1c4bff;
+  --buy-soft: #e8edff;
+  --sell: #e8273f;
+  --sell-soft: #fdeaec;
+  --deal: #1c4bff;
+  --jelly: #1c4bff;
+  --jelly-soft: #e8edff;
+
+  --up: #087a4c;
+  --down: #c01c41;
+  --warn: #8a5300;
+
+  --r-lg: 14px;
+  --r-md: 10px;
+  --r-sm: 8px;
+  --shadow: none;
+  --ease: cubic-bezier(0.2, 0.8, 0.15, 1);
+  --fast: 0.22s;
+  --spine: 52px;
+  --rail: 62px;
+  --mast: 64px;
 }
 
 .tj-app {
   position: relative;
+  isolation: isolate;
   min-height: 100dvh;
-  background: var(--paper);
   color: var(--ink);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial,
-    sans-serif;
+  background: var(--paper);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
   font-size: 15px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
@@ -57,19 +75,21 @@
 
 .tj-app *,
 .tj-app *::before,
-.tj-app *::after {
+.tj-app *::after,
+.tj-portal * {
   box-sizing: border-box;
 }
 
 .tj-app ::selection,
 .tj-portal ::selection {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--jelly);
+  color: #fff;
 }
 
-.tj-app :focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
+.tj-app :focus-visible,
+.tj-portal :focus-visible {
+  outline: 3px solid var(--deal);
+  outline-offset: 2px;
 }
 
 /* ------------------------------------------------------------------ type */
@@ -78,29 +98,27 @@
   font-family: "Druk", "Arial Narrow", Impact, sans-serif;
   font-weight: 400;
   text-transform: uppercase;
-  letter-spacing: 0.004em;
-  line-height: 0.86;
+  letter-spacing: 0.005em;
+  line-height: 0.9;
+}
+
+.tj-mono,
+.tj-num {
+  font-family: "TjMono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
 }
 
 .tj-mono {
-  font-family: "TjMono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-variant-ligatures: none;
-  font-size: 0.84em;
-  letter-spacing: 0.01em;
+  font-size: 0.9em;
 }
 
 .tj-kicker {
-  font-family: "TjMono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 9px;
-  font-weight: 400;
-  letter-spacing: 0.2em;
+  font-family: "TjMono", ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-40);
-}
-
-.tj-num {
-  font-family: "TjMono", monospace;
-  font-variant-numeric: tabular-nums;
 }
 
 /* ------------------------------------------------------------ edge spine */
@@ -114,9 +132,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  border-right: 1px solid var(--rule-mid);
-  background: var(--paper);
-  padding: 10px 0 calc(var(--rail) + 14px);
+  background: var(--ink);
+  padding: 12px 0 calc(var(--rail) + 14px);
+  color: #fff;
 }
 
 @media (min-width: 900px) {
@@ -128,56 +146,57 @@
 .tj-spine-mark {
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
-  border: 1px solid var(--ink);
-  font-family: "Druk", Impact, sans-serif;
-  font-size: 13px;
-  line-height: 1;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #fff;
   color: var(--ink);
+  font-family: "Druk", Impact, sans-serif;
+  font-size: 18px;
+  line-height: 1;
   text-decoration: none;
 }
 
 .tj-spine-mark:hover {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--jelly);
+  color: #fff;
 }
 
 .tj-spine-word {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   font-family: "TjMono", monospace;
-  font-size: 8.5px;
-  letter-spacing: 0.34em;
+  font-size: 9.5px;
+  letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: var(--ink-40);
+  color: #8f93b8;
   white-space: nowrap;
 }
 
 .tj-spine-nav {
   display: grid;
-  gap: 2px;
+  gap: 5px;
   justify-items: center;
 }
 
 .tj-spine-link {
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
-  color: var(--ink-40);
-  text-decoration: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: #b9bcd8;
   transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
 }
 
 .tj-spine-link:hover {
-  background: var(--ink);
-  color: var(--paper);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
 }
 
 .tj-spine-link[aria-current="page"] {
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--ink);
+  background: var(--deal);
+  color: #fff;
 }
 
 /* -------------------------------------------------------------- the page */
@@ -186,7 +205,7 @@
   display: flex;
   min-height: 100dvh;
   flex-direction: column;
-  padding-bottom: calc(var(--rail) + 8px);
+  padding-bottom: var(--rail);
 }
 
 @media (min-width: 900px) {
@@ -199,8 +218,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: 0 clamp(14px, 3vw, 44px) calc(var(--rail) + 24px);
-  animation: tj-sheet-in 0.42s var(--ease) both;
+  padding: 0 clamp(14px, 3vw, 44px) 28px;
 }
 
 .tj-sheet main {
@@ -208,24 +226,6 @@
   min-width: 0;
 }
 
-.tj-foot {
-  margin-top: 40px;
-  border-top: 1px solid var(--ink);
-  padding: 18px 0 26px;
-}
-
-@keyframes tj-sheet-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 10px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* Masthead: floats on the paper, no bar, no border. */
 .tj-masthead {
   position: sticky;
   top: 0;
@@ -234,67 +234,50 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 0 12px;
-  background: linear-gradient(to bottom, var(--paper) 62%, transparent);
+  /* Bleed to the sheet edges. */
+  margin: 0 calc(-1 * clamp(14px, 3vw, 44px));
+  height: var(--mast);
+  padding: 0 clamp(14px, 3vw, 44px);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
 }
 
 .tj-mast-brand {
   display: flex;
-  align-items: baseline;
-  gap: 9px;
-  text-decoration: none;
-  color: var(--ink);
+  align-items: center;
+  gap: 10px;
   min-width: 0;
-}
-
-.tj-mast-word {
-  font-family: "Druk", Impact, sans-serif;
-  font-size: 21px;
-  line-height: 1;
-  letter-spacing: 0.01em;
-  text-transform: lowercase;
+  color: var(--ink);
+  text-decoration: none;
 }
 
 .tj-brand-mark {
   display: block;
   flex: 0 0 auto;
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--ink);
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+
+.tj-mast-word {
+  font-family: "Druk", Impact, sans-serif;
+  font-size: 26px;
+  line-height: 1;
+  text-transform: uppercase;
 }
 
 .tj-mast-sub {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  font-family: "TjMono", monospace;
-  font-size: 8px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--ink-40);
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-55);
   white-space: nowrap;
 }
 
-.tj-mast-sub i {
-  display: block;
-  width: 14px;
-  height: 1px;
-  background: var(--ink-25);
-}
-
-.tj-skel {
-  background: var(--ink-12);
-  animation: tj-skel-pulse 1.3s ease-in-out infinite;
-}
-
-@keyframes tj-skel-pulse {
-  0%,
-  100% {
-    opacity: 0.55;
-  }
-  50% {
-    opacity: 1;
-  }
+.tj-mast-sub svg {
+  flex: 0 0 auto;
 }
 
 /* The rail owns the wallet control; hide the duplicate on wide screens. */
@@ -310,52 +293,118 @@
   }
 }
 
+/* Entrance moves but never hides content: a throttled tab must not show a blank page. */
+.tj-enter > div > * {
+  animation: tj-rise 0.6s var(--ease) both;
+}
+
+@keyframes tj-rise {
+  from {
+    translate: 0 22px;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+.tj-stack {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.tj-stack > *,
+.tj-grid-2 > * {
+  min-width: 0;
+}
+
+.tj-grid-2 {
+  display: grid;
+  gap: 18px;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .tj-grid-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.tj-split {
+  display: grid;
+  gap: 18px;
+  align-items: start;
+}
+
+@media (min-width: 1040px) {
+  .tj-split {
+    grid-template-columns: minmax(0, 1fr) 400px;
+  }
+}
+
+.tj-neg-split {
+  display: grid;
+  gap: 22px;
+  align-items: start;
+}
+
+@media (min-width: 1000px) {
+  .tj-neg-split {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+
+.tj-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+
+.tj-divider {
+  height: 1px;
+  border: 0;
+  background: var(--rule);
+  margin: 1.5rem 0;
+}
+
 /* --------------------------------------------------------------- headline */
 
 .tj-head {
   position: relative;
-  padding: 18px 0 26px;
-  border-bottom: 1px solid var(--ink);
+  padding: clamp(30px, 5vw, 58px) 0 4px;
 }
 
 .tj-head-kicker {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 10px;
-}
-
-.tj-head-kicker span {
-  font-family: "TjMono", monospace;
-  font-size: 10px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--ink-40);
-}
-
-.tj-head-kicker i {
-  display: block;
-  width: 22px;
-  height: 1px;
-  background: var(--ink-25);
+  margin: 0 0 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  background: #fff;
+  padding: 5px 11px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--ink);
 }
 
 .tj-page-title {
-  position: relative;
   margin: 0;
+  max-width: 14ch;
   font-family: "Druk", Impact, sans-serif;
-  font-size: clamp(2.5rem, 1.7rem + 3.3vw, 4.1rem);
-  line-height: 0.92;
+  font-weight: 400;
+  font-size: clamp(3.6rem, 1.6rem + 8vw, 8rem);
+  line-height: 0.88;
   text-transform: uppercase;
-  letter-spacing: -0.004em;
+  text-wrap: balance;
 }
 
 .tj-page-lede {
-  position: relative;
-  max-width: 44rem;
-  margin: 0.9rem 0 0;
-  font-size: 0.95rem;
-  line-height: 1.65;
+  max-width: 40rem;
+  margin: 1rem 0 0;
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.14rem);
+  line-height: 1.6;
   color: var(--ink-70);
 }
 
@@ -363,117 +412,135 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-top: 1.1rem;
+  gap: 10px;
+  margin-top: 1.4rem;
 }
 
-/* ------------------------------------------------------------------ plate */
+.tj-head-actions > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 
-.tj-panel {
-  border: 1px solid var(--rule-mid);
-  background: var(--paper-raise);
-  padding: 0;
+/* Section headings that sit on the sky, outside any panel. */
+.tj-stack > section:not(.tj-panel) > .tj-panel-head {
+  padding: 8px 4px 12px;
+}
+
+.tj-stat .tj-chip {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------------ panel */
+
+.tj-panel,
+.tj-plate {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--glass);
 }
 
 .tj-panel-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 6px;
-  padding: 14px 16px 12px;
-  border-bottom: 1px solid var(--rule);
+  gap: 8px;
+  padding: 20px 22px 0;
 }
 
 .tj-panel-title {
   margin: 0;
-  font-family: "TjMono", monospace;
-  font-size: 10px;
+  font-family: "Druk", Impact, sans-serif;
   font-weight: 400;
-  letter-spacing: 0.22em;
+  font-size: 26px;
+  line-height: 1;
   text-transform: uppercase;
-  color: var(--ink);
 }
 
 .tj-panel-sub {
-  margin: 2px 0 0;
-  font-size: 12px;
-  color: var(--ink-40);
+  margin: 5px 0 0;
+  font-size: 13px;
+  color: var(--ink-55);
 }
 
 .tj-panel-body {
-  padding: 15px 16px 17px;
+  padding: 16px 22px 22px;
 }
 
-.tj-plate {
-  border-top: 1px solid var(--ink);
+.tj-auth-panel {
+  max-width: 760px;
+  border: 2px solid var(--ink);
 }
 
-.tj-plate + .tj-plate {
-  margin-top: 26px;
-}
-
-/* ------------------------------------------------------------------- stats */
+/* ------------------------------------------------------------------ stats */
 
 .tj-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  border-top: 1px solid var(--ink);
-  border-bottom: 1px solid var(--rule-mid);
+  gap: 10px;
 }
 
 .tj-stat {
-  position: relative;
-  padding: 16px 16px 16px 14px;
-  border-right: 1px solid var(--rule);
-  transition: background var(--fast) var(--ease);
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--glass);
+  padding: 15px 17px 16px;
 }
 
-.tj-stat:last-child {
-  border-right: 0;
-}
-
-.tj-stat:hover {
+.tj-stat:first-child {
   background: var(--ink);
-  color: var(--paper);
+  border-color: var(--ink);
+  color: #fff;
 }
 
-.tj-stat:hover .tj-stat-label,
-.tj-stat:hover .tj-stat-hint {
-  color: rgba(255, 255, 255, 0.6);
+.tj-stat:first-child .tj-stat-label,
+.tj-stat:first-child .tj-stat-hint {
+  color: #b9bcd8;
+}
+
+.tj-stat:first-child .tj-chip {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 12px;
 }
 
 .tj-stat-label {
-  font-family: "TjMono", monospace;
-  font-size: 9.5px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ink-40);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-55);
 }
 
 .tj-stat-value {
-  margin-top: 4px;
+  margin-top: 7px;
   font-family: "Druk", Impact, sans-serif;
-  font-size: clamp(1.5rem, 1rem + 1.4vw, 2.1rem);
-  line-height: 0.92;
+  font-size: clamp(2rem, 1.3rem + 1.8vw, 2.9rem);
+  line-height: 0.95;
   text-transform: uppercase;
-  letter-spacing: 0.004em;
+  overflow-wrap: anywhere;
 }
 
 .tj-stat-hint {
-  margin-top: 3px;
-  font-family: "TjMono", monospace;
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  color: var(--ink-40);
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--ink-55);
 }
 
-/* -------------------------------------------------------------- ledger table */
+/* ----------------------------------------------------------------- tables */
+
+.tj-scroll {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 
 .tj-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 
 .tj-table caption {
@@ -486,137 +553,161 @@
 }
 
 .tj-table thead th {
-  border-bottom: 1px solid var(--ink);
-  padding: 6px 10px 6px 0;
+  padding: 8px 14px;
   text-align: left;
-  font-family: "TjMono", monospace;
-  font-size: 8px;
-  font-weight: 400;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: 11.5px;
+  font-weight: 600;
   color: var(--ink-40);
   white-space: nowrap;
 }
 
+.tj-table thead th:first-child,
+.tj-table tbody td:first-child,
+.tj-table tbody th:first-child {
+  padding-left: 22px;
+}
+
 .tj-table tbody td,
 .tj-table tbody th {
-  border-bottom: 1px solid var(--rule);
-  padding: 10px 10px 10px 0;
+  border-top: 1px solid var(--rule);
+  padding: 13px 14px;
   text-align: left;
-  vertical-align: baseline;
+  vertical-align: middle;
 }
 
 .tj-table tbody tr {
-  transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+  transition: background var(--fast) var(--ease);
 }
 
 .tj-table tbody tr:hover {
-  background: var(--ink);
-  color: var(--paper);
+  background: rgba(255, 255, 255, 0.75);
 }
 
-.tj-table tbody tr:hover .tj-mono,
-.tj-table tbody tr:hover .tj-kicker,
-.tj-table tbody tr:hover a {
-  color: rgba(255, 255, 255, 0.72);
+.tj-history-asset,
+.tj-inventory-token {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.tj-table tbody tr:hover .tj-druk {
-  color: var(--paper);
-}
-
-.tj-table tbody tr:last-child td,
-.tj-table tbody tr:last-child th {
-  border-bottom: 1px solid var(--ink);
-}
-
-.tj-scroll {
-  min-width: 0;
-  max-width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-/* ------------------------------------------------------------------- chips */
+/* ------------------------------------------------------------------ chips */
 
 .tj-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  border: 1px solid var(--rule-mid);
-  padding: 1px 5px;
+  gap: 6px;
+  border-radius: 8px;
+  background: var(--ink-12);
+  padding: 3px 10px;
   font-family: "TjMono", monospace;
-  font-size: 8px;
-  letter-spacing: 0.16em;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--ink-70);
 }
 
 .tj-chip[data-tone="solid"] {
-  border-color: var(--ink);
   background: var(--ink);
-  color: var(--paper);
+  color: #fff;
 }
 
 .tj-chip[data-tone="good"] {
-  border-color: var(--up);
+  background: #d4f6e6;
   color: var(--up);
 }
 
 .tj-chip[data-tone="bad"] {
-  border-color: var(--down);
+  background: var(--sell-soft);
   color: var(--down);
 }
 
 .tj-chip[data-tone="warn"] {
-  border-color: var(--warn);
+  background: #ffedc7;
   color: var(--warn);
 }
 
-/* ----------------------------------------------------------------- buttons */
+.tj-title-icon {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.tj-panel-head > .tj-panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tj-stat-label,
+.tj-kv dt,
+.tj-label,
+.tj-chip,
+.tj-notice-title,
+.tj-turn-meta .tj-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tj-notice-title svg {
+  flex: 0 0 auto;
+}
+
+.tj-live {
+  color: #17c477;
+}
+
+/* ---------------------------------------------------------------- buttons */
 
 .tj-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  border: 1px solid var(--ink);
+  gap: 8px;
+  min-height: 40px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
   background: transparent;
-  padding: 7px 12px;
-  font-family: "TjMono", monospace;
-  font-size: 9px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  padding: 9px 18px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
   color: var(--ink);
   text-decoration: none;
   cursor: pointer;
-  transition: background var(--fast) var(--ease), color var(--fast) var(--ease),
-    border-color var(--fast) var(--ease), transform 0.12s ease;
+  transition: translate var(--fast) var(--ease), background var(--fast) var(--ease),
+    color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
 }
 
 .tj-btn:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--paper);
+  translate: 0 -2px;
+  background: #fff;
 }
 
 .tj-btn:active:not(:disabled) {
-  transform: translateY(1px);
+  translate: 0 0;
 }
 
 .tj-btn:disabled {
-  opacity: 0.32;
+  opacity: 0.38;
   cursor: not-allowed;
 }
 
 .tj-btn--solid {
   background: var(--ink);
-  color: var(--paper);
+  color: #fff;
 }
 
 .tj-btn--solid:hover:not(:disabled) {
-  background: transparent;
-  color: var(--ink);
+  background: var(--deal);
+  border-color: var(--deal);
 }
 
 .tj-btn--danger {
@@ -626,7 +717,7 @@
 
 .tj-btn--danger:hover:not(:disabled) {
   background: var(--down);
-  color: var(--paper);
+  color: #fff;
 }
 
 .tj-btn--block {
@@ -634,51 +725,51 @@
 }
 
 .tj-btn--lg {
-  padding: 10px 16px;
-  font-size: 9.5px;
+  min-height: 52px;
+  padding: 13px 28px;
+  font-size: 15px;
 }
 
 .tj-btn--bare {
   border-color: transparent;
-  padding: 4px 0;
+  padding-inline: 8px;
 }
 
-.tj-btn--bare:hover:not(:disabled) {
-  background: transparent;
+.tj-iconbtn {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink-12);
   color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
-/* ------------------------------------------------------------ term sheet */
+.tj-iconbtn:hover {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* ------------------------------------------------------------------- form */
 
 .tj-sheetform {
   display: grid;
-  gap: 0;
+  gap: 16px;
 }
 
 .tj-line {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 2px;
-  padding: 9px 0;
-  border-bottom: 1px dotted var(--rule-mid);
-}
-
-@media (min-width: 560px) {
-  .tj-line {
-    grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
-    align-items: center;
-    gap: 14px;
-  }
+  gap: 7px;
 }
 
 .tj-label {
-  font-family: "TjMono", monospace;
-  font-size: 8.5px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ink-55);
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink);
 }
 
 .tj-label .req {
@@ -688,492 +779,1261 @@
 .tj-input,
 .tj-select {
   width: 100%;
-  border: 0;
-  border-bottom: 1px solid var(--ink-25);
-  background: transparent;
-  padding: 4px 0;
+  min-height: 50px;
+  border: 1.5px solid var(--rule-mid);
+  border-radius: var(--r-sm);
+  background: #fff;
+  padding: 11px 14px;
   font-family: "TjMono", ui-monospace, monospace;
-  font-size: 12.5px;
+  font-size: 16px;
   color: var(--ink);
-  transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease);
+  transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
 }
 
 .tj-input:hover,
 .tj-select:hover {
-  border-bottom-color: var(--ink);
+  border-color: var(--ink-40);
 }
 
 .tj-input:focus,
 .tj-select:focus {
   outline: none;
-  border-bottom-color: var(--ink);
-  background: rgba(255, 255, 255, 0.5);
+  border-color: var(--deal);
+  box-shadow: 0 0 0 4px rgba(28, 75, 255, 0.2);
 }
 
 .tj-input::placeholder {
-  color: var(--ink-25);
+  color: #a9adc6;
 }
 
 .tj-input:disabled,
 .tj-select:disabled {
-  opacity: 0.45;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
 .tj-select {
   appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%),
-    linear-gradient(135deg, var(--ink) 50%, transparent 50%);
-  background-position: calc(100% - 8px) 52%, calc(100% - 3px) 52%;
-  background-size: 5px 5px, 5px 5px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%230a0b16' stroke-width='2'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-position: calc(100% - 12px) 50%;
+  background-size: 16px 16px;
   background-repeat: no-repeat;
-  padding-right: 16px;
+  padding-right: 36px;
 }
 
 .tj-hint {
-  font-size: 10.5px;
-  color: var(--ink-40);
+  font-size: 12px;
+  color: var(--ink-55);
 }
 
 .tj-radio-row {
-  display: flex;
-  border: 1px solid var(--ink-25);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 5px;
+  border-radius: 8px;
+  background: var(--ink-12);
+  padding: 5px;
 }
 
 .tj-radio {
-  flex: 1;
-  padding: 6px 8px;
+  border-radius: 8px;
+  padding: 12px;
   text-align: center;
-  font-family: "TjMono", monospace;
-  font-size: 9px;
-  letter-spacing: 0.16em;
+  font-family: "Druk", Impact, sans-serif;
+  font-size: 22px;
+  line-height: 1;
   text-transform: uppercase;
-  background: transparent;
-  color: var(--ink-40);
+  color: var(--ink-55);
   cursor: pointer;
   transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
 }
 
-.tj-radio + .tj-radio {
-  border-left: 1px solid var(--ink-25);
-}
-
-.tj-radio:hover {
-  color: var(--ink);
+.tj-radio:focus-within {
+  outline: 3px solid var(--deal);
 }
 
 .tj-radio[data-on="true"] {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--buy);
+  color: #fff;
 }
 
-/* ----------------------------------------------------------------- notices */
+.tj-radio + .tj-radio[data-on="true"] {
+  background: var(--sell);
+}
+
+/* Ticker picker: a wall of marks; the native select stays for assistive tech. */
+.tj-tickers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px;
+}
+
+.tj-ticker {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  border: 1.5px solid var(--rule);
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.75);
+  padding: 11px 4px 9px;
+  font-family: "TjMono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  cursor: pointer;
+  transition: translate var(--fast) var(--ease), border-color var(--fast) var(--ease),
+    background var(--fast) var(--ease);
+}
+
+.tj-ticker:hover {
+  translate: 0 -3px;
+  border-color: var(--ink-40);
+}
+
+.tj-ticker[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.tj-selected-asset {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tj-selected-asset > span:last-child {
+  display: grid;
+}
+
+.tj-selected-asset small {
+  font-size: 11.5px;
+  color: var(--ink-55);
+}
+
+.tj-selected-asset strong {
+  font-family: "Druk", Impact, sans-serif;
+  font-weight: 400;
+  font-size: 22px;
+}
+
+.tj-aside {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+@media (min-width: 1040px) {
+  .tj-aside {
+    position: sticky;
+    top: 96px;
+  }
+}
+
+/* ---------------------------------------------------------------- notices */
 
 .tj-notice {
-  border: 0;
-  border-left: 2px solid var(--ink);
-  padding: 8px 0 8px 12px;
-  font-size: 12px;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--ink);
+  background: #fff;
+  padding: 13px 17px 14px;
+  font-size: 13.5px;
   line-height: 1.55;
 }
 
 .tj-notice[data-tone="good"] {
-  border-left-color: var(--up);
+  background: #e2f9ee;
+  border-color: #17c477;
 }
 
 .tj-notice[data-tone="warn"] {
-  border-left-color: var(--warn);
+  background: #fff3d8;
+  border-color: #f0a81c;
 }
 
 .tj-notice[data-tone="bad"] {
-  border-left-color: var(--down);
+  background: var(--sell-soft);
+  border-color: var(--sell);
 }
 
 .tj-notice-title {
-  margin: 0 0 3px;
-  font-family: "TjMono", monospace;
-  font-size: 8.5px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  margin: 0;
+  font-weight: 700;
 }
 
 .tj-notice p {
   margin: 3px 0 0;
 }
 
+.tj-notice p.tj-notice-title {
+  margin: 0;
+}
+
 .tj-notice ul {
-  margin: 4px 0 0;
+  margin: 5px 0 0;
   padding-left: 1.1rem;
 }
 
-/* ----------------------------------------------------------------- key/value */
+.tj-notice a {
+  font-weight: 650;
+}
+
+/* -------------------------------------------------------------- key/value */
 
 .tj-kv {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  padding: 5px 0;
-  border-bottom: 1px dotted var(--rule-mid);
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.tj-kv:last-child {
+  border-bottom: 0;
 }
 
 .tj-kv dt {
   flex-shrink: 0;
-  font-family: "TjMono", monospace;
-  font-size: 8px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ink-40);
-}
-
-/* dotted leader between label and value */
-.tj-kv::after {
-  content: "";
-  order: 1;
-  flex: 1;
-  min-width: 12px;
-  border-bottom: 1px dotted var(--ink-25);
-  transform: translateY(-3px);
+  font-size: 13px;
+  color: var(--ink-55);
 }
 
 .tj-kv dd {
-  order: 2;
   margin: 0;
+  min-width: 0;
   text-align: right;
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 13.5px;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
-/* ------------------------------------------------------------ blotter rows */
+/* ---------------------------------------------------------------- blotter */
 
 .tj-blotter {
-  border-top: 1px solid var(--ink);
+  display: grid;
+  gap: 10px;
 }
 
 .tj-row-item {
-  border-bottom: 1px solid var(--rule);
-  transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--glass);
+  transition: translate var(--fast) var(--ease), background var(--fast) var(--ease);
 }
 
-.tj-row-item:hover,
+.tj-row-item:hover {
+  translate: 0 -2px;
+  background: #fff;
+}
+
 .tj-row-item[data-open="true"] {
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.tj-row-item:hover .tj-mono,
-.tj-row-item[data-open="true"] .tj-mono,
-.tj-row-item:hover .tj-kicker,
-.tj-row-item[data-open="true"] .tj-kicker {
-  color: rgba(255, 255, 255, 0.65);
-}
-
-.tj-row-item:hover .tj-druk,
-.tj-row-item[data-open="true"] .tj-druk {
-  color: var(--paper);
-}
-
-.tj-row-item:hover .tj-chip,
-.tj-row-item[data-open="true"] .tj-chip {
-  border-color: rgba(255, 255, 255, 0.4);
-  color: var(--paper);
-}
-
-.tj-row-item:hover .tj-chip[data-tone="solid"],
-.tj-row-item[data-open="true"] .tj-chip[data-tone="solid"] {
-  background: var(--paper);
-  border-color: var(--paper);
-  color: var(--ink);
+  background: #fff;
+  border-color: var(--ink);
 }
 
 .tj-row-btn {
   display: grid;
   width: 100%;
-  grid-template-columns: 54px minmax(0, 1fr) auto;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   border: 0;
   background: transparent;
-  padding: 13px 2px;
+  padding: 15px 18px;
   text-align: left;
   color: inherit;
   font: inherit;
   cursor: pointer;
 }
 
-@media (max-width: 620px) {
-  .tj-row-btn {
-    grid-template-columns: 40px minmax(0, 1fr);
-  }
-}
-
 .tj-row-idx {
   font-family: "TjMono", monospace;
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  font-size: 11px;
   color: var(--ink-40);
 }
 
 .tj-row-main {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.tj-row-copy {
+  display: grid;
+  gap: 4px;
   min-width: 0;
 }
 
 .tj-row-side {
   display: flex;
   align-items: center;
-  gap: 8px;
-  justify-self: end;
-}
-
-@media (max-width: 620px) {
-  .tj-row-side {
-    grid-column: 1 / -1;
-    justify-self: start;
-    padding-left: 52px;
-  }
+  gap: 10px;
 }
 
 .tj-row-detail {
   display: grid;
-  gap: 10px;
-  padding: 0 2px 16px 66px;
-  animation: tj-detail-in 0.24s var(--ease) both;
+  gap: 12px;
+  padding: 0 18px 18px;
 }
 
 @media (max-width: 620px) {
-  .tj-row-detail {
-    padding-left: 2px;
+  .tj-row-btn {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tj-row-idx {
+    display: none;
   }
 }
 
-@keyframes tj-detail-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, -4px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* --------------------------------------------------------------- transcript */
+/* ------------------------------------------------------------- transcript */
 
 .tj-turn {
-  border-left: 2px solid var(--rule-mid);
-  padding: 6px 0 6px 12px;
-}
-
-.tj-turn[data-side="buyer"] {
-  border-left-color: var(--ink);
+  width: min(86%, 520px);
+  justify-self: start;
+  border-radius: 6px 20px 20px 20px;
+  background: var(--buy-soft);
+  padding: 11px 15px 12px;
+  box-shadow: inset 0 0 0 1px rgba(28, 75, 255, 0.14);
+  animation: tj-rise 0.45s var(--ease) both;
 }
 
 .tj-turn[data-side="seller"] {
-  border-left-color: var(--ink-40);
+  justify-self: end;
+  border-radius: 20px 6px 20px 20px;
+  background: var(--sell-soft);
+  box-shadow: inset 0 0 0 1px rgba(232, 51, 92, 0.16);
 }
 
 .tj-turn-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   font-family: "TjMono", monospace;
-  font-size: 8.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-40);
+  font-size: 11px;
+  color: var(--ink-55);
+}
+
+.tj-turn-meta b {
+  font-size: 15px;
 }
 
 .tj-turn-msg {
-  margin: 5px 0 0;
-  font-size: 12.5px;
+  margin: 7px 0 0;
+  font-size: 14px;
   line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-/* ------------------------------------------------------------- price parley */
+.tj-turn-meta .tj-who {
+  border-radius: 6px;
+  background: var(--buy);
+  padding: 3px 8px;
+  color: #fff;
+  font-weight: 600;
+}
+
+.tj-turn-meta .tj-who[data-side="seller"] {
+  background: var(--sell);
+}
+
+.tj-swap-leg strong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.tj-radio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tj-success > svg {
+  display: block;
+  margin: 0 auto 8px;
+}
+
+.tj-masthead .tj-rail-live .tj-token-mark {
+  color: var(--ink);
+  border: 0;
+}
+
+.tj-masthead .tj-rail-live {
+  padding-left: 7px;
+}
+
+/* Wide marks need more of the circle to stay readable. */
+/* The SpaceX mark is thin: set it in white on black so it reads at small sizes. */
+.tj-app .tj-token-mark[data-symbol="SPCX"] {
+  border-color: #000;
+  background: #000;
+}
+
+.tj-token-mark[data-symbol="SPCX"] img {
+  width: 80%;
+  height: 80%;
+}
+
+.tj-token-mark[data-symbol="QQQ"] img {
+  width: 76%;
+  height: 76%;
+}
+
+.tj-token-mark[data-symbol="ETH"] img {
+  width: 100%;
+  height: 100%;
+}
+
+.tj-inline-token {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  vertical-align: middle;
+}
+
+.tj-ticker-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.tj-chip .tj-token-mark {
+  border: 0;
+}
+
+.tj-swap-leg strong .tj-token-mark {
+  margin-right: 14px;
+  vertical-align: middle;
+}
+
+.tj-token-mark[data-symbol="USDG"] img {
+  width: 100%;
+  height: 100%;
+}
+
+/* ----------------------------------------------------------------- parley */
 
 .tj-parley {
+  overflow: hidden;
+  margin: 0;
+  border: 2px solid var(--ink);
+  border-radius: var(--r-lg);
+  background: #fff;
+}
+
+.tj-parley-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 2px solid var(--ink);
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.tj-parley-title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.tj-parley-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tj-parley-key[data-k="buy"] {
+  color: var(--buy);
+}
+
+.tj-parley-key[data-k="sell"] {
+  color: var(--sell);
+}
+
+.tj-parley svg:not(.lucide) {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: "TjMono", monospace;
+}
+
+.tj-parley-line {
+  fill: none;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: tj-draw 1.4s var(--ease) both;
+}
+
+@keyframes tj-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.tj-parley-point {
+  animation: tj-fade-in 0.35s ease both;
+}
+
+@keyframes tj-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.tj-parley-empty {
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  padding: 20px;
+  text-align: center;
+  color: var(--ink-55);
+}
+
+/* --------------------------------------------------------------- envelope */
+
+.tj-envelope {
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: var(--r-lg);
+  background: #fff;
+}
+
+.tj-envelope-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 2px solid var(--ink);
+  padding: 11px 14px;
+}
+
+.tj-envelope-head strong {
+  font-family: "Druk", Impact, sans-serif;
+  font-weight: 400;
+  font-size: 21px;
+  text-transform: uppercase;
+}
+
+.tj-envelope-head > span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--ink-55);
+}
+
+.tj-envelope-ruler {
   position: relative;
+  height: 290px;
+}
+
+.tj-envelope-ruler > p {
+  margin: 0;
+  padding: 120px 20px;
+  text-align: center;
+  color: var(--ink-55);
+}
+
+.tj-envelope-sealed {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  overflow: hidden;
+  background: var(--ink);
+  padding: 0 14px;
+  color: #fff;
+  font-size: 12.5px;
+  transition: top 0.35s var(--ease), height 0.35s var(--ease);
+}
+
+.tj-envelope-sealed span {
+  max-width: 120px;
+  line-height: 1.3;
+}
+
+.tj-envelope-line {
+  position: absolute;
+  left: 0;
+  right: 52%;
+  height: 3px;
+  margin-top: -1.5px;
+  background: var(--buy);
+  transition: top 0.35s var(--ease);
+}
+
+.tj-envelope[data-side="seller"] .tj-envelope-line[data-k="target"] {
+  background: var(--sell);
+}
+
+.tj-envelope-line[data-k="ref"] {
+  height: 1px;
+  background: var(--ink-40);
+}
+
+.tj-envelope-line[data-k="limit"] {
+  right: 0;
+  background: var(--ink);
+}
+
+.tj-envelope-label {
+  position: absolute;
+  right: 12px;
+  display: grid;
+  grid-template-columns: 16px 96px auto;
+  align-items: center;
+  gap: 6px;
+  margin-top: -10px;
+  border-radius: 6px;
+  background: #fff;
+  padding: 1px 6px;
+  font-size: 12px;
+  transition: top 0.35s var(--ease);
+}
+
+.tj-envelope-label b {
+  font-family: "TjMono", monospace;
+  font-weight: 400;
+  font-size: 14px;
+}
+
+/* ------------------------------------------------------------------ stage */
+
+.tj-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--mast) - var(--rail) - 24px);
+  min-height: 480px;
+  overflow: hidden;
+  margin: 12px 0;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  background: #ccd8ff;
+}
+
+.tj-stage-copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 14px 40px;
+  align-items: end;
+  padding: clamp(14px, 3.2vh, 34px) clamp(16px, 3vw, 34px) 0;
+}
+
+@media (min-width: 900px) {
+  .tj-stage-copy {
+    grid-template-columns: auto minmax(0, 420px);
+    justify-content: space-between;
+  }
+}
+
+.tj-stage-copy .tj-page-title {
+  max-width: none;
+  font-size: clamp(3.6rem, min(12vw, 21vh), 11.5rem);
+  line-height: 0.82;
+}
+
+.tj-stage-copy .tj-page-lede {
+  margin: 0 0 14px;
+  color: var(--ink);
+}
+
+.tj-stage-view {
+  position: relative;
+  flex: 1;
+  min-height: 190px;
+}
+
+/* 讨价: "to haggle", set huge behind the coins. */
+.tj-stage-view::before {
+  content: "\8BA8\4EF7";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
+  font-weight: 900;
+  font-size: min(30vw, 40vh, 360px);
+  line-height: 1;
+  color: #b4c4fb;
+  pointer-events: none;
+}
+
+.tj-stage-view canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.tj-stage-view canvas:active {
+  cursor: grabbing;
+}
+
+.tj-stage-tag,
+.tj-stage-deal {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--buy);
+  padding: 7px 12px;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tj-stage-tag {
+  top: 0;
+  left: 0;
+}
+
+.tj-stage-tag[data-side="seller"] {
+  background: var(--sell);
+}
+
+.tj-stage-tag[hidden] {
+  display: none;
+}
+
+.tj-stage-tag b,
+.tj-stage-deal b {
+  font-family: "TjMono", monospace;
+  font-weight: 400;
+  font-size: 15px;
+}
+
+.tj-stage-deal {
+  left: 50%;
+  bottom: 18px;
+  translate: -50% 0;
+  background: var(--ink);
+  font-size: 14px;
+  animation: tj-rise 0.4s var(--ease) both;
+}
+
+.tj-stage-deal b {
+  font-size: 19px;
+}
+
+.tj-stage-fallback {
+  position: relative;
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  font-size: 80px;
+}
+
+.tj-stage-foot {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 2px solid var(--ink);
+  background: #fff;
+  padding: 8px 12px;
+}
+
+.tj-stage-foot p {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-70);
+}
+
+.tj-stage-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tj-stage-picker button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.tj-stage-picker button:hover {
+  border-color: var(--ink);
+}
+
+.tj-stage-picker button[aria-pressed="true"] {
+  border: 2px solid var(--ink);
+  background: var(--buy-soft);
+}
+
+.tj-stage-picker .tj-token-mark {
+  border: 0;
+  background: transparent;
+}
+
+/* ------------------------------------------------------------------ steps */
+
+.tj-steps {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: var(--r-md);
+  background: #fff;
+  list-style: none;
+}
+
+.tj-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 8px;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--ink-40);
+}
+
+.tj-step + .tj-step {
+  border-left: 2px solid var(--ink);
+}
+
+.tj-step[data-state="done"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.tj-step[data-state="done"] + .tj-step[data-state="done"] {
+  border-left-color: #3a3d55;
+}
+
+.tj-step[data-state="now"] {
+  background: var(--buy);
+  color: #fff;
+}
+
+@media (max-width: 560px) {
+  .tj-step {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11px;
+  }
+}
+
+/* ------------------------------------------------------------------- swap */
+
+.tj-swap {
   display: grid;
   gap: 10px;
 }
 
-.tj-parley::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: var(--rule-mid);
+@media (min-width: 720px) {
+  .tj-swap {
+    grid-template-columns: 1fr auto 1fr;
+    align-items: stretch;
+  }
 }
 
-.tj-parley-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 44px 1fr;
-  align-items: center;
-  gap: 0;
+.tj-swap-leg {
+  min-width: 0;
+  border-radius: var(--r-lg);
+  padding: 20px 22px 22px;
+  color: #fff;
+  background: var(--buy);
+  border: 2px solid var(--ink);
 }
 
-.tj-parley-side {
+.tj-swap-leg[data-side="seller"] {
+  background: var(--sell);
+}
+
+.tj-swap-leg > span {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.86;
+}
+
+.tj-swap-leg strong {
+  display: block;
+  margin-top: 10px;
+  font-family: "Druk", Impact, sans-serif;
+  font-weight: 400;
+  font-size: clamp(2.2rem, 1.4rem + 2.8vw, 3.8rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.tj-swap-leg small {
+  display: block;
+  margin-top: 8px;
   font-family: "TjMono", monospace;
-  font-size: 10.5px;
-  padding: 4px 8px;
+  font-size: 11px;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
 }
 
-.tj-parley-side[data-side="buyer"] {
-  grid-column: 1;
-  text-align: right;
-  border-right: 1px solid var(--ink);
-  margin-right: -1px;
-}
-
-.tj-parley-side[data-side="seller"] {
-  grid-column: 3;
-  text-align: left;
-  border-left: 1px solid var(--ink);
-  margin-left: -1px;
-}
-
-.tj-parley-tick {
-  grid-column: 2;
+.tj-swap-mid {
   display: grid;
   place-items: center;
-  font-family: "TjMono", monospace;
-  font-size: 8px;
-  letter-spacing: 0.06em;
-  color: var(--ink-40);
-  background: var(--paper);
-  z-index: 1;
+  place-self: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 22px;
 }
 
-/* ------------------------------------------------------------------ misc */
+/* ---------------------------------------------------------------- success */
+
+.tj-success {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  padding: 34px 24px;
+  text-align: center;
+  color: #fff;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+}
+
+/* No text-transform here: tests read this heading through innerText. */
+.tj-success h2 {
+  margin: 0;
+  font-family: "Druk", Impact, sans-serif;
+  font-weight: 400;
+  font-size: clamp(3rem, 2rem + 5vw, 6rem);
+  line-height: 0.9;
+}
+
+.tj-success p {
+  margin: 12px auto 0;
+  max-width: 34rem;
+}
+
+.tj-success a {
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------ market board */
+
+.tj-market-board {
+  margin-bottom: 18px;
+}
+
+.tj-market-head {
+  margin: 14px 0 16px;
+}
+
+.tj-market-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--deal);
+}
+
+.tj-market-head h2 {
+  margin: 0;
+  font-family: "Druk", Impact, sans-serif;
+  font-weight: 400;
+  font-size: clamp(2.2rem, 1.5rem + 2.4vw, 3.8rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.tj-market-copy {
+  max-width: 40rem;
+  margin: 8px 0 0;
+  color: var(--ink-70);
+}
+
+.tj-market-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 12px;
+}
+
+.tj-market-token {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--glass);
+  padding: 16px 18px;
+  transition: translate 0.3s var(--ease), background 0.3s var(--ease);
+}
+
+.tj-market-token:hover {
+  translate: 0 -6px;
+  background: #fff;
+}
+
+.tj-market-token-top {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.tj-market-token-name {
+  display: grid;
+  min-width: 0;
+}
+
+.tj-market-token-name strong {
+  font-family: "Druk", Impact, sans-serif;
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.tj-market-token-name > span,
+.tj-market-price-row > span {
+  font-size: 11.5px;
+  color: var(--ink-55);
+}
+
+.tj-market-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--warn);
+}
+
+.tj-market-state.is-live {
+  color: var(--up);
+}
+
+.tj-market-price-row {
+  display: grid;
+  gap: 2px;
+  margin-top: 18px;
+}
+
+.tj-market-price-row strong {
+  font-family: "TjMono", monospace;
+  font-weight: 400;
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tj-market-token .tj-chip {
+  margin-top: 9px;
+}
+
+.tj-market-note {
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: var(--ink-55);
+}
+
+.tj-market-message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 90px;
+  border-radius: var(--r-md);
+  background: var(--glass);
+  padding: 18px;
+}
+
+.tj-market-scroll-hint {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .tj-market-scroll-hint {
+    display: block;
+    margin: -6px 0 10px;
+    font-size: 12px;
+    color: var(--ink-55);
+  }
+
+  .tj-market-grid {
+    display: flex;
+    overflow-x: auto;
+    margin-right: -14px;
+    padding: 4px 14px 14px 0;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+  }
+
+  .tj-market-token {
+    flex: 0 0 min(74vw, 250px);
+    scroll-snap-align: start;
+  }
+}
+
+.tj-token-mark {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.tj-token-mark img {
+  display: block;
+  width: 66%;
+  height: 66%;
+  object-fit: contain;
+}
+
+.tj-token-mark > span {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  background: var(--deal);
+  color: #fff;
+  font-family: "TjMono", monospace;
+  font-size: 11px;
+}
+
+/* ------------------------------------------------------------------- misc */
 
 .tj-spinner {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-family: "TjMono", monospace;
-  font-size: 9px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--ink-55);
 }
 
 .tj-spinner::before {
   content: "";
-  width: 9px;
-  height: 9px;
-  border: 1px solid var(--ink-25);
-  border-top-color: var(--ink);
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
+  border: 2.5px solid var(--ink-12);
+  border-top-color: var(--deal);
   animation: tj-spin 0.7s linear infinite;
 }
 
 @keyframes tj-spin {
   to {
-    transform: rotate(360deg);
+    rotate: 360deg;
+  }
+}
+
+.tj-skel {
+  border-radius: 8px;
+  background: var(--ink-12);
+  animation: tj-skel 1.3s ease-in-out infinite;
+}
+
+@keyframes tj-skel {
+  50% {
+    opacity: 0.45;
   }
 }
 
 .tj-empty {
-  border-top: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
-  padding: 26px 0;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  border: 1.5px dashed var(--rule-mid);
+  border-radius: var(--r-lg);
+  background: rgba(255, 255, 255, 0.45);
+  padding: 40px 20px;
   text-align: center;
-  font-size: 12px;
   color: var(--ink-55);
 }
 
 .tj-empty b {
-  display: block;
-  margin-bottom: 4px;
-  font-family: "TjMono", monospace;
-  font-size: 9px;
+  font-family: "Druk", Impact, sans-serif;
   font-weight: 400;
-  letter-spacing: 0.2em;
+  font-size: 28px;
+  line-height: 1;
   text-transform: uppercase;
   color: var(--ink);
 }
 
-.tj-divider {
-  height: 1px;
-  background: var(--rule);
-  border: 0;
-  margin: 1.5rem 0;
-}
+/* ----------------------------------------------------------------- footer */
 
-.tj-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+.tj-foot {
+  margin-top: 54px;
+  border-top: 1px solid var(--rule-mid);
+  padding: 20px 0 8px;
 }
-
-.tj-stack {
-  display: grid;
-  gap: 22px;
-  min-width: 0;
-}
-
-.tj-stack > *,
-.tj-grid-2 > * {
-  min-width: 0;
-}
-
-.tj-grid-2 {
-  display: grid;
-  gap: 26px;
-}
-
-@media (min-width: 900px) {
-  .tj-grid-2 {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-/* ------------------------------------------------------------------ footer */
 
 .tj-foot-legal {
   display: grid;
-  gap: 7px;
-  max-width: 60rem;
-  font-size: 10.5px;
-  line-height: 1.62;
-  color: var(--ink-55);
-}
-
-.tj-foot-legal strong {
-  font-weight: 600;
+  gap: 6px;
+  max-width: 62rem;
+  font-size: 12px;
+  line-height: 1.6;
   color: var(--ink-70);
 }
 
 .tj-foot-meta {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   justify-content: space-between;
   gap: 10px;
   margin-top: 16px;
-  padding-top: 9px;
-  border-top: 1px solid var(--rule);
   font-family: "TjMono", monospace;
-  font-size: 8px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ink-40);
+  font-size: 11px;
+  color: var(--ink-70);
 }
 
 .tj-foot-meta a {
-  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   text-decoration: none;
 }
 
 .tj-foot-meta a:hover {
-  color: var(--ink);
+  text-decoration: underline;
 }
 
 /* ------------------------------------------------------------- floor rail */
@@ -1185,9 +2045,8 @@
   display: flex;
   align-items: stretch;
   height: var(--rail);
-  border-top: 1px solid var(--ink);
-  background: color-mix(in srgb, var(--paper) 94%, transparent);
-  backdrop-filter: blur(8px);
+  background: var(--ink);
+  color: #fff;
 }
 
 @media (min-width: 900px) {
@@ -1200,23 +2059,20 @@
   display: none;
   flex-shrink: 0;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   border: 0;
-  border-right: 1px solid var(--rule-mid);
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
   background: transparent;
-  padding: 0 14px;
-  font-family: "TjMono", monospace;
-  font-size: 8.5px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ink);
+  padding: 0 18px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  color: #fff;
   cursor: pointer;
-  transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
 }
 
 .tj-rail-index:hover {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--deal);
 }
 
 @media (min-width: 620px) {
@@ -1229,7 +2085,10 @@
   display: flex;
   flex: 1;
   min-width: 0;
+  align-items: center;
+  gap: 4px;
   overflow-x: auto;
+  padding: 0 8px;
   scrollbar-width: none;
 }
 
@@ -1238,23 +2097,29 @@
 }
 
 .tj-rail-link {
-  position: relative;
   display: flex;
   flex-shrink: 0;
   align-items: center;
   gap: 9px;
-  border: 0;
-  border-right: 1px solid var(--rule);
-  background: transparent;
+  height: 40px;
+  border-radius: 8px;
   padding: 0 17px;
-  font-family: "TjMono", monospace;
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-55);
+  font-size: 13px;
+  font-weight: 650;
+  color: #b9bcd8;
   text-decoration: none;
   white-space: nowrap;
   transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+
+.tj-rail-link:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.tj-rail-link[aria-current="page"] {
+  background: #fff;
+  color: var(--ink);
 }
 
 /* Below 700px the rail keeps only the icon plus the active label. */
@@ -1268,58 +2133,69 @@
   }
 }
 
-.tj-rail-link:hover {
-  background: var(--paper-raise);
-  color: var(--ink);
-}
-
-.tj-rail-link[aria-current="page"] {
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.tj-rail-link em {
-  font-style: normal;
-  font-size: 8px;
-  opacity: 0.55;
-}
-
 .tj-rail-end {
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 8px;
-  border-left: 1px solid var(--rule-mid);
-  padding: 0 10px;
+  gap: 12px;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 0 12px;
 }
 
 .tj-rail-live {
-  display: none;
+  display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
   font-family: "TjMono", monospace;
-  font-size: 9px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-40);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.tj-masthead .tj-rail-live {
+  border-radius: 8px;
+  background: var(--ink);
+  padding: 6px 13px;
+  color: #fff;
+}
+
+.tj-masthead .tj-rail-live b {
+  font-weight: 400;
+  color: #d9b8ff;
+}
+
+.tj-rail-end .tj-rail-live {
+  display: none;
+  color: #b9bcd8;
 }
 
 @media (min-width: 780px) {
-  .tj-rail-live {
+  .tj-rail-end .tj-rail-live {
     display: inline-flex;
   }
 }
 
-.tj-dot {
-  display: inline-block;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--ink-25);
+@media (max-width: 899px) {
+  .tj-masthead .tj-rail-live {
+    display: none;
+  }
 }
 
-.tj-dot[data-live="on"] {
-  background: var(--up);
+/* Buttons that sit on the ink rail are inverted. */
+.tj-rail .tj-btn {
+  min-height: 36px;
+  border-color: #fff;
+  color: #fff;
+}
+
+.tj-rail .tj-btn--solid {
+  background: #fff;
+  color: var(--ink);
+}
+
+.tj-rail .tj-btn:hover:not(:disabled) {
+  border-color: var(--jelly);
+  background: var(--deal);
+  color: #fff;
 }
 
 /* ---------------------------------------------------------- index overlay */
@@ -1327,93 +2203,73 @@
 .tj-index {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: 1050;
   display: flex;
   flex-direction: column;
   background: var(--ink);
-  color: var(--paper);
-  animation: tj-index-in 0.3s var(--ease) both;
+  color: #fff;
+  animation: tj-rise 0.3s var(--ease) both;
 }
 
-@keyframes tj-index-in {
-  from {
-    opacity: 0;
-    clip-path: inset(100% 0 0 0);
-  }
-  to {
-    opacity: 1;
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-.tj-index-top {
+.tj-index-top,
+.tj-index-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 16px clamp(14px, 3vw, 44px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
 }
 
-.tj-index-title {
+.tj-index-title,
+.tj-index-foot {
   margin: 0;
-  font-family: "TjMono", monospace;
-  font-size: 9px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.55);
+  font-size: 13px;
+  color: #b9bcd8;
 }
 
 .tj-index-close {
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
   background: transparent;
-  color: var(--paper);
-  padding: 6px 11px;
-  font-family: "TjMono", monospace;
-  font-size: 8.5px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  padding: 8px 15px;
+  font: inherit;
+  font-size: 13px;
+  color: #fff;
   cursor: pointer;
 }
 
 .tj-index-close:hover {
-  background: var(--paper);
+  background: #fff;
   color: var(--ink);
 }
 
 .tj-index-list {
   flex: 1;
   overflow-y: auto;
-  padding: 8px 0 24px;
 }
 
 .tj-index-item {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 16px;
-  width: 100%;
-  border: 0;
+  gap: 18px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  background: transparent;
-  padding: clamp(10px, 2.2vw, 20px) clamp(14px, 3vw, 44px);
-  text-align: left;
+  padding: clamp(12px, 2.2vw, 20px) clamp(14px, 3vw, 44px);
   color: inherit;
   text-decoration: none;
-  cursor: pointer;
-  transition: background 0.2s var(--ease), padding-left 0.2s var(--ease);
 }
 
 .tj-index-item:hover {
-  background: var(--paper);
-  color: var(--ink);
-  padding-left: calc(clamp(14px, 3vw, 44px) + 12px);
+  background: var(--deal);
 }
 
 .tj-index-label {
   font-family: "Druk", Impact, sans-serif;
-  font-size: clamp(1.7rem, 1rem + 4vw, 3.6rem);
-  line-height: 0.9;
+  font-size: clamp(2rem, 1rem + 4.5vw, 4.2rem);
+  line-height: 0.95;
   text-transform: uppercase;
 }
 
@@ -1421,11 +2277,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: "TjMono", monospace;
-  font-size: 9px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  opacity: 0.45;
+  font-size: 13px;
+  opacity: 0.65;
   white-space: nowrap;
 }
 
@@ -1435,119 +2288,56 @@
   }
 }
 
-.tj-index-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
-  padding: 12px clamp(14px, 3vw, 44px);
-  font-family: "TjMono", monospace;
-  font-size: 8px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.45);
-}
-
-/* ------------------------------------------------------------------ modal */
+/* ----------------------------------------------------------- modal, popover */
 
 .tj-modal-scrim {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: 1100;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(10, 10, 10, 0.62);
-  backdrop-filter: blur(3px);
-  animation: tj-fade 0.18s ease-out both;
-}
-
-@keyframes tj-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  background: rgba(16, 20, 60, 0.55);
 }
 
 .tj-modal {
   width: 100%;
-  max-width: 420px;
+  max-width: 430px;
   max-height: 88vh;
   overflow-y: auto;
-  border: 1px solid var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-lg);
   background: var(--paper);
   color: var(--ink);
-  animation: tj-modal-in 0.24s var(--ease) both;
-}
-
-@keyframes tj-modal-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 12px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+  animation: tj-rise 0.3s var(--ease) both;
 }
 
 .tj-modal-head {
   display: flex;
-  align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
-  border-bottom: 1px solid var(--ink);
-  padding: 12px 14px;
-}
-
-.tj-iconbtn {
-  display: inline-flex;
-  height: 30px;
-  width: 30px;
-  flex-shrink: 0;
   align-items: center;
-  justify-content: center;
-  border: 1px solid var(--rule-mid);
-  background: transparent;
-  color: var(--ink);
-  font-size: 12px;
-  cursor: pointer;
-  transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
-}
-
-.tj-iconbtn:hover {
-  background: var(--ink);
-  color: var(--paper);
+  gap: 10px;
+  padding: 18px 18px 6px;
 }
 
 .tj-wallet-row {
   display: flex;
   width: 100%;
   align-items: center;
-  gap: 11px;
-  border: 0;
-  border-bottom: 1px solid var(--rule);
-  background: transparent;
-  padding: 10px 0;
+  gap: 12px;
+  border: 1.5px solid var(--rule);
+  border-radius: var(--r-md);
+  background: #fff;
+  padding: 12px 14px;
   text-align: left;
   color: inherit;
+  font: inherit;
   cursor: pointer;
-  transition: background var(--fast) var(--ease), padding-left var(--fast) var(--ease);
 }
 
 .tj-wallet-row:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--paper);
-  padding-left: 8px;
-}
-
-.tj-wallet-row:hover:not(:disabled) .tj-wallet-note {
-  color: rgba(255, 255, 255, 0.6);
+  border-color: var(--ink);
 }
 
 .tj-wallet-row:disabled {
@@ -1556,8 +2346,8 @@
 }
 
 .tj-wallet-logo {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
   object-fit: contain;
 }
@@ -1565,31 +2355,30 @@
 .tj-wallet-name {
   flex: 1;
   min-width: 0;
-  font-size: 12.5px;
-  font-weight: 500;
+  font-weight: 650;
 }
 
 .tj-wallet-note {
-  font-family: "TjMono", monospace;
-  font-size: 8px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-40);
+  font-size: 12px;
+  color: var(--ink-55);
 }
-
-/* ---------------------------------------------------------------- popover */
 
 .tj-pop {
   position: absolute;
+  bottom: calc(100% + 14px);
   right: 0;
-  bottom: calc(100% + 8px);
-  z-index: 60;
-  width: 258px;
-  border: 1px solid var(--ink);
-  background: var(--paper);
+  z-index: 70;
+  width: 280px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: var(--r-md);
+  background: #fff;
   color: var(--ink);
-  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.2);
-  animation: tj-modal-in 0.16s var(--ease) both;
+}
+
+.tj-masthead .tj-pop {
+  top: calc(100% + 12px);
+  bottom: auto;
 }
 
 .tj-pop-row {
@@ -1598,8 +2387,8 @@
   justify-content: space-between;
   gap: 8px;
   border-bottom: 1px solid var(--rule);
-  padding: 6px 10px;
-  font-size: 11px;
+  padding: 9px 14px;
+  font-size: 12.5px;
 }
 
 .tj-pop-action {
@@ -1608,407 +2397,51 @@
   align-items: center;
   gap: 8px;
   border: 0;
-  border-bottom: 1px solid var(--rule);
   background: transparent;
-  padding: 9px 10px;
-  font-family: "TjMono", monospace;
-  font-size: 8.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--ink);
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 
 .tj-pop-action:hover {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--jelly-soft);
 }
 
-.tj-pop-action:last-child {
-  border-bottom: 0;
-}
-
-/* -------------------------------------------------------------- scrollbar */
-
-.tj-app ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
-
-.tj-app ::-webkit-scrollbar-track {
-  background: var(--paper-deep);
-}
-
-.tj-app ::-webkit-scrollbar-thumb {
-  background: var(--ink-25);
-}
-
-.tj-app ::-webkit-scrollbar-thumb:hover {
-  background: var(--ink-40);
-}
-
-/* --------------------------------------------------------------- responsive */
-
-@media (min-width: 1100px) {
-  .tj-split {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 330px;
-    gap: 34px;
-    align-items: start;
-  }
-}
-
-@media (min-width: 1000px) {
-  .tj-neg-split {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
-    gap: 30px;
-    align-items: start;
-  }
-}
+/* ---------------------------------------------------------- reduced motion */
 
 @media (prefers-reduced-motion: reduce) {
-  .tj-sheet,
-  .tj-row-detail,
-  .tj-spinner::before,
-  .tj-index,
-  .tj-modal,
-  .tj-modal-scrim,
-  .tj-pop {
+  .tj-app *,
+  .tj-app::before,
+  .tj-app::after,
+  .tj-portal * {
     animation: none !important;
+    transition: none !important;
   }
 }
 
-/* ------------------------------------------------------ market-ledger polish */
-
-.tj-app .tj-market-board {
-  margin: 0 0 22px;
-  border: 1px solid var(--rule-mid);
-  background: var(--paper-deep);
-  padding: clamp(16px, 2.1vw, 28px);
-}
-
-.tj-app .tj-masthead {
-  padding-top: 16px;
-  padding-bottom: 15px;
-}
-
-.tj-app .tj-mast-brand {
-  align-items: center;
-  gap: 10px;
-}
-
-.tj-app .tj-mast-sub {
-  font-size: 10px;
-}
-
-.tj-app .tj-btn {
-  min-height: 36px;
-  padding: 8px 13px;
-  font-size: 11px;
-}
-
-.tj-app .tj-chip {
-  font-size: 10px;
-}
-
-.tj-app .tj-foot-legal {
-  font-size: 11.5px;
-}
-
-.tj-app .tj-foot-meta {
-  font-size: 9.5px;
-}
-
-.tj-market-head {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 20px;
-}
-
-.tj-market-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 9px;
-  color: var(--ink-55);
-  font-family: "TjMono", monospace;
-  font-size: 10px;
-  letter-spacing: 0.17em;
-  text-transform: uppercase;
-}
-
-.tj-market-eyebrow svg {
-  color: var(--up);
-}
-
-.tj-market-head h2 {
-  margin: 0;
-  font-family: "Druk", Impact, sans-serif;
-  font-size: clamp(1.8rem, 1.3rem + 1.65vw, 2.7rem);
-  font-weight: 400;
-  line-height: 0.98;
-  text-transform: uppercase;
-}
-
-.tj-market-copy {
-  max-width: 650px;
-  margin: 9px 0 0;
-  color: var(--ink-70);
-  font-size: 13px;
-}
-
-.tj-market-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: 10px;
-}
-
-.tj-market-token {
-  min-width: 0;
-  border: 1px solid var(--rule);
-  background: var(--paper-raise);
-  padding: 13px 14px 12px;
-  transition: border-color var(--fast) var(--ease), transform var(--fast) var(--ease);
-}
-
-.tj-market-token:hover {
-  transform: translateY(-2px);
-  border-color: var(--ink);
-}
-
-.tj-market-token-top {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-width: 0;
-}
-
-.tj-token-mark {
-  display: inline-grid;
-  flex: 0 0 auto;
-  place-items: center;
-  overflow: hidden;
-  border: 1px solid var(--rule-mid);
-  background: #fff;
-}
-
-.tj-token-mark img {
-  display: block;
-  width: 72%;
-  height: 72%;
-  object-fit: contain;
-}
-
-.tj-token-mark > span {
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: center;
-  background: var(--ink);
-  color: var(--paper);
-  font-family: "TjMono", monospace;
-  font-size: 11px;
-  letter-spacing: -0.04em;
-}
-
-.tj-market-token-name {
-  display: grid;
-  min-width: 0;
-  gap: 2px;
-}
-
-.tj-market-token-name strong {
-  font-family: "TjMono", monospace;
-  font-size: 13px;
-  letter-spacing: 0.08em;
-}
-
-.tj-market-token-name > span,
-.tj-market-price-row > span {
-  color: var(--ink-55);
-  font-size: 10.5px;
-}
-
-.tj-market-state {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
-  color: var(--warn);
-  font-family: "TjMono", monospace;
-  font-size: 9px;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-}
-
-.tj-market-state i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.tj-market-state.is-live {
-  color: var(--up);
-}
-
-.tj-market-price-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 14px;
-  padding-top: 10px;
-  border-top: 1px solid var(--rule);
-}
-
-.tj-market-price-row strong {
-  font-family: "TjMono", monospace;
-  font-size: 15px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-.tj-market-price-row > span {
-  text-align: right;
-  white-space: nowrap;
-}
-
-.tj-market-token .tj-chip {
-  margin-top: 9px;
-}
-
-.tj-market-note {
-  margin: 13px 0 0;
-  color: var(--ink-55);
-  font-size: 11px;
-}
-
-.tj-market-message {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 82px;
-  border: 1px solid var(--rule);
-  background: var(--paper-raise);
-  padding: 16px;
-  color: var(--ink-70);
-}
-
-.tj-auth-panel {
-  max-width: 900px;
-  border-top: 3px solid var(--ink);
-}
-
-.tj-auth-panel .tj-panel-title {
-  font-family: "Druk", Impact, sans-serif;
-  font-size: 22px;
-  letter-spacing: 0;
-}
-
-.tj-row-main {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.tj-row-copy {
-  display: grid;
-  min-width: 0;
-  gap: 4px;
-}
-
-.tj-history-asset,
-.tj-inventory-token {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.tj-selected-asset {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 8px;
-  border: 1px solid var(--rule);
-  background: var(--paper-raise);
-  padding: 8px 10px;
-}
-
-.tj-selected-asset > span:last-child {
-  display: grid;
-  gap: 1px;
-}
-
-.tj-selected-asset small {
-  color: var(--ink-55);
-  font-family: "TjMono", monospace;
-  font-size: 9px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.tj-selected-asset strong {
-  font-family: "Druk", Impact, sans-serif;
-  font-size: 18px;
-  font-weight: 400;
-}
-
-@media (max-width: 720px) {
-  .tj-market-head {
-    align-items: start;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .tj-market-grid {
-    display: flex;
-    gap: 8px;
+/* Phone: one swipeable logo row. Kept last so it wins over the base stage rules. */
+@media (max-width: 760px) {
+  .tj-stage-picker {
+    flex-wrap: nowrap;
+    max-width: 100%;
     overflow-x: auto;
-    margin-right: -16px;
-    padding: 0 16px 8px 0;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: thin;
-    overscroll-behavior-x: contain;
   }
 
-  .tj-market-token {
-    flex: 0 0 min(78vw, 250px);
-    padding: 10px;
-    scroll-snap-align: start;
+  .tj-stage-picker button {
+    flex: 0 0 auto;
   }
 
-  .tj-market-token-top {
-    gap: 8px;
-  }
-
-  .tj-market-state {
+  .tj-stage-foot p {
     display: none;
   }
 
-  .tj-market-price-row > span {
-    text-align: left;
-  }
-
-}
-
-.tj-market-scroll-hint {
-  display: none;
-  margin: -9px 0 12px;
-  color: var(--ink-55);
-  font-family: "TjMono", monospace;
-  font-size: 9px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-@media (max-width: 720px) {
-  .tj-market-scroll-hint {
-    display: block;
+  .tj-stage-copy .tj-page-lede {
+    font-size: 0.95rem;
+    margin-bottom: 10px;
   }
 }
