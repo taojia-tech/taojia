@@ -2161,8 +2161,9 @@
 }
 
 .tj-app .tj-figures b {
-  font-size: 30px;
+  font-size: clamp(22px, 2.3vw, 30px);
   line-height: 1.15;
+  white-space: nowrap;
 }
 
 .tj-app .tj-figures > .tj-figures-wide {
@@ -2188,7 +2189,8 @@
 }
 
 .tj-app .tj-shelf b {
-  font-size: 22px;
+  font-size: 20px;
+  white-space: nowrap;
 }
 
 @media (min-width: 1100px) {
@@ -2323,4 +2325,59 @@
   justify-items: center;
   align-content: center;
   text-align: center;
+}
+
+/* --------------------------------------------------------- small laptops */
+
+@media (min-width: 900px) and (max-width: 1199px) {
+  /* Header controls stay on one line: Refresh keeps its name for screen readers only. */
+  .tj-app .tj-room-head {
+    flex-wrap: nowrap;
+    gap: 12px;
+    padding-inline: 16px;
+  }
+
+  .tj-app .tj-room-head .tj-step {
+    gap: 6px;
+    padding: 9px 4px;
+    font-size: 12px;
+  }
+
+  .tj-app .tj-room-head > .tj-btn {
+    gap: 0;
+    padding-inline: 12px;
+    font-size: 0;
+  }
+
+  .tj-app .tj-account {
+    flex-wrap: nowrap;
+    gap: 16px;
+    padding: 16px 18px;
+  }
+
+  .tj-app .tj-account-face {
+    display: none;
+  }
+
+  .tj-app .tj-account-id {
+    flex: 1 1 0;
+  }
+
+  .tj-app .tj-account code {
+    font-size: 11px;
+  }
+
+  .tj-app .tj-account-use {
+    width: 104px;
+  }
+
+  .tj-app .tj-account .tj-btn {
+    gap: 0;
+    padding-inline: 12px;
+    font-size: 0;
+  }
+
+  .tj-app .tj-faucet-mint > .tj-btn {
+    flex-basis: 100%;
+  }
 }

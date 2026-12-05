@@ -1492,6 +1492,13 @@
   }
 }
 
+/* Small laptops: the copy sits above the coins, so the banner needs the extra room. */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .tj-stage {
+    height: 430px;
+  }
+}
+
 @media (max-width: 899px) {
   .tj-stage {
     height: 430px;

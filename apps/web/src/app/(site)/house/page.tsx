@@ -26,6 +26,13 @@ function formatUsd(value: number): string {
   return `${sign}$${Math.abs(value).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 }
 
+/** Large holdings are shortened ($4.1M) so tiles never overflow; the title keeps the exact figure. */
+function shortUsd(value: number): string {
+  if (Math.abs(value) < 10_000) return formatUsd(value);
+  const compact = Math.abs(value).toLocaleString("en-US", { notation: "compact", maximumFractionDigits: 1 });
+  return `${value < 0 ? "-" : ""}$${compact}`;
+}
+
 export default function HousePage() {
   const { data, isLoading, error, refetch, isFetching } = useQuery({
     queryKey: ["house"],
@@ -105,7 +112,9 @@ export default function HousePage() {
         </div>
         <div>
           <Boxes size={26} aria-hidden />
-          <b>{data ? formatUsd(inventory.reduce((sum, r) => sum + r.inventoryUsd, 0)) : "-"}</b>
+          <b title={data ? formatUsd(inventory.reduce((sum, r) => sum + r.inventoryUsd, 0)) : undefined}>
+            {data ? shortUsd(inventory.reduce((sum, r) => sum + r.inventoryUsd, 0)) : "-"}
+          </b>
           <small>Inventory value</small>
         </div>
         <div>
@@ -125,7 +134,7 @@ export default function HousePage() {
               <li key={row.ticker}>
                 <TokenMark ticker={row.ticker} size={48} />
                 <span>{row.ticker}</span>
-                <b>{formatUsd(row.inventoryUsd)}</b>
+                <b title={formatUsd(row.inventoryUsd)}>{shortUsd(row.inventoryUsd)}</b>
                 <small>{row.shares} shares</small>
                 {/* Bar length compares this holding with the largest one. */}
                 <i aria-hidden>
