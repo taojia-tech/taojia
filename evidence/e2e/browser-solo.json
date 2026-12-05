@@ -1,16 +1,12 @@
 {
-  "checkedAt": "2026-12-05T07:14:41.413Z",
+  "checkedAt": "2026-12-05T07:57:28.039Z",
   "web": "https://taojia.asifaq.com",
-  "wallet": "0x08df8d44869FF96293B900943Fc178d3F36530AD",
+  "wallet": "0x4ACF35B8230526F841D2D1Be47FFAeC812a267d1",
   "steps": [
     {
       "name": "fresh wallet signed in with SIWE",
       "ok": true,
-      "detail": "0x08df8d44869FF96293B900943Fc178d3F36530AD"
-    },
-    {
-      "name": "attestation saved",
-      "ok": true
+      "detail": "0x4ACF35B8230526F841D2D1Be47FFAeC812a267d1"
     },
     {
       "name": "faucet minted test USDG",
@@ -20,7 +16,7 @@
     {
       "name": "mandate created from the form and matched",
       "ok": true,
-      "detail": "neg_fb8d2fd550a19edf3df206e3651edf4a"
+      "detail": "neg_cafd2a91069369b2b843a8b926d372d0"
     },
     {
       "name": "negotiation reached a deal",
@@ -33,7 +29,7 @@
     {
       "name": "settle() sent from the UI and indexed as settled",
       "ok": true,
-      "detail": "0xe274de64225f2a19518ac82abdcd0fcda68c18c6064715150988141aba7473fe"
+      "detail": "0x8e9a2a15dca8c4a820bb474b1cd207f591577ede46ae2cc6a11c8506ecfff889"
     }
   ],
   "failure": null,

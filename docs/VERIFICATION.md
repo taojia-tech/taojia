@@ -160,3 +160,12 @@ Masih terbuka: 3 record deal lama (2 Des) tetap `awaiting_settlement` karena `de
 | API: house beli dari tester (NVDA) | tx `0x9478a72c019e14b45443c1e985427112cbdb0e84fd3784f137f9bf0e598338fd`, gas 214658, terindeks | idem |
 | Halaman History live | 12 baris, tanpa error halaman, semua deal punya ticker | pemeriksaan Chromium headless |
 | CI | verify + deploy + smoke hijau | run 47476394840 |
+
+## 22. Finalisasi testnet terbuka, `0a596d9` (5 Des 2026)
+| Alur | Hasil | Bukti |
+|---|---|---|
+| User lawan user (SPY) | `settle()` `0xacbe0945a3c2df80bb6a96353a8081b9b0c27d0d3011e7748df3af849cc90968`, gas 248846, terindeks | `evidence/e2e/pair-solo-46630.json` |
+| House jual dan beli (API) | tx `0xa8b46de1c0a4357e5e6d2fa2947ae5288988e8035a22a3cab7c9fadcfd6ab6de` dan `0x2bd6af7d5e4bb3ea0af70f21f8b558dff8440bf73dd349bb91595cb62d62d904` | `evidence/e2e/house-solo-46630.json` |
+| Browser, UI baru | 6/6 langkah sampai `settle()` terindeks | `evidence/e2e/browser-solo.json` |
+
+Bug yang ditemukan tes dua user dan sudah diperbaiki: harga lawan yang sudah masuk reserve tidak diterima pada giliran terakhir sehingga negosiasi gagal meski rentangnya beririsan. Catatan: mandat yang masuk akal bagi house langsung dilayani house, jadi dua user hanya bertemu bila mandat pertama berada di luar jangkauan house.
