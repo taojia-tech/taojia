@@ -163,7 +163,7 @@ async function signedIn() {
   await page.waitForTimeout(4000);
   if (await button(/^connect/i).isVisible().catch(() => false)) {
     await button(/^connect/i).click();
-    const choice = button(/metamask|injected/i);
+    const choice = button(/metamask|injected|browser wallet/i);
     if (await choice.isVisible().catch(() => false)) await choice.click();
     await page.waitForTimeout(2000);
   }

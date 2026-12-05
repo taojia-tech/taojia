@@ -200,7 +200,7 @@ try {
   const connectVisible = await connect.isVisible().catch(() => false);
   if (connectVisible) {
     await connect.click();
-    const walletChoice = page.getByRole("button", { name: /metamask|injected/i }).first();
+    const walletChoice = page.getByRole("button", { name: /metamask|injected|browser wallet/i }).first();
     if (await walletChoice.isVisible().catch(() => false)) {
       await walletChoice.click();
       await page.waitForTimeout(2000);

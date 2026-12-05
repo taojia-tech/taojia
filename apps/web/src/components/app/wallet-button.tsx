@@ -1,6 +1,6 @@
 "use client";
 
-import { Wallet as WalletIcon } from "lucide-react";
+import { ArrowUpRight, ChevronRight, Loader2, ShieldCheck, Wallet as WalletIcon, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -127,7 +127,10 @@ export function WalletButton({ compact = false }: { compact?: boolean } = {}) {
 
   const available = useMemo(() => {
     const seen = new Set<string>();
+    // When wallets announce themselves (EIP-6963) the generic "Injected" entry is a duplicate.
+    const announced = connectors.some((c) => c.type === "injected" && c.id !== "injected");
     return connectors.filter((c) => {
+      if (announced && c.id === "injected") return false;
       const key = `${c.id}:${c.name}`.toLowerCase();
       if (seen.has(key)) return false;
       seen.add(key);
@@ -190,115 +193,97 @@ export function WalletButton({ compact = false }: { compact?: boolean } = {}) {
 
         {pickerOpen &&
           createPortal(
-            <div
-              className="tj-modal-scrim"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Connect a wallet"
-              onClick={(e) => {
-                if (e.target === e.currentTarget) setPickerOpen(false);
-              }}
-            >
-              <div className="tj-modal">
-                <div className="tj-modal-head">
-                  <div>
-                    <p className="tj-kicker" style={{ margin: 0 }}>Choose a wallet</p>
-                    <h2 className="tj-druk" style={{ margin: 0, fontSize: 22 }}>
-                      Connect wallet
-                    </h2>
+            // tj-portal carries the app's colour and type tokens: the modal lives outside .tj-app.
+            <div className="tj-portal">
+              <div
+                className="tj-modal-scrim"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="tj-wallet-title"
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) setPickerOpen(false);
+                }}
+              >
+                <div className="tj-modal">
+                  <div className="tj-modal-head">
+                    <div>
+                      <h2 id="tj-wallet-title" className="tj-modal-title tj-druk">
+                        Connect wallet
+                      </h2>
+                      <p className="tj-modal-sub">Robinhood Chain, {CHAIN_ID}</p>
+                    </div>
+                    <button type="button" className="tj-modal-close" onClick={() => setPickerOpen(false)} aria-label="Close">
+                      <X size={18} aria-hidden />
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    className="tj-iconbtn"
-                    onClick={() => setPickerOpen(false)}
-                    aria-label="Close"
-                  >
-                    ✕
-                  </button>
-                </div>
 
-                <div style={{ padding: "0.75rem", display: "grid", gap: 6 }}>
-                  {available.length === 0 && (
-                    <p className="tj-hint" style={{ margin: 0 }}>
-                      No browser wallet detected. Install one below, then reload.
-                    </p>
-                  )}
+                  <div className="tj-modal-body">
+                    {available.length === 0 && (
+                      <p className="tj-modal-empty">No browser wallet detected. Install one below, then reload.</p>
+                    )}
 
-                  {available.map((connector) => {
-                    const logo = logoFor(connector);
-                    return (
-                      <button
-                        key={connector.uid}
-                        type="button"
-                        className="tj-wallet-row"
-                        disabled={connecting}
-                        onClick={() => void handlePick(connector)}
-                      >
-                        {logo ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img className="tj-wallet-logo" src={logo} alt="" />
-                        ) : (
-                          <span
-                            className="tj-wallet-logo"
-                            style={{
-                              display: "grid",
-                              placeItems: "center",
-                              border: "1px solid var(--rule-mid)",
-                              fontSize: 11,
-                            }}
-                          >
-                            {connector.name.slice(0, 1)}
-                          </span>
-                        )}
-                        <span className="tj-wallet-name">{connector.name}</span>
-                        <span className="tj-wallet-note">
-                          {pendingUid === connector.uid ? "opening…" : "connect"}
-                        </span>
-                      </button>
-                    );
-                  })}
-
-                  {missing.length > 0 && (
-                    <>
-                      <p className="tj-kicker" style={{ margin: "0.5rem 0 0.1rem" }}>
-                        Not installed
-                      </p>
-                      {missing.map((wallet) => (
-                        <a
-                          key={wallet.key}
+                    {available.map((connector) => {
+                      const logo = logoFor(connector);
+                      const pending = pendingUid === connector.uid;
+                      return (
+                        <button
+                          key={connector.uid}
+                          type="button"
                           className="tj-wallet-row"
-                          href={wallet.installUrl}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                          style={{ textDecoration: "none", color: "inherit" }}
+                          disabled={connecting}
+                          data-pending={pending || undefined}
+                          onClick={() => void handlePick(connector)}
                         >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img className="tj-wallet-logo" src={wallet.logo} alt="" />
-                          <span className="tj-wallet-name">{wallet.name}</span>
-                          <span className="tj-wallet-note">install ↗</span>
-                        </a>
-                      ))}
-                    </>
-                  )}
+                          <span className="tj-wallet-tile">
+                            {logo ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img className="tj-wallet-logo" src={logo} alt="" />
+                            ) : (
+                              <WalletIcon size={20} aria-hidden />
+                            )}
+                          </span>
+                          <span className="tj-wallet-name">
+                            {connector.id === "injected" ? "Browser wallet" : connector.name}
+                          </span>
+                          <span className="tj-wallet-note">
+                            {pending ? (
+                              <>
+                                Check your wallet <Loader2 className="tj-spin" size={16} aria-hidden />
+                              </>
+                            ) : (
+                              <ChevronRight size={18} aria-hidden />
+                            )}
+                          </span>
+                        </button>
+                      );
+                    })}
 
-                  {error && (
-                    <p
-                      style={{
-                        margin: "0.35rem 0 0",
-                        fontSize: 11,
-                        color: "var(--down)",
-                      }}
-                    >
-                      {error}
-                    </p>
-                  )}
+                    {error && (
+                      <p className="tj-modal-error" role="alert">
+                        {error}
+                      </p>
+                    )}
 
-                  <p
-                    className="tj-hint"
-                    style={{ margin: "0.6rem 0 0", lineHeight: 1.5 }}
-                  >
-                    Taojia never asks for a seed phrase and never moves funds without
-                    a signature you approve.
+                    {missing.length > 0 && (
+                      <>
+                        <p className="tj-modal-label">Get another wallet</p>
+                        <div className="tj-wallet-install">
+                          {missing.map((wallet) => (
+                            <a key={wallet.key} href={wallet.installUrl} target="_blank" rel="noreferrer noopener">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={wallet.logo} alt="" />
+                              <span>{wallet.name.replace(/ Wallet$/, "")}</span>
+                              <ArrowUpRight size={13} aria-hidden />
+                            </a>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  <p className="tj-modal-foot">
+                    <ShieldCheck size={16} aria-hidden />
+                    Taojia never asks for a seed phrase and never moves funds without a signature you approve.
                   </p>
                 </div>
               </div>
