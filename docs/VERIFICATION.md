@@ -151,3 +151,12 @@ Masih terbuka: 3 record deal lama (2 Des) tetap `awaiting_settlement` karena `de
 | API: house beli dari tester (NVDA) | tx `0xc30a1f121ed7dc0ee5c62044d76db28051b4139e335cc5bfedf29e459d9603db`, gas 214658, saldo tepat, terindeks | idem |
 | Browser dengan wallet suntikan | 7/7 langkah sampai `settle()` terindeks | `evidence/e2e/browser-solo.json` + screenshot |
 | CI | verify + migrasi D1 + deploy + smoke hijau | run 47469560142 |
+
+## 21. E2E testnet dengan UI baru, deploy `5a278fd` (5 Des 2026)
+| Alur | Hasil | Bukti |
+|---|---|---|
+| Browser dengan wallet suntikan | 7/7 langkah sampai `settle()` terindeks | `evidence/e2e/browser-solo.json` + screenshot |
+| API: house jual ke tester (AAPL) | tx `0xf1bdef23cb84d1d96ebf6ea78517fa27042cd6459d98589f3b02e40cea3ae8c9`, gas 197558, terindeks | `evidence/e2e/house-solo-46630.json` |
+| API: house beli dari tester (NVDA) | tx `0x9478a72c019e14b45443c1e985427112cbdb0e84fd3784f137f9bf0e598338fd`, gas 214658, terindeks | idem |
+| Halaman History live | 12 baris, tanpa error halaman, semua deal punya ticker | pemeriksaan Chromium headless |
+| CI | verify + deploy + smoke hijau | run 47476394840 |

@@ -1,27 +1,27 @@
 {
-  "checkedAt": "2026-12-05T03:03:14.075Z",
+  "checkedAt": "2026-12-05T06:13:57.148Z",
   "api": "https://api.taojia.asifaq.com",
-  "wallet": "0xcD48b87679EB49ddB8311A6390FFf97f3a604bc5",
+  "wallet": "0x36eB249b38058d82F21F13112517F4F78B201f49",
   "results": [
     {
       "side": "buyer",
       "ticker": "AAPL",
-      "negotiationId": "neg_dbb4cddd363b060b1d5e99cdde575f0f",
-      "dealId": "0xae778be89ff18e60495e7604d0d0bb3e85dfb320bd9b786f37029071005ffe08",
-      "txHash": "0xdd4d224c265086f5f47836d6ea47bf4fedc80a1b8e0d01d43059ec7b49f08a25",
+      "negotiationId": "neg_370607959c287d24f4faa625b417faa0",
+      "dealId": "0x7c8cd5cebaa325289dc9eacc9d275bea3fa4f2dfdd1b2a58b15bbb6ffc88bf8a",
+      "txHash": "0xf1bdef23cb84d1d96ebf6ea78517fa27042cd6459d98589f3b02e40cea3ae8c9",
       "gasUsed": "197558",
-      "price": "352008000",
-      "usdgDelta": "-70507202",
+      "price": "351824957",
+      "usdgDelta": "-70470538",
       "stockDelta": "200000000000000000",
       "indexed": true,
-      "offers": 6
+      "offers": 8
     },
     {
       "side": "seller",
       "ticker": "NVDA",
-      "negotiationId": "neg_3504caa34b31bded09eb71dd425001f9",
-      "dealId": "0xc73e2f2bcc7de971784807e8484811e59eca63561500a1ab8e5ff083f45fef8a",
-      "txHash": "0xc30a1f121ed7dc0ee5c62044d76db28051b4139e335cc5bfedf29e459d9603db",
+      "negotiationId": "neg_2cecbbb57276910b6bf52243bd62e026",
+      "dealId": "0x59e53481d77c259b8c7638adec42c23543f024add135a2135a0185906bd82c0e",
+      "txHash": "0x9478a72c019e14b45443c1e985427112cbdb0e84fd3784f137f9bf0e598338fd",
       "gasUsed": "214658",
       "price": "153720000",
       "usdgDelta": "30697884",
