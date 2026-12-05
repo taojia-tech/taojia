@@ -17,7 +17,7 @@ Faucet ETH dikirim ke deployer (0.01 ETH cukup; biaya deploy ~0.0011 ETH).
 ```
 pnpm run deploy:settlement:testnet              # simulasi
 pnpm run deploy:settlement:testnet:broadcast    # kirim
-node scripts/verify-testnet-deploy.mjs
+node scripts/verify/verify-testnet-deploy.mjs
 ```
 Hasil di `evidence/deploy/testnet-46630-settlement.json`: settlement proxy
 `0xe628ebc6180e136e36d812575f2ffc46e2ccffdd`, MockUSDG `0x86d3d67889905aebc137c758cdf8474a8546f636`, 11 mock stock `tAAPL…tANT`.

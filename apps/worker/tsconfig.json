@@ -18,7 +18,8 @@
     "baseUrl": ".",
     "paths": {
       "@taojia/engine": ["./src/types/engine.d.ts"],
-      "@taojia/protocol": ["./src/types/protocol.d.ts"]
+      "@taojia/protocol": ["./src/types/protocol.d.ts"],
+      "@taojia/chain-config": ["../../config/chain.json"]
     }
   },
   "include": ["src/**/*.ts", "test/**/*.ts"]

@@ -19,7 +19,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body className="antialiased">
-        {IS_TESTNET && <div className="tj-env-banner" role="status">TESTNET · MOCK TOKENS AND PRICES · NOT MAINNET</div>}
+        <div className="tj-env-banner" role="status">
+          {IS_TESTNET
+            ? "TESTNET · MOCK TOKENS AND PRICES · NOT MAINNET"
+            : "BETA · REAL FUNDS · CONTRACT NOT EXTERNALLY AUDITED · 1,000 USDG PER DEAL"}
+        </div>
         <Providers>{children}</Providers>
       </body>
     </html>

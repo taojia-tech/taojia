@@ -1,0 +1,115 @@
+{
+  "checkedAt": "2026-12-05T01:55:14.885Z",
+  "block": "130298205",
+  "beaconImplementation": "0xb35490d6f9163de4f80d88dc75c3516eb64c5ae2",
+  "tokens": [
+    {
+      "ticker": "AAPL",
+      "multiplier": "1001090616965388660",
+      "multiplierPending": false,
+      "paused": false,
+      "apiMid": 344.875,
+      "feedPerShare": 345.06599999622534,
+      "feedAgeHours": 5.859166666666667,
+      "gapBps": 6
+    },
+    {
+      "ticker": "NVDA",
+      "multiplier": "1001881931119260730",
+      "multiplierPending": false,
+      "paused": false,
+      "apiMid": 133.615,
+      "feedPerShare": 134.10999999760048,
+      "feedAgeHours": 2.627222222222222,
+      "gapBps": 37
+    },
+    {
+      "ticker": "TSLA",
+      "multiplier": "1000000000000000000",
+      "multiplierPending": false,
+      "paused": false,
+      "apiMid": 405.31,
+      "feedPerShare": 406.04999999,
+      "feedAgeHours": 2.698888888888889,
+      "gapBps": 18
+    },
+    {
+      "ticker": "SPY",
+      "multiplier": "1001717991187472003",
+      "multiplierPending": false,
+      "paused": false,
+      "apiMid": 723.21,
+      "feedPerShare": 726.534949998512,
+      "feedAgeHours": 5.526666666666666,
+      "gapBps": 46
+    },
+    {
+      "ticker": "QQQ",
+      "multiplier": "1000700791241405425",
+      "multiplierPending": false,
+      "paused": false,
+      "apiMid": 647.56,
+      "feedPerShare": 648.9769999925317,
+      "feedAgeHours": 1.9997222222222222,
+      "gapBps": 22
+    },
+    {
+      "ticker": "MSFT",
+      "multiplier": "1001737154378546732",
+      "multiplierPending": false,
+      "paused": false,
+      "apiMid": 446.45,
+      "feedPerShare": 448.1509999981032,
+      "feedAgeHours": 2.6966666666666668,
+      "gapBps": 38
+    },
+    {
+      "ticker": "GOOGL",
+      "multiplier": "1000193924414112587",
+      "multiplierPending": false,
+      "paused": false,
+      "apiMid": 281.89,
+      "feedPerShare": 282.22499999222856,
+      "feedAgeHours": 2.6994444444444445,
+      "gapBps": 12
+    },
+    {
+      "ticker": "AMZN",
+      "multiplier": "1000000000000000000",
+      "multiplierPending": false,
+      "paused": false,
+      "apiMid": 251.9,
+      "feedPerShare": 251.931,
+      "feedAgeHours": 1.6694444444444445,
+      "gapBps": 1
+    },
+    {
+      "ticker": "META",
+      "multiplier": "1000541459879451635",
+      "multiplierPending": false,
+      "paused": false,
+      "apiMid": 618.075,
+      "feedPerShare": 617.6159999950952,
+      "feedAgeHours": 1.6433333333333333,
+      "gapBps": -7
+    },
+    {
+      "ticker": "SPCX",
+      "multiplier": "1000000000000000000",
+      "multiplierPending": false,
+      "paused": false,
+      "apiMid": 130.655,
+      "feedPerShare": 130.69,
+      "feedAgeHours": 1.0586111111111112,
+      "gapBps": 3
+    },
+    {
+      "ticker": "ANT",
+      "multiplier": "1000000000000000000",
+      "multiplierPending": false,
+      "paused": false,
+      "apiMid": 125.11
+    }
+  ],
+  "failures": []
+}

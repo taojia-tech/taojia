@@ -91,7 +91,7 @@ export const authRoutes = [
     });
     if (!result.ok) throw unauthorized(result.code, `SIWE verification failed: ${result.code}`);
 
-    await db.consumeNonce(parsed.nonce);
+    if (!(await db.consumeNonce(parsed.nonce))) throw unauthorized("NonceUsed", "nonce has already been used");
     await db.upsertUser(result.address, now);
     const { token, expiresAt } = await createSession(env, result.address, now);
     await db.insertSession(newSessionId(), result.address, now, expiresAt);

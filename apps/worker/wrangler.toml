@@ -9,6 +9,9 @@ compatibility_flags = ["nodejs_compat"]
 
 workers_dev = true
 
+[alias]
+"@taojia/chain-config" = "../../config/chain.json"
+
 # ---------------------------------------------------------------------------
 # Non-secret configuration. Mirrors config/chain.json + config/policy.json
 # (single source of truth is the repo config; these are deploy-time overrides).

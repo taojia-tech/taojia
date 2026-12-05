@@ -49,7 +49,9 @@ abstract contract Base is Test {
 
         address impl = address(new TaojiaSettlement());
         address proxy = address(
-            new ERC1967Proxy(impl, abi.encodeCall(TaojiaSettlement.initialize, (treasury, admin, address(usdg))))
+            new ERC1967Proxy(
+                impl, abi.encodeCall(TaojiaSettlement.initialize, (treasury, admin, address(usdg), new address[](0)))
+            )
         );
         settlement = TaojiaSettlement(proxy);
 

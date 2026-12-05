@@ -10,7 +10,7 @@
  *   node scripts/deploy/deploy-settlement.mjs --chain testnet --broadcast
  *   node scripts/deploy/deploy-settlement.mjs --chain mainnet --broadcast
  */
-import { readFile, mkdir, rm } from "node:fs/promises";
+import { readFile, mkdir, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -18,6 +18,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadEnvFile } from "./env-loader.mjs";
 import { buildForgeArgs, cleanupDryRunArtifacts } from "./forge-args.mjs";
+import { loadProfile, option } from "./profile.mjs";
+import { mainnetPreflight } from "./mainnet-preflight.mjs";
 
 const ROOT_URL = new URL("../../", import.meta.url);
 const ROOT = fileURLToPath(ROOT_URL);
@@ -25,7 +27,7 @@ const SCRIPT_MAINNET = "contracts/script/DeployTaojiaSettlement.s.sol";
 const SCRIPT_TESTNET = "contracts/script/DeployTaojiaTestnet.s.sol";
 
 const argv = process.argv.slice(2);
-const chainArg = (argv.find((a) => a.startsWith("--chain=")) ?? "--chain=testnet").split("=")[1];
+const chainArg = option(argv, "chain", "testnet");
 const broadcast = argv.includes("--broadcast");
 const skipPreflight = argv.includes("--skip-preflight");
 if (chainArg !== "mainnet" && chainArg !== "testnet") {
@@ -36,7 +38,8 @@ const isMainnet = chainArg === "mainnet";
 
 const envFile = process.env.TAOJIA_ENV_FILE || join(ROOT, "contracts", ".env");
 const env = loadEnvFile({ filePath: envFile });
-const cfg = JSON.parse(await readFile(new URL("config/chain.json", ROOT_URL), "utf8"));
+const profile = loadProfile(chainArg);
+const cfg = profile.config;
 const activeChainId = Number(cfg.chain.chainId ?? cfg.chain.mainnetChainId ?? cfg.chain.testnetChainId);
 const requestedChainId = isMainnet ? Number(env.RH_MAINNET_CHAIN_ID ?? 4663) : Number(env.RH_TESTNET_CHAIN_ID ?? 46630);
 const chainId = requestedChainId;
@@ -57,9 +60,13 @@ function fail(messages) {
   process.exit(1);
 }
 
+if (isMainnet && broadcast && (skipPreflight || !argv.includes("--confirm-mainnet"))) {
+  fail(["a mainnet broadcast needs --confirm-mainnet and cannot skip the preflight"]);
+}
+
 if (!skipPreflight) {
   const problems = [];
-  if (requestedChainId !== activeChainId) problems.push(`requested chain ${requestedChainId} is not the active configured chain (${activeChainId}); update config/chain.json explicitly before deploying`);
+  if (requestedChainId !== activeChainId) problems.push(`requested chain ${requestedChainId} does not match ${profile.chainFile} (${activeChainId})`);
   if (!rpcUrl) problems.push(`missing ${isMainnet ? "RH_MAINNET_RPC_PRIMARY" : "RH_TESTNET_RPC_PRIMARY"}`);
   if (!privateKey) problems.push("missing DEPLOYER_PRIVATE_KEY (or RH_*_DEPLOYER_PRIVATE_KEY)");
   if (!treasury) problems.push(isMainnet ? "missing TAOJIA_TREASURY" : "missing TAOJIA_TESTNET_TREASURY");
@@ -81,6 +88,11 @@ if (!skipPreflight) {
     } catch (e) {
       fail([`cannot reach RPC ${rpcUrl}: ${e.message}`]);
     }
+  }
+
+  if (isMainnet) {
+    const mainnetProblems = await mainnetPreflight({ rpcUrl, config: cfg, privateKey, admin, treasury, usdg });
+    if (mainnetProblems.length) fail(mainnetProblems);
   }
 
   console.log(`Preflight OK: ${chainArg} (chain ${chainId})`);
@@ -135,6 +147,15 @@ child.on("close", async (code) => {
     console.log("\nDeployment manifest:");
     console.log(JSON.stringify(manifest, null, 2));
     if (!broadcast) console.log("\n(SIMULATION manifest shown above; nothing committed.)");
+  }
+  if (code === 0 && broadcast && isMainnet && existsSync(manifestPath)) {
+    // The one place the live addresses enter the config; Worker and web read them from here.
+    const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+    const path = join(ROOT, profile.chainFile);
+    const next = JSON.parse(await readFile(path, "utf8"));
+    next.contracts.settlement = { proxy: manifest.proxy, implementation: manifest.implementation };
+    await writeFile(path, `${JSON.stringify(next, null, 2)}\n`);
+    console.log(`\nUpdated ${profile.chainFile}. Next: node scripts/deploy/verify-mainnet.mjs`);
   }
   if (!broadcast && dryRunDir) await cleanupDryRunArtifacts({ dryRunDir }).catch(() => {});
   process.exit(code ?? 1);

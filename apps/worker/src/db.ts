@@ -149,8 +149,10 @@ export class Database {
     return this.db.prepare("SELECT * FROM auth_nonces WHERE nonce = ?1").bind(nonce).first<AuthNonceRow>();
   }
 
-  async consumeNonce(nonce: string): Promise<void> {
-    await this.db.prepare("UPDATE auth_nonces SET used = 1 WHERE nonce = ?1").bind(nonce).run();
+  /** Atomic single use: false when another request consumed the nonce first. */
+  async consumeNonce(nonce: string): Promise<boolean> {
+    const result = await this.db.prepare("UPDATE auth_nonces SET used = 1 WHERE nonce = ?1 AND used = 0").bind(nonce).run();
+    return result.meta.changes === 1;
   }
 
   async insertSession(id: string, address: Address, now: number, expiresAt: number): Promise<void> {
@@ -201,6 +203,14 @@ export class Database {
     const row = await this.db
       .prepare("SELECT COUNT(*) AS n FROM mandates WHERE owner = ?1 AND status IN ('open','negotiating') AND (expires_at IS NULL OR expires_at > ?2)")
       .bind(owner, now)
+      .first<{ n: number }>();
+    return row?.n ?? 0;
+  }
+
+  async countMandatesCreatedSince(owner: Address, since: number): Promise<number> {
+    const row = await this.db
+      .prepare("SELECT COUNT(*) AS n FROM mandates WHERE owner = ?1 AND created_at > ?2")
+      .bind(owner, since)
       .first<{ n: number }>();
     return row?.n ?? 0;
   }

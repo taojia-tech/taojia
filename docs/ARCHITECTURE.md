@@ -30,7 +30,7 @@ Wallet (manusia)                      Cloudflare (free tier)
 | `contracts` | `TaojiaSettlement` (UUPS) + mock + test Foundry | Foundry root = repo root |
 | `apps/worker` | API, Durable Objects, D1, cron, klien Gemini | Cloudflare Workers |
 | `apps/web` | 8 halaman brief, wagmi/viem, SIWE | Next.js 15 + OpenNext |
-| `config` | `chain.json` (mainnet), `chain.testnet.json`, `policy.json` | satu sumber kebenaran non-rahasia |
+| `config` | `chain.json` (testnet aktif), `chain.mainnet.json`, `policy.json` | satu sumber kebenaran non-rahasia |
 | `evidence` | hasil verifikasi onchain, test vectors, E2E, deploy | bukti, bukan dokumentasi naratif |
 
 ## 2. Alur satu deal (6 langkah)
@@ -56,10 +56,13 @@ Stock Token adalah proxy yang bisa di-pause / di-`adminBurn` / di-upgrade admin.
 ## 5. Operasional (dari BELL)
 - Deploy kontrak: `scripts/deploy/deploy-settlement.mjs` (env-loader + `forge script`, default simulasi,
   wajib `--broadcast`, manifest ke `evidence/deploy/`).
-- Deploy worker testnet: `scripts/deploy/deploy-worker-testnet.mjs` (swap config → deploy → restore).
+- Deploy worker testnet: `scripts/deploy/deploy-worker.mjs`; mainnet: tambah `--profile mainnet`.
 - Gate: `pnpm check` (secrets + syntax), `pnpm test` (protocol+engine), `pnpm contracts:test` (Foundry).
 
 ## 6. Batasan yang disengaja
 - Tanpa audit eksternal; cap 1.000 USDG per deal saat beta.
 - Admin adalah Safe 2-of-3 (mainnet), tanpa timelock (keputusan pemilik).
 - Testnet memakai mock token; tidak ada Chainlink di 46630 → harga di-seed ke D1 (source `mock`).
+
+## 7. Profil deploy
+Testnet (`config/chain.json`, `wrangler.toml`) di-deploy CI. Mainnet (`config/chain.mainnet.json`, `wrangler.mainnet.toml`) hanya manual dengan `--profile mainnet`. Worker memilih file chain lewat alias build `@taojia/chain-config`.

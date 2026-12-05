@@ -1,0 +1,19 @@
+// Taojia MAINNET web Worker. Deploy only by hand:
+//   node scripts/deploy/deploy-web.mjs --profile mainnet
+// All NEXT_PUBLIC_* values are baked in at build time from config/chain.mainnet.json.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "taojia-web-mainnet",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": false,
+  "routes": [{ "pattern": "mainnet.taojia.asifaq.com", "custom_domain": true }],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

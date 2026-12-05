@@ -3,7 +3,7 @@
 // Responsibilities: HTTP API routing, SIWE auth, edge geo-block, D1 access, and the
 // two cron handlers. Durable Objects are exported alongside; the platform never holds
 // user keys and never pays gas.
-import { GEO_BLOCKED, TOKENS } from "./config";
+import { CHAIN_ID, GEO_BLOCKED, TOKENS } from "./config";
 import type { Env } from "./env";
 import { ApiError, forbidden, serverError } from "./lib/errors";
 import { geoDecision } from "./lib/geo";
@@ -78,6 +78,11 @@ async function handleFetch(request: Request, env: Env, ctx: ExecutionContext): P
           "access-control-max-age": "86400",
         },
       }));
+    }
+
+    // A bundle built for one chain must never run with another chain's settings.
+    if (env.CHAIN_ID && (Number(env.CHAIN_ID) !== CHAIN_ID || (env.ENVIRONMENT === "production" && /^0x0{40}$/.test(env.SETTLEMENT_ADDRESS)))) {
+      throw serverError("ConfigMismatch", "chain configuration of this deployment is incomplete or inconsistent");
     }
 
     // Geo-block runs before any other logic (Plan section 8).

@@ -21,8 +21,8 @@ interface VmDeploy {
 
 /// @notice Taojia deployment for Robinhood Chain: testnet (46630) and mainnet (4663).
 /// @dev Env-driven and fail-closed. Deploys the TaojiaSettlement implementation plus an
-/// ERC1967 proxy, calls initialize(treasury, admin, usdg), and (only when the admin is the
-/// deployer, i.e. testnet) allow-lists the Stock Tokens in the same broadcast. Writes a
+/// ERC1967 proxy whose initializer allow-lists the Stock Tokens atomically, so the Safe
+/// admin needs no follow-up action. Writes a
 /// manifest to TAOJIA_MANIFEST_PATH (default evidence/deploy/settlement.json).
 ///
 /// Simulate testnet:  forge script contracts/script/DeployTaojiaSettlement.s.sol --rpc-url $RH_TESTNET_RPC_PRIMARY -vvv
@@ -52,22 +52,16 @@ contract DeployTaojiaSettlement {
             require(admin != deployer, "mainnet admin must be the Safe (set TAOJIA_ADMIN_SAFE)");
         }
 
-        uint256 allowedCount = 0;
+        address[] memory tokens = _parseAddresses(vm.envOr("TAOJIA_ALLOWED_TOKENS", string("")));
+        require(!isMainnet || tokens.length > 0, "TAOJIA_ALLOWED_TOKENS required");
 
         vm.startBroadcast(pk);
         TaojiaSettlement impl = new TaojiaSettlement();
-        ERC1967Proxy proxy = new ERC1967Proxy(address(impl), abi.encodeCall(TaojiaSettlement.initialize, (treasury, admin, usdg)));
-        TaojiaSettlement settlement = TaojiaSettlement(address(proxy));
-
-        // Only the admin can allow-list. When the deployer is the admin (testnet), do it now.
-        if (admin == deployer) {
-            address[] memory tokens = _parseAddresses(vm.envOr("TAOJIA_ALLOWED_TOKENS", string("")));
-            for (uint256 i = 0; i < tokens.length; i++) {
-                settlement.setTokenAllowed(tokens[i], true);
-            }
-            allowedCount = tokens.length;
-        }
+        ERC1967Proxy proxy = new ERC1967Proxy(
+            address(impl), abi.encodeCall(TaojiaSettlement.initialize, (treasury, admin, usdg, tokens))
+        );
         vm.stopBroadcast();
+        uint256 allowedCount = tokens.length;
 
         _writeManifest(deployer, admin, treasury, usdg, address(impl), address(proxy), allowedCount);
     }

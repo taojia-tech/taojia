@@ -10,6 +10,7 @@ import type { Address, Env } from "../env";
 import { randomHex } from "./bytes";
 
 export function houseAccount(env: Env): PrivateKeyAccount | null {
+  if (env.HOUSE_ENABLED === "false") return null;
   const key = env.HOUSE_PRIVATE_KEY?.trim();
   if (!key) return null;
   try {

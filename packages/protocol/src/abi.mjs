@@ -82,7 +82,7 @@ export const TAOJIA_SETTLEMENT_ABI = [
   { type: "function", name: "setPaused", stateMutability: "nonpayable", inputs: [{ name: "p", type: "bool" }], outputs: [] },
   { type: "function", name: "setTokenAllowed", stateMutability: "nonpayable", inputs: [{ name: "t", type: "address" }, { name: "ok", type: "bool" }], outputs: [] },
   { type: "function", name: "setTreasury", stateMutability: "nonpayable", inputs: [{ name: "t", type: "address" }], outputs: [] },
-  { type: "function", name: "initialize", stateMutability: "nonpayable", inputs: [{ name: "treasury_", type: "address" }, { name: "admin_", type: "address" }, { name: "usdg_", type: "address" }], outputs: [] },
+  { type: "function", name: "initialize", stateMutability: "nonpayable", inputs: [{ name: "treasury_", type: "address" }, { name: "admin_", type: "address" }, { name: "usdg_", type: "address" }, { name: "tokens_", type: "address[]" }], outputs: [] },
   { type: "function", name: "proxiableUUID", stateMutability: "view", inputs: [], outputs: [{ type: "bytes32" }] },
   // events
   { type: "event", name: "Settled", inputs: [

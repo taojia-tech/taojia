@@ -34,6 +34,9 @@ export interface Env {
   RESERVE_ENC_KEY?: string;
   SESSION_SECRET?: string;
   HOUSE_PRIVATE_KEY?: string;
+
+  /** "false" turns the house desk off entirely, whatever secrets exist. */
+  HOUSE_ENABLED?: string;
 }
 
 export type Address = `0x${string}`;

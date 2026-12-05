@@ -84,7 +84,7 @@ const checks = {
 };
 const ok = Object.values(checks).every(Boolean);
 mkdirSync("evidence", { recursive: true });
-writeFileSync("evidence/item-11-uups-upgrade.json", JSON.stringify({ chainId: CHAIN_ID, proxy: PROXY, originalImpl: ORIGINAL_IMPL, v2Impl, upgradeTx: upHash, rollbackTx: rbHash, before, after, version: version.toString(), newField: newField.toString(), checks, result: ok ? "OK" : "FAIL", checkedAt: new Date().toISOString() }, null, 2));
+writeFileSync("evidence/onchain/item-11-uups-upgrade.json", JSON.stringify({ chainId: CHAIN_ID, proxy: PROXY, originalImpl: ORIGINAL_IMPL, v2Impl, upgradeTx: upHash, rollbackTx: rbHash, before, after, version: version.toString(), newField: newField.toString(), checks, result: ok ? "OK" : "FAIL", checkedAt: new Date().toISOString() }, null, 2));
 console.log(JSON.stringify(checks, null, 2));
 console.log("RESULT:", ok ? "UUPS UPGRADE OK" : "FAIL");
 if (!ok) process.exit(1);

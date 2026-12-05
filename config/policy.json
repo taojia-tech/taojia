@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "source": "Taojia Developer Brief (Final) + Implementation Plan. Design numbers come from the owner's brief decisions.",
+  "source": "docs/BRIEF.md + docs/PLAN.md. Design numbers come from the owner's brief decisions.",
   "settlement": {
     "maxDealUsdg": "1000000000",
     "maxDealUsdgNote": "beta cap 1000 USDG (6 decimals)",
@@ -45,8 +45,8 @@
     "usesLlmNote": "house agent uses the code concession curve, not the LLM (plan addition, pending owner sign-off)"
   },
   "tiers": {
-    "free": { "activeMandates": 3 },
-    "premium": { "activeMandates": 20, "priceUsdg": 10, "periodDays": 30 }
+    "free": { "activeMandates": 3, "mandatesPerDay": 20 },
+    "premium": { "activeMandates": 20, "mandatesPerDay": 100, "priceUsdg": 10, "periodDays": 30 }
   },
   "geo": {
     "blocked": ["US", "CA", "GB", "CH", "CU", "BY", "IR", "KP", "RU", "SY", "UA", "SS", "SD", "MM", "VE"],

@@ -1,6 +1,6 @@
 // Chain constants, token registry, and contract ABIs.
 // Defaults are mainnet (chain 4663). A testnet build overrides them with NEXT_PUBLIC_* env
-// vars at build time (see docs/RUNBOOK-TESTNET.md). Never honored by symbol: by address.
+// vars at build time (see docs/RUNBOOK.md). Never honored by symbol: by address.
 import { defineChain } from "viem";
 import type { Abi } from "viem";
 import {
@@ -15,10 +15,10 @@ const IS_TESTNET = CHAIN_ID === 46630;
 
 const DEFAULT_RPC = IS_TESTNET
   ? "https://robinhood-sepolia-rpc.publicnode.com"
-  : "https://rpc.mainnet.chain.robinhood.com";
+  : "https://robinhood-rpc.publicnode.com";
 const DEFAULT_EXPLORER = IS_TESTNET
   ? "https://explorer.testnet.chain.robinhood.com"
-  : "https://explorer.chain.robinhood.com";
+  : "https://robinhoodchain.blockscout.com";
 
 export const RPC_URL = process.env.NEXT_PUBLIC_RPC_URL ?? DEFAULT_RPC;
 

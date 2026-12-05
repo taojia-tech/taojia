@@ -1,10 +1,13 @@
-// Mock-price refresher for chains without Chainlink feeds (testnet 46630 / Elysium 99801).
+// Mock-price refresher for chains without Chainlink feeds (testnet 46630).
 // Keeps the seeded D1 rows fresh so `age_sec` never trips the 24h staleness guard.
 // Reads the current rows and rewrites them with `updated_at = now`.
+import { TOKENS } from "../config";
 import { database } from "../db";
 import type { Env } from "../env";
 
 export async function refreshSeededPrices(env: Env): Promise<number> {
+  // Never on a chain with real feeds: it would mark stale or halted prices as fresh.
+  if (TOKENS.some((token) => token.feed !== null)) return 0;
   const db = database(env.DB);
   const now = Math.floor(Date.now() / 1000);
   const rows = await db.listPrices();

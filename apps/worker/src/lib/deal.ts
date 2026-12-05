@@ -14,6 +14,7 @@ import {
 } from "@taojia/protocol";
 import { FEE_BPS_EACH } from "../config";
 import type { Address } from "../env";
+import { randomHex } from "./bytes";
 
 export interface DealParties {
   buyer: Address;
@@ -36,12 +37,13 @@ export interface BuiltDeal {
   violations: string[];
 }
 
-/** Deterministic bytes32 deal id from the deal contents (prevents double-settle confusion). */
+/** Unguessable bytes32 deal id (Brief decision 17): the deal contents salted with 32 random bytes. */
 export function computeDealId(parts: Omit<DealParties, "ticker"> & { usdgAmount: bigint; deadline: bigint }): `0x${string}` {
   return keccak256(
     encodePacked(
-      ["address", "address", "address", "uint256", "uint256", "uint256", "uint256", "uint64"],
+      ["bytes32", "address", "address", "address", "uint256", "uint256", "uint256", "uint256", "uint64"],
       [
+        `0x${randomHex(32)}`,
         parts.buyer,
         parts.seller,
         parts.stockToken,

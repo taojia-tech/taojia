@@ -1,7 +1,8 @@
 // Typed view over the repo's single source of truth: config/chain.json and
 // config/policy.json (Plan section 11 "non-secret configuration"). The Worker
 // imports the JSON at build time; there is no runtime config fetch.
-import chainJson from "../../../config/chain.json";
+// Resolved per deployment profile: wrangler*.toml [alias] picks the chain file.
+import chainJson from "@taojia/chain-config";
 import policyJson from "../../../config/policy.json";
 import type { Address } from "./env";
 
@@ -74,8 +75,8 @@ export interface Policy {
     usesLlm: boolean;
   };
   tiers: {
-    free: { activeMandates: number };
-    premium: { activeMandates: number; priceUsdg: number; periodDays: number };
+    free: { activeMandates: number; mandatesPerDay: number };
+    premium: { activeMandates: number; mandatesPerDay: number; priceUsdg: number; periodDays: number };
   };
   geo: { blocked: string[]; requireNonUsPersonAttestation: boolean };
 }

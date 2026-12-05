@@ -120,7 +120,7 @@ export async function runPriceCron(env: Env): Promise<void> {
   // ANT: no Chainlink feed, use the Robinhood API; unavailable on failure or halt.
   const ant = TOKENS.find((token) => token.ticker === "ANT");
   if (ant) {
-    const antRow = await buildAntPriceRow(ant, now);
+    const antRow = await buildAntPriceRow(ant, grouped.get(ant.ticker) ?? {}, now, beaconChanged || chainOutage);
     await db.upsertPrice(antRow);
   }
 }
@@ -179,11 +179,23 @@ function buildPriceRow(input: {
   };
 }
 
-async function buildAntPriceRow(token: TokenEntry, now: number): Promise<PriceRow> {
+async function buildAntPriceRow(
+  token: TokenEntry,
+  bucket: Partial<Record<BatchEntry["kind"], unknown>>,
+  now: number,
+  chainHalt: boolean,
+): Promise<PriceRow> {
+  const multiplier = toBigInt(bucket.uiMultiplier);
+  const newMultiplier = toBigInt(bucket.newUIMultiplier);
   const reasons: string[] = [];
+  if (chainHalt) reasons.push("ChainUnavailable");
+  if (multiplier === null) reasons.push("PriceUnavailable");
+  else if (newMultiplier !== null && newMultiplier !== multiplier) reasons.push("MultiplierPending");
+  if (bucket.oraclePaused === true) reasons.push("OraclePaused");
   let ref: bigint | null = null;
   let agedAt: number | null = null;
-  let tokenPaused = false;
+  let tokenPaused = bucket.tokenPaused === true;
+  if (tokenPaused) reasons.push("TokenPaused");
 
   if (!token.priceApi) {
     reasons.push("PriceUnavailable");
@@ -193,14 +205,11 @@ async function buildAntPriceRow(token: TokenEntry, now: number): Promise<PriceRo
       if (!response.ok) {
         reasons.push("PriceUnavailable");
       } else {
-        const payload = (await response.json()) as {
-          bid?: string | number;
-          ask?: string | number;
-          isTradingHalt?: boolean;
-          generatedAt?: string;
-        };
-        tokenPaused = payload.isTradingHalt === true;
-        if (tokenPaused) reasons.push("TokenPaused");
+        const payload = parseAntQuote(await response.json(), token.address);
+        if (payload.isTradingHalt === true && !tokenPaused) {
+          tokenPaused = true;
+          reasons.push("TokenPaused");
+        }
         if (payload.bid !== undefined && payload.ask !== undefined) {
           ref = midPriceMicro(payload.bid, payload.ask);
         }
@@ -221,7 +230,7 @@ async function buildAntPriceRow(token: TokenEntry, now: number): Promise<PriceRo
   return {
     ticker: token.ticker,
     ref_price: ref !== null ? ref.toString() : null,
-    multiplier: null,
+    multiplier: multiplier !== null ? multiplier.toString() : null,
     source: token.priceSource ?? "robinhoodApi",
     updated_at: agedAt ?? now,
     age_sec: agedAt !== null ? Math.max(0, now - agedAt) : null,
@@ -229,6 +238,22 @@ async function buildAntPriceRow(token: TokenEntry, now: number): Promise<PriceRo
     halted: reasons.length > 0 ? 1 : 0,
     halt_reason: reasons.length > 0 ? reasons.join(",") : null,
   };
+}
+
+interface AntQuote {
+  bid?: string | number;
+  ask?: string | number;
+  isTradingHalt?: boolean;
+  generatedAt?: string;
+}
+
+/** The live API answers `{ quotes: [...] }`. Only the quote deployed at our token address counts. */
+export function parseAntQuote(body: unknown, address: string): AntQuote {
+  const quotes = (body as { quotes?: Array<AntQuote & { deployments?: Array<{ contractAddress?: string }> }> } | null)?.quotes;
+  const match = quotes?.find((quote) =>
+    quote.deployments?.some((item) => item.contractAddress?.toLowerCase() === address.toLowerCase()),
+  );
+  return match ?? {};
 }
 
 function toBigInt(value: unknown): bigint | null {

@@ -39,6 +39,9 @@ node scripts/deploy/deploy-worker.mjs   # deploy Worker API kanonik
 node scripts/deploy/deploy-web.mjs      # build + deploy web kanonik
 ```
 
+## Mainnet (disiapkan, belum di-deploy)
+Chain 4663, config `config/chain.mainnet.json`, Worker `taojia-mainnet`, web `taojia-web-mainnet`. Deploy manual: `docs/MAINNET.md`.
+
 ## Arsip (non-aktif)
 
 Worker dan web untuk profil `*-testnet` dan `*-elysium` sudah **dihapus**. Database D1 `taojia`

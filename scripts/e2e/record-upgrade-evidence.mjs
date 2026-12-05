@@ -40,5 +40,5 @@ const evidence = {
   result: state.version === "2" && state.allowedAAPL === true ? "UPGRADE OK (rollback reverted)" : "FAIL",
   checkedAt: new Date().toISOString(),
 };
-writeFileSync("evidence/item-11-uups-upgrade.json", JSON.stringify(evidence, null, 2));
+writeFileSync("evidence/onchain/item-11-uups-upgrade.json", JSON.stringify(evidence, null, 2));
 console.log(JSON.stringify(evidence, null, 2));

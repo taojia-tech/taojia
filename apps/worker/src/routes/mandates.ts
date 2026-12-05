@@ -95,6 +95,12 @@ export const mandateRoutes = [
       throw conflict("TierLimit", `${tier} tier allows ${activeLimit} active mandates`);
     }
 
+    // Every mandate can start LLM negotiations; bound create/cancel churn per wallet per day.
+    const dailyLimit = tier === "premium" ? POLICY.tiers.premium.mandatesPerDay : POLICY.tiers.free.mandatesPerDay;
+    if ((await db.countMandatesCreatedSince(address, now - 86_400)) >= dailyLimit) {
+      throw conflict("DailyLimit", `${tier} tier allows ${dailyLimit} new mandates per 24 hours`);
+    }
+
     // Ticker must be tradeable right now.
     const price = await db.getPrice(body.ticker);
     if (!price) throw conflict("PriceUnavailable", `${body.ticker} has no price yet; the price cron has not run`);

@@ -1,14 +1,15 @@
 // Scheduler Durable Object.
 //
 // Cloudflare's free plan allows only 5 Cron Triggers per account; this account is at the
-// limit, so the testnet/elysium workers use a self-rescheduling DO alarm instead of [triggers].
+// limit, so the testnet worker uses a self-rescheduling DO alarm instead of [triggers].
 //
 // SCHEDULER_MODE:
 //   "off"     (default) — inert, native cron handles mainnet
 //   "price"             — run the price cron every minute (real Chainlink feeds)
-//   "seed"              — keep the seeded mock prices fresh (testnet/elysium, no feeds)
+//   "seed"              — keep the seeded mock prices fresh (testnet, no feeds)
 //   "indexer"           — run the chain indexer every minute (Settled/Cancelled -> D1)
 //   "both"              — keep mock prices fresh AND run the indexer (testnet default)
+//   "live"              — real price feeds AND the indexer every minute (mainnet)
 import { runIndexerCron } from "../cron/indexer";
 import { runPriceCron } from "../cron/price";
 import { refreshSeededPrices } from "../cron/seed";
@@ -51,6 +52,9 @@ export class Scheduler {
       } else if (mode === "seed") {
         await refreshSeededPrices(this.env);
       } else if (mode === "indexer") {
+        await runIndexerCron(this.env);
+      } else if (mode === "live") {
+        await runPriceCron(this.env);
         await runIndexerCron(this.env);
       } else if (mode === "both") {
         await refreshSeededPrices(this.env);

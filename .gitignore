@@ -31,8 +31,9 @@ coverage/
 Thumbs.db
 *.log
 
-# agent skill workspace
+# agent workspaces
 .superpowers/
+.claude/
 
 # foundry dry-run staging
 evidence/deploy/.dryrun-*/

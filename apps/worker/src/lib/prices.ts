@@ -13,7 +13,7 @@ export interface RefPriceInput {
 /**
  * USDG per raw (base) share, 6dp, from a Chainlink answer.
  * price = answer / 10^decimals / (uiMultiplier / 1e18)
- * chain.json uiMultiplierScale is 1e18 (verified, evidence/item-02).
+ * chain.json uiMultiplierScale is 1e18 (verified, evidence/onchain/item-02).
  */
 export function computeRefPriceMicro(input: RefPriceInput): bigint | null {
   const feedDecimals = input.feedDecimals ?? FEED_DECIMALS;

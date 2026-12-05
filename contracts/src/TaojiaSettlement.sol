@@ -117,6 +117,7 @@ contract TaojiaSettlement is Initializable, UUPSUpgradeable, EIP712Upgradeable, 
     event Cancelled(bytes32 indexed dealId, address indexed by);
     event Paused(bool p);
     event TokenAllowed(address indexed token, bool ok);
+    event TreasuryChanged(address indexed treasury);
 
     // ---------------------------------------------------------------------
     // Errors
@@ -135,6 +136,7 @@ contract TaojiaSettlement is Initializable, UUPSUpgradeable, EIP712Upgradeable, 
     error NonZeroResidual();
     error NotAuthorized();
     error IsPaused();
+    error ZeroAddress();
 
     // ---------------------------------------------------------------------
     // Modifiers
@@ -154,14 +156,23 @@ contract TaojiaSettlement is Initializable, UUPSUpgradeable, EIP712Upgradeable, 
         _disableInitializers();
     }
 
-    /// @notice Initialize the proxy. Domain: name "TaojiaSettlement", version "1", chainId 4663, verifyingContract = proxy.
-    function initialize(address treasury_, address admin_, address usdg_) external initializer {
+    /// @notice Initialize the proxy and allow-list the launch tokens in the same transaction, so a Safe admin
+    ///         needs no follow-up action before the first settlement.
+    /// @dev Domain: name "TaojiaSettlement", version "1", current chainId, verifyingContract = proxy.
+    function initialize(address treasury_, address admin_, address usdg_, address[] calldata tokens_)
+        external
+        initializer
+    {
+        if (treasury_ == address(0) || admin_ == address(0) || usdg_ == address(0)) revert ZeroAddress();
         __EIP712_init("TaojiaSettlement", "1");
         __ReentrancyGuard_init();
         __UUPSUpgradeable_init();
         treasury = treasury_;
         admin = admin_;
         usdg = usdg_;
+        for (uint256 i; i < tokens_.length; ++i) {
+            _setTokenAllowed(tokens_[i], true);
+        }
     }
 
     /// @inheritdoc UUPSUpgradeable
@@ -298,17 +309,24 @@ contract TaojiaSettlement is Initializable, UUPSUpgradeable, EIP712Upgradeable, 
     }
 
     function setTokenAllowed(address t, bool ok) external onlyAdmin {
-        allowedToken[t] = ok;
-        emit TokenAllowed(t, ok);
+        _setTokenAllowed(t, ok);
     }
 
     function setTreasury(address t) external onlyAdmin {
+        if (t == address(0)) revert ZeroAddress();
         treasury = t;
+        emit TreasuryChanged(t);
     }
 
     // ---------------------------------------------------------------------
     // Internals
     // ---------------------------------------------------------------------
+
+    function _setTokenAllowed(address t, bool ok) internal {
+        if (t == address(0)) revert ZeroAddress();
+        allowedToken[t] = ok;
+        emit TokenAllowed(t, ok);
+    }
 
     function _hashDeal(Deal calldata d) internal pure returns (bytes32) {
         return

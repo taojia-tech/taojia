@@ -46,7 +46,7 @@ contract DeployTaojiaTestnet {
         vm.startBroadcast(pk);
         MockUSDG usdg = new MockUSDG();
         TaojiaSettlement impl = new TaojiaSettlement();
-        ERC1967Proxy proxy = new ERC1967Proxy(address(impl), abi.encodeCall(TaojiaSettlement.initialize, (treasury, deployer, address(usdg))));
+        ERC1967Proxy proxy = new ERC1967Proxy(address(impl), abi.encodeCall(TaojiaSettlement.initialize, (treasury, deployer, address(usdg), new address[](0))));
         TaojiaSettlement settlement = TaojiaSettlement(address(proxy));
 
         address[] memory tokens = _deployStocks(settlement, tickers, deployer, house);
