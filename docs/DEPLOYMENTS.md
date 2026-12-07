@@ -41,7 +41,8 @@ node scripts/deploy/deploy-web.mjs      # build + deploy web kanonik
 
 Testnet adalah demo terbuka tanpa pembatasan negara dan tanpa atestasi non-US (`ATTESTATION_REQUIRED = "false"` di `apps/worker/wrangler.toml`). Atas instruksi pemilik, seluruh geoblok IP dan daftar pemblokiran negara dihapus dari kode untuk semua profil (tidak ada negara mana pun yang diblokir); atestasi mandiri non-US tetap aktif pada profil mainnet. Perubahan ini menggantikan mitigasi wilayah di Brief/Plan awal dan bukan validasi legalitas penawaran ke semua negara.
 
-## Mainnet (live)
+## Mainnet (live, domain utama)
+Web https://taojia.asifaq.com dan API https://api.taojia.asifaq.com sejak 7 Des 2026. Testnet pindah ke https://testnet.taojia.asifaq.com dan https://api-testnet.taojia.asifaq.com (SIWE_DOMAIN `testnet.taojia.asifaq.com`).
 Chain 4663. Kontrak di-deploy 7 Des 2026 dan lolos `pnpm run mainnet:verify` (bukti: `evidence/deploy/mainnet-4663-settlement.json`, `evidence/deploy/mainnet-4663-verify.json`).
 
 | Komponen | Alamat |
@@ -51,7 +52,7 @@ Chain 4663. Kontrak di-deploy 7 Des 2026 dan lolos `pnpm run mainnet:verify` (bu
 | Admin (Safe 2-of-3) | `0xd12EF276d817004C35ABd3f080d5B611eB9854BC` |
 | USDG | `0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168` |
 
-Worker `taojia-mainnet` (https://api-mainnet.taojia.asifaq.com, D1 `taojia-mainnet`) dan web `taojia-web-mainnet` (https://mainnet.taojia.asifaq.com) di-deploy 7 Des 2026. `/tokens` menampilkan 11 ticker dengan harga chainlink atau robinhoodApi, tanpa mock. House desk mati. Source kontrak belum dipublikasikan di explorer (Blockscout menolak request otomatis dari mesin deploy); langkah berikutnya di `docs/MAINNET.md`.
+Worker `taojia-mainnet` (https://api.taojia.asifaq.com, D1 `taojia-mainnet`) dan web `taojia-web-mainnet` (https://taojia.asifaq.com) di-deploy 7 Des 2026. `/tokens` menampilkan 11 ticker dengan harga chainlink atau robinhoodApi, tanpa mock. House desk mati. Source kontrak belum dipublikasikan di explorer (Blockscout menolak request otomatis dari mesin deploy); langkah berikutnya di `docs/MAINNET.md`.
 
 ## Arsip (non-aktif)
 

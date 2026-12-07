@@ -31,14 +31,14 @@ cd apps/worker && wrangler secret bulk .dev.vars --name taojia
 # harga mock (tidak ada Chainlink di jaringan ini)
 wrangler d1 execute taojia-testnet --remote --config wrangler.toml --file seed/testnet-prices.sql
 ```
-URL: `https://api.taojia.asifaq.com` (`https://taojia.asysyifaq25.workers.dev` juga aktif) · `SIWE_DOMAIN=taojia.asifaq.com`.
+URL: `https://api-testnet.taojia.asifaq.com` (`https://taojia.asysyifaq25.workers.dev` juga aktif) · `SIWE_DOMAIN=testnet.taojia.asifaq.com`.
 
 ## 4. Web kanonik (`taojia-web`)
 `deploy-web.mjs` membaca `config/chain.json` lalu build + deploy:
 ```
 node scripts/deploy/deploy-web.mjs
 ```
-URL: `https://taojia.asifaq.com` (`https://taojia-web.asysyifaq25.workers.dev` juga aktif).
+URL: `https://testnet.taojia.asifaq.com` (`https://taojia-web.asysyifaq25.workers.dev` juga aktif).
 
 ## 5. Auto-deploy `[OWNER]`
 Push ke `main` memicu `.github/workflows/deploy.yml` (verify selalu jalan; deploy hanya jika
@@ -51,7 +51,7 @@ token dari proyek lain atau menaruh nilai rahasia di repo/chat.
 
 ## 6. Uji alur penuh di browser (sendirian, lawan house)
 1. Ambil ETH testnet untuk gas di https://faucet.testnet.chain.robinhood.com/.
-2. Buka https://taojia.asifaq.com/settings → connect wallet (chain 46630) → Sign in → atestasi non-US.
+2. Buka https://testnet.taojia.asifaq.com/settings → connect wallet (chain 46630) → Sign in → atestasi non-US.
 3. Di panel **Testnet faucet**: mint USDG (untuk beli) atau stock token (untuk jual).
 4. New mandate: ticker selain ANT, ukuran ≤ 100 USDG (mis. 0.2 share), reserve sedikit di atas referensi (beli) atau di bawahnya (jual).
 5. Buka transkrip, tunggu deal (sekitar 1 menit), buka Approval → Sign deal → Send settle() dalam 15 menit.

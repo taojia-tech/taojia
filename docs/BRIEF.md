@@ -52,7 +52,7 @@ Semua gap di brief asli sudah diputuskan di bawah. Tanda **Ubah** berarti keputu
 | 22 | Harga usang | **Ubah.** Feed lebih dari 24 jam menghentikan mandat baru dan negosiasi ticker itu (bukan hanya melewati jangkar) | Lebih aman untuk uang sungguhan |
 | 23 | Kuota LLM | Maks mandat baru per 24 jam: free 20, premium 100 | Mencegah buat-batal menghabiskan kuota Gemini |
 | 24 | Deal lewat deadline | Di-expire setelah chain memastikan `dealId` belum terpakai; pihak yang sudah menjalankan bagiannya dilepas kembali ke antrean | Mandat tidak boleh nyangkut |
-| 25 | Alamat mainnet | Web `mainnet.taojia.asifaq.com`, API `api-mainnet.taojia.asifaq.com`; Worker dan D1 terpisah dari testnet | Testnet tetap bisa dipakai |
+| 25 | Alamat mainnet | Web `taojia.asifaq.com`, API `api.taojia.asifaq.com`; Worker dan D1 terpisah dari testnet | Testnet tetap bisa dipakai |
 
 ## Hasil riset onchain
 

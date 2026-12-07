@@ -106,7 +106,7 @@ Migrasi ke Elysium (Kinetiq Orbit L2 di Hyperliquid), gas HYPE.
 | E2E browser headless | 30/30 langkah, wallet disuntik, API/RPC reachable | `evidence/e2e/browser-ui.json` |
 
 ## 17. Finalisasi live testnet (4 Des 2026)
-- Web production: `https://taojia.asifaq.com`; API: `https://api.taojia.asifaq.com`; Robinhood Chain testnet **46630**.
+- Web production: `https://testnet.taojia.asifaq.com`; API: `https://api-testnet.taojia.asifaq.com`; Robinhood Chain testnet **46630**.
 - Cloudflare versions from the successful GitHub Actions deployment: Worker `c36b3732-2847-4f9c-85a6-ceade9684f67`; web `b09afa2e-8cee-4b9c-abf5-c101653b7afb`.
 - Live browser E2E **30/30**: landing/testnet disclosure, ticker + mandate UI, injected wallet connect + SIWE, approval package, indexed settlement, stale guard suppression, confirmation/rail spacing, premium, actual house AAPL inventory rendered, history, all desktop routes HTTP 200 and five mobile routes at 390 px without horizontal overflow. Evidence: `evidence/e2e/browser-ui.json` and screenshots under `evidence/e2e/`.
 - UI-originated `settle()` confirmed onchain: deal `0xc181194b3aeff434317e7dcbf9ac187d4d8c3d551e60e575079450dca6a8924c`, tx `0xc42eff691392abc5f42ca74ff4c826fa2bd273a89d37a558d56e064ee661282a`, block `160961090`, gas `197558`. Buyer paid `351.463906` USDG, seller received `350.411094`, treasury received `1.052812`, buyer received 1 AAPL mock token; Worker D1 indexer recorded the same tx/status. Evidence: `evidence/e2e/approval-ui-settlement-46630.json`.

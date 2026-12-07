@@ -6,7 +6,7 @@
 
 Agent-negotiated OTC trades for Robinhood Chain Stock Tokens against USDG, with atomic, non-custodial settlement.
 
-[Testnet app](https://taojia.asifaq.com) · [Brief](docs/BRIEF.md) · [Plan](docs/PLAN.md) · [Architecture](docs/ARCHITECTURE.md) · [Mainnet runbook](docs/MAINNET.md)
+[App](https://taojia.asifaq.com) · [Testnet](https://testnet.taojia.asifaq.com) · [Brief](docs/BRIEF.md) · [Plan](docs/PLAN.md) · [Architecture](docs/ARCHITECTURE.md) · [Mainnet runbook](docs/MAINNET.md)
 
 [![Testnet](https://img.shields.io/badge/Testnet-46630_live-CCFF00?style=flat-square&labelColor=111113)](docs/DEPLOYMENTS.md)
 [![Mainnet](https://img.shields.io/badge/Mainnet-4663_live-CCFF00?style=flat-square&labelColor=111113)](docs/MAINNET.md)
@@ -96,7 +96,7 @@ Pushing to `main` verifies and deploys **testnet** only. Mainnet is deployed by 
 ## Try it on testnet
 
 1. Get gas from the [Robinhood Chain testnet faucet](https://faucet.testnet.chain.robinhood.com/).
-2. Open [Settings](https://taojia.asifaq.com/settings), connect on chain 46630, sign in and attest.
+2. Open [Settings](https://testnet.taojia.asifaq.com/settings), connect on chain 46630, sign in and attest.
 3. Mint mock USDG or a mock Stock Token in the **Testnet faucet** panel.
 4. Create a small mandate (up to 100 USDG, any ticker except ANT). The house desk answers if nobody else does.
 5. Approve the deal and send `settle()` within 15 minutes.
@@ -106,7 +106,7 @@ Pushing to `main` verifies and deploys **testnet** only. Mainnet is deployed by 
 | Network | Settlement proxy | Status |
 |---|---|---|
 | Robinhood Chain testnet (46630) | `0xe628ebc6180e136e36d812575f2ffc46e2ccffdd` | Live, mock tokens and prices |
-| Robinhood Chain mainnet (4663) | `0xdb329cdbe1ff53665310f31fc2da242a7b373b1d` | Live: contract, API and web |
+| Robinhood Chain mainnet (4663) | `0xdb329cdbe1ff53665310f31fc2da242a7b373b1d` | Live at [taojia.asifaq.com](https://taojia.asifaq.com) |
 
 ## Documentation
 
