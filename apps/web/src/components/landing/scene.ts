@@ -1156,7 +1156,7 @@ export class LabsScene {
     this.bgSphere = mesh;
   }
 
-  /** Starts the post-START zoom-in entrance as soon as assets are ready. */
+  /** Starts the portal globe zoom-in entrance as soon as assets are ready. */
   showScene() {
     if (this.introStarted) return;
     this.introStarted = true;
@@ -1172,10 +1172,12 @@ export class LabsScene {
     }
     this.attractStrength = 40;
 
+    // Wait two rAF ticks after GPU shader warm-up so the initial portal frame
+    // commits cleanly before the fade-in + zoom-in tweens start counting down.
     requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
         if (this.destroyed) return;
 
-        // Mirror the exact post-START Noomo choreography:
         // 0.0-0.5s: fade scene in showing the small cloudy portal orb centered on the blue sky,
         // 0.5-2.5s: expand bgSphere 0.3->1 and zoom camera 200->anchorPos into the TAOJIA hero.
         gsap.to(this.host, { opacity: 1, duration: 0.5, delay: 0, ease: "none" });
@@ -1207,6 +1209,7 @@ export class LabsScene {
           if (this.destroyed) return;
           for (const { body } of this.shards) this.setMass(body, 2);
         }, 1600);
+      });
     });
   }
 

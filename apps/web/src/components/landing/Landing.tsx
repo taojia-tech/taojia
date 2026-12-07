@@ -10,7 +10,6 @@ import { STOCK_TOKENS } from "@/lib/chain";
 import { formatPrice } from "@/lib/format";
 import type { TokenStatus } from "@/lib/types";
 import { SceneStage } from "./SceneStage";
-import { Preloader } from "./Preloader";
 import { OverlayChrome } from "./Overlay";
 import { HomeFooter } from "./HomeFooter";
 import { useLabsStore, type TickerCard } from "./store";
@@ -210,7 +209,6 @@ export function Landing() {
         <div className="home-page" />
         <HomeFooter />
       </div>
-      <Preloader />
       <audio ref={bgAudio} src="/landing/audio/BG5.mp3" preload="auto" />
       <audio ref={glassAudio} src="/landing/audio/Sphere-collision.mp3" preload="auto" />
     </div>

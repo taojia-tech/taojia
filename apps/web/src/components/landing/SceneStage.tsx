@@ -16,7 +16,12 @@ export function SceneStage() {
 
     const scene = new LabsScene(host, {
       onProgress: (percentage) => useLabsStore.getState().setPreloaderPercentage(percentage),
-      onReady: () => useLabsStore.getState().setPreloaderDone(true),
+      onReady: () => {
+        const store = useLabsStore.getState();
+        store.setPreloaderDone(true);
+        store.setSceneStarted(true);
+        scene.showScene();
+      },
       onScrollProgress: (progress) => useLabsStore.getState().setScrollProgress(progress),
       onSceneStartingPosition: () => useLabsStore.getState().setSceneStartingPosition(true),
       onFinishProgress: () => useLabsStore.getState().setProgressFinished(true),
