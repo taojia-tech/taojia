@@ -289,7 +289,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="tj-sheet">
           <header className="tj-masthead">
             <Link href="/" className="tj-mast-brand">
-              <img className="tj-brand-mark" src="/icon.svg" alt="" width="30" height="30" />
+              <TaojiaMark className="tj-brand-mark" />
               <span className="tj-mast-word">taojia</span>
               <span className="tj-mast-sub">
                 {session ? "signed in" : "read only"}
