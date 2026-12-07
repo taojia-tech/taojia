@@ -1,6 +1,6 @@
 # Runbook mainnet — Robinhood Chain 4663
 
-Status per 5 Des 2026: **kode siap, belum ada yang di-deploy di mainnet.** Testnet tetap jalan terpisah.
+Status per 7 Des 2026: **Safe dan kontrak settlement sudah live di mainnet; Worker dan web belum.** Testnet tetap jalan terpisah.
 
 ## Yang disiapkan owner
 | Kebutuhan | Keterangan |

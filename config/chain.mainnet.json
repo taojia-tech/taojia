@@ -12,8 +12,8 @@
   },
   "contracts": {
     "settlement": {
-      "proxy": "0x0000000000000000000000000000000000000000",
-      "implementation": "0x0000000000000000000000000000000000000000"
+      "proxy": "0xdb329cdbe1ff53665310f31fc2da242a7b373b1d",
+      "implementation": "0x08fa30b764c530dbd356c97b1ae140cfcb24d979"
     },
     "usdg": {
       "address": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",

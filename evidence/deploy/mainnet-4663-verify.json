@@ -1,0 +1,96 @@
+{
+  "checkedAt": "2026-12-07T02:25:19.980Z",
+  "proxy": "0xDB329CDBe1fF53665310F31Fc2da242A7b373b1D",
+  "checks": [
+    {
+      "label": "chainId 4663",
+      "ok": true,
+      "value": "4663"
+    },
+    {
+      "label": "admin is TAOJIA_ADMIN_SAFE",
+      "ok": true,
+      "value": "0xd12EF276d817004C35ABd3f080d5B611eB9854BC"
+    },
+    {
+      "label": "treasury is TAOJIA_TREASURY",
+      "ok": true,
+      "value": "0xE3A03a6d325f2e294176f3a64faD1dFfbeB465FD"
+    },
+    {
+      "label": "usdg is the official USDG",
+      "ok": true,
+      "value": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168"
+    },
+    {
+      "label": "not paused",
+      "ok": true,
+      "value": "false"
+    },
+    {
+      "label": "beta cap 1000 USDG",
+      "ok": true,
+      "value": "1000000000"
+    },
+    {
+      "label": "implementation matches config",
+      "ok": true,
+      "value": "0x08fa30b764c530dbd356c97b1ae140cfcb24d979"
+    },
+    {
+      "label": "allow-listed AAPL",
+      "ok": true,
+      "value": "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9"
+    },
+    {
+      "label": "allow-listed NVDA",
+      "ok": true,
+      "value": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC"
+    },
+    {
+      "label": "allow-listed TSLA",
+      "ok": true,
+      "value": "0x322F0929c4625eD5bAd873c95208D54E1c003b2d"
+    },
+    {
+      "label": "allow-listed SPY",
+      "ok": true,
+      "value": "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C"
+    },
+    {
+      "label": "allow-listed QQQ",
+      "ok": true,
+      "value": "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68"
+    },
+    {
+      "label": "allow-listed MSFT",
+      "ok": true,
+      "value": "0xe93237C50D904957Cf27E7B1133b510C669c2e74"
+    },
+    {
+      "label": "allow-listed GOOGL",
+      "ok": true,
+      "value": "0x2e0847E8910a9732eB3fb1bb4b70a580ADAD4FE3"
+    },
+    {
+      "label": "allow-listed AMZN",
+      "ok": true,
+      "value": "0x12f190a9F9d7D37a250758b26824B97CE941bF54"
+    },
+    {
+      "label": "allow-listed META",
+      "ok": true,
+      "value": "0xc0D6457C16Cc70d6790Dd43521C899C87ce02f35"
+    },
+    {
+      "label": "allow-listed SPCX",
+      "ok": true,
+      "value": "0x4a0E65A3EcceC6dBe60AE065F2e7bb85Fae35eEa"
+    },
+    {
+      "label": "allow-listed ANT",
+      "ok": true,
+      "value": "0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373"
+    }
+  ]
+}
