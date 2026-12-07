@@ -10,6 +10,8 @@ import type {
   Mandate,
   Negotiation,
   NonceResponse,
+  PriceHistory,
+  PriceRange,
   Session,
   SignDealBody,
   SignResult,
@@ -104,6 +106,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 /* ------------------------------ tokens ------------------------------ */
 export function getTokens(): Promise<TokensResponse> {
   return request<TokensResponse>("/tokens");
+}
+
+export function getPriceHistory(ticker: string, range: PriceRange): Promise<PriceHistory> {
+  return request<PriceHistory>(`/tokens/${encodeURIComponent(ticker)}/history?range=${range}`);
 }
 
 /* ------------------------------ mandates ---------------------------- */

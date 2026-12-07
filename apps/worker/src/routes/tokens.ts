@@ -4,8 +4,60 @@ import { CHAIN_ID, TOKENS, isHouseTicker } from "../config";
 import { database } from "../db";
 import { json, route } from "../lib/http";
 import { fromMicro } from "../lib/prices";
+import { RANGES, buildCandles, isRange, type PricePoint } from "../lib/candles";
+import { badRequest, notFound } from "../lib/errors";
+import { readFeedHistory } from "../lib/feed-history";
+
+const HISTORY_CACHE_SECONDS = 300;
 
 export const tokenRoutes = [
+  // Reference-price candles: past oracle rounds, or our own samples without a feed.
+  route("GET", "/tokens/:ticker/history", async ({ env, ctx, url, params }) => {
+    const token = TOKENS.find((item) => item.ticker === params.ticker);
+    if (!token) throw notFound("UnknownTicker", "unknown ticker");
+    const range = url.searchParams.get("range") ?? "7d";
+    if (!isRange(range)) throw badRequest("BadRange", "range must be 24h, 7d or 30d");
+
+    const cache = typeof caches === "undefined" ? undefined : (caches as unknown as { default?: Cache }).default;
+    const cacheKey = new Request(`${url.origin}/tokens/${token.ticker}/history?range=${range}`);
+    const hit = await cache?.match(cacheKey);
+    if (hit) return new Response(hit.body, hit);
+
+    const { seconds, bucket } = RANGES[range];
+    const from = Math.floor(Date.now() / 1000) - seconds;
+    const db = database(env.DB);
+    let points: PricePoint[] = [];
+    if (token.feed) {
+      const row = (await db.listPrices()).find((item) => item.ticker === token.ticker);
+      if (row?.multiplier) {
+        points = await readFeedHistory({ rpcUrl: env.RPC_URL, feed: token.feed, uiMultiplier: BigInt(row.multiplier), from });
+      }
+    } else {
+      const stored = await db.listPricePoints(token.ticker, from);
+      points = stored.map((item) => ({ t: item.at, p: BigInt(item.price) }));
+    }
+
+    const response = json(
+      {
+        ok: true,
+        ticker: token.ticker,
+        range,
+        source: token.feed ? "chainlink" : (token.priceSource ?? "unavailable"),
+        bucketSeconds: bucket,
+        candles: buildCandles(points, from, bucket).map((candle) => ({
+          t: candle.t,
+          o: fromMicro(candle.o),
+          h: fromMicro(candle.h),
+          l: fromMicro(candle.l),
+          c: fromMicro(candle.c),
+        })),
+      },
+      { headers: { "cache-control": `public, max-age=${HISTORY_CACHE_SECONDS}` } },
+    );
+    if (cache && points.length > 0) ctx.waitUntil(cache.put(cacheKey, response.clone()));
+    return response;
+  }),
+
   route("GET", "/tokens", async ({ env }) => {
     const db = database(env.DB);
     const prices = await db.listPrices();

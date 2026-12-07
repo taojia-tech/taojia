@@ -18,6 +18,7 @@ import { CoinView } from "@/components/app/coin-view";
 import { Poster } from "@/components/app/poster";
 import { TOKEN_NAMES, TokenMark } from "@/components/app/token-mark";
 import { Envelope } from "@/components/app/parley";
+import { PriceChart, type ChartLevel } from "@/components/app/price-chart";
 
 const WAD = 10n ** 18n;
 
@@ -132,6 +133,11 @@ function MandateForm() {
       ? (Number(qtyRaw) / 1e18) * (Number(targetMicro) / 1e6) * (Number(tokenState.multiplier ?? 0n) / 1e18)
       : null;
 
+  // Your own lines on the chart; they are drawn in this browser only.
+  const levels: ChartLevel[] = [];
+  if (targetMicro !== null && targetMicro > 0n) levels.push({ label: "target", value: Number(targetMicro) / 1e6, tone: "target" });
+  if (reserveMicro !== null && reserveMicro > 0n) levels.push({ label: "sealed limit", value: Number(reserveMicro) / 1e6, tone: "limit" });
+
   const quickSizes = ["0.1", "0.2", "0.25"];
   const fillFromMarket = () => {
     if (!reference) return;
@@ -187,6 +193,10 @@ function MandateForm() {
             ))}
           </select>
         </Field>
+
+        <div className="tj-builder-chart">
+          <PriceChart ticker={ticker} height={220} levels={levels} />
+        </div>
 
         <div className="tj-radio-row" role="radiogroup" aria-label="Mandate direction">
           {(["buyer", "seller"] as Side[]).map((s) => (

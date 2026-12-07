@@ -454,6 +454,22 @@ export class Database {
       .run();
   }
 
+  // --- price history (tickers without an on-chain feed) ---------------------
+  async recordPricePoint(ticker: string, at: number, price: string): Promise<void> {
+    await this.db
+      .prepare("INSERT INTO price_points (ticker, at, price) VALUES (?1, ?2, ?3) ON CONFLICT(ticker, at) DO UPDATE SET price=?3")
+      .bind(ticker, at, price)
+      .run();
+  }
+
+  async listPricePoints(ticker: string, since: number): Promise<Array<{ at: number; price: string }>> {
+    const result = await this.db
+      .prepare("SELECT at, price FROM price_points WHERE ticker = ?1 AND at >= ?2 ORDER BY at")
+      .bind(ticker, since)
+      .all<{ at: number; price: string }>();
+    return result.results ?? [];
+  }
+
   // --- indexer state -------------------------------------------------------
   async getState(key: string): Promise<string | null> {
     const row = await this.db

@@ -6,6 +6,7 @@ import { getTokens } from "@/lib/api";
 import { ageLabel, formatPrice } from "@/lib/format";
 import { useAuth } from "@/components/auth";
 import { Badge, Spinner } from "@/components/ui";
+import { Sparkline } from "./price-chart";
 import { TokenMark } from "./token-mark";
 
 function tokenState(token: {
@@ -75,6 +76,7 @@ export function GuestMarketBoard() {
                   <strong>{token.priceUsdg ? `${formatPrice(token.priceUsdg)} USDG` : "No price"}</strong>
                   <span>{token.priceAgeSeconds === null ? "No timestamp" : `Updated ${ageLabel(token.priceAgeSeconds)}`}</span>
                 </div>
+                <Sparkline ticker={token.ticker} />
                 {(token.tokenPaused || token.multiplierChanged || token.halted || token.priceAgeSeconds === null) && (
                   <Badge tone="warn">Check before trading</Badge>
                 )}

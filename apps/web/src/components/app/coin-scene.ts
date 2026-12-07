@@ -3,6 +3,7 @@
 // which is exactly what settle() does. Plain three.js; the React side owns the DOM.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { CHAIN_ID } from "@/lib/chain";
 
 export type HagglePhase = "bidding" | "deal" | "swapped";
 
@@ -126,7 +127,7 @@ async function usdgFace() {
     base: USDG_DARK,
     ink: USDG_LIME,
     top: "BUYER PAYS",
-    bottom: "TEST USDG",
+    bottom: CHAIN_ID === 46630 ? "TEST USDG" : "USDG",
     centre: (ctx) => {
       if (image) {
         // The file has opaque corners: keep only the round mark.

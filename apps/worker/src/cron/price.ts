@@ -122,6 +122,10 @@ export async function runPriceCron(env: Env): Promise<void> {
   if (ant) {
     const antRow = await buildAntPriceRow(ant, grouped.get(ant.ticker) ?? {}, now, beaconChanged || chainOutage);
     await db.upsertPrice(antRow);
+    // No feed means no on-chain history, so keep our own, one point per 5 minutes.
+    if (antRow.ref_price && antRow.halted === 0) {
+      await db.recordPricePoint(ant.ticker, Math.floor(now / 300) * 300, antRow.ref_price);
+    }
   }
 }
 

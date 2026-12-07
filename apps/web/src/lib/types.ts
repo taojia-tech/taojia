@@ -33,6 +33,25 @@ export interface TokenStatus {
   updatedAt: string | null;
 }
 
+export type PriceRange = "24h" | "7d" | "30d";
+
+export interface Candle {
+  /** Bucket start, unix seconds. */
+  t: number;
+  o: string;
+  h: string;
+  l: string;
+  c: string;
+}
+
+export interface PriceHistory {
+  ticker: string;
+  range: PriceRange;
+  source: string;
+  bucketSeconds: number;
+  candles: Candle[];
+}
+
 export interface TokensResponse {
   tokens: TokenStatus[];
   /** ISO timestamp the snapshot was produced. */

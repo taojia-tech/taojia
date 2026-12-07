@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import "./app.css";
 import "./pages.css";
+import "./chart.css";
 import { AppShell } from "@/components/app/app-shell";
 
 /** The Taojia app surface. Everything that is not the immersive landing lives here. */

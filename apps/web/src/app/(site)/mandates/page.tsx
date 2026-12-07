@@ -15,6 +15,7 @@ import { Badge, EmptyState, Notice, Spinner } from "@/components/ui";
 import { formatDate, formatPrice } from "@/lib/format";
 import type { Mandate, MandateStatus } from "@/lib/types";
 import { GuestMarketBoard } from "@/components/app/guest-market-board";
+import { MarketPanel } from "@/components/app/market-panel";
 import { TokenMark } from "@/components/app/token-mark";
 
 const STATUS_TONE: Record<MandateStatus, "neutral" | "good" | "warn" | "bad" | "solid"> = {
@@ -218,6 +219,7 @@ export default function MandatesPage() {
       </HaggleStage>
 
       <div style={{ marginTop: 26 }}>
+        <MarketPanel />
         <GuestMarketBoard />
         <RequireAuth reason="Sign in to see your mandates." fallback={null}>
           <MandatesList />
