@@ -269,8 +269,15 @@
 
 .tj-app .tj-chart-note a { color: inherit; text-decoration: underline; }
 
-.tj-app .tj-tv .tradingview-widget-container,
+.tj-app .tj-tv .tj-tv-zoom,
 .tj-app .tj-tv iframe {
   width: 100% !important;
   height: 100% !important;
+  border: 0;
+}
+
+/* The embeds have no zoom setting; enlarging their content makes the candles readable. */
+@media (min-width: 700px) {
+  .tj-app .tj-tv .tj-tv-zoom { zoom: 1.3; }
+  .tj-app .tj-tv[data-source="pool"] .tj-tv-zoom { zoom: 1.2; }
 }

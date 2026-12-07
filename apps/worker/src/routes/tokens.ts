@@ -4,7 +4,7 @@ import { CHAIN_ID, TOKENS, isHouseTicker } from "../config";
 import { database } from "../db";
 import { json, route } from "../lib/http";
 import { fromMicro } from "../lib/prices";
-import { RANGES, buildCandles, isRange, type PricePoint } from "../lib/candles";
+import { RANGES, buildCandles, isRange, sampledBucket, type PricePoint } from "../lib/candles";
 import { badRequest, notFound } from "../lib/errors";
 import { readFeedHistory } from "../lib/feed-history";
 
@@ -37,14 +37,15 @@ export const tokenRoutes = [
       points = stored.map((item) => ({ t: item.at, p: BigInt(item.price) }));
     }
 
+    const size = token.feed ? bucket : sampledBucket(points, bucket);
     const response = json(
       {
         ok: true,
         ticker: token.ticker,
         range,
         source: token.feed ? "chainlink" : (token.priceSource ?? "unavailable"),
-        bucketSeconds: bucket,
-        candles: buildCandles(points, from, bucket).map((candle) => ({
+        bucketSeconds: size,
+        candles: buildCandles(points, from, size).map((candle) => ({
           t: candle.t,
           o: fromMicro(candle.o),
           h: fromMicro(candle.h),

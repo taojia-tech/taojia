@@ -108,6 +108,8 @@ export function PriceChart({ ticker, height = 280, levels = [] }: { ticker: stri
 
   const rows = candles.map((c) => ({ t: c.t, o: Number(c.o), h: Number(c.h), l: Number(c.l), c: Number(c.c) }));
   const last = rows[rows.length - 1];
+  // Data covering about a day is labelled by time, or every tick would read the same date.
+  const labels: PriceRange = last && last.t - rows[0]!.t < 36 * 3600 ? "24h" : range;
   // A level far from the market would flatten the candles; it is then left off the plot.
   const near = levels.filter((level) => last && Math.abs(level.value - last.c) / last.c <= 0.15);
   let min = Math.min(...rows.map((r) => r.l), ...near.map((l) => l.value));
@@ -151,7 +153,7 @@ export function PriceChart({ ticker, height = 280, levels = [] }: { ticker: stri
 
       <p className="tj-chart-readout">
         {active
-          ? `${timeLabel(active.t, range)}${hover !== null && range !== "24h" ? `, ${timeLabel(active.t, "24h")}` : ""} · O ${money(active.o)} · H ${money(active.h)} · L ${money(active.l)} · C ${money(active.c)}`
+          ? `${timeLabel(active.t, labels)}${hover !== null && labels !== "24h" ? `, ${timeLabel(active.t, "24h")}` : ""} · O ${money(active.o)} · H ${money(active.h)} · L ${money(active.l)} · C ${money(active.c)}`
           : " "}
       </p>
 
@@ -175,7 +177,7 @@ export function PriceChart({ ticker, height = 280, levels = [] }: { ticker: stri
             ))}
             {rows.map((r, i) =>
               i % every === 0 && x(i) > 20 && x(i) < plotW - 20 ? (
-                <text key={r.t} x={x(i)} y={height - 6} textAnchor="middle">{timeLabel(r.t, range)}</text>
+                <text key={r.t} x={x(i)} y={height - 6} textAnchor="middle">{timeLabel(r.t, labels)}</text>
               ) : null,
             )}
             <path className="tj-chart-area" d={`${line} L${x(rows.length - 1)},${8 + plotH} L${x(0)},${8 + plotH} Z`} />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCandles, isRange } from "../src/lib/candles";
+import { buildCandles, isRange, sampledBucket } from "../src/lib/candles";
 
 describe("buildCandles", () => {
   it("opens each candle at the previous close and tracks high and low", () => {
@@ -21,6 +21,13 @@ describe("buildCandles", () => {
 
   it("returns nothing without points inside the window", () => {
     expect(buildCandles([{ t: 1, p: 5n }], 100, 100)).toEqual([]);
+  });
+
+  it("uses finer buckets while our own samples are short", () => {
+    const hours = (n: number) => [{ t: 0, p: 1n }, { t: n * 3600, p: 2n }];
+    expect(sampledBucket(hours(4), 14_400)).toBe(300);
+    expect(sampledBucket(hours(48), 14_400)).toBe(3_000);
+    expect(sampledBucket(hours(700), 14_400)).toBe(14_400);
   });
 
   it("accepts only the known ranges", () => {

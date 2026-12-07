@@ -27,6 +27,14 @@ export function isRange(value: string): value is Range {
   return Object.prototype.hasOwnProperty.call(RANGES, value);
 }
 
+/** Our own samples may only cover a few hours: use finer buckets so a line still shows. */
+export function sampledBucket(points: readonly PricePoint[], bucket: number): number {
+  if (points.length === 0) return bucket;
+  const times = points.map((point) => point.t);
+  const span = Math.max(...times) - Math.min(...times);
+  return Math.min(bucket, Math.max(1, Math.ceil(span / 60 / 300)) * 300);
+}
+
 /**
  * Each candle opens at the previous close, so a bucket with a single oracle update
  * still shows the move it made. `points` may be unsorted and may start before
