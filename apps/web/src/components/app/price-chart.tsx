@@ -200,6 +200,7 @@ export function PriceChart({ ticker, height = 280, levels = [] }: { ticker: stri
 
       <p className="tj-chart-note">
         {data?.source === "chainlink" ? "Chainlink oracle updates" : "Sampled reference prices"}, not trades. Indicative only.
+        {data?.source === "chainlink" ? " The live reference follows Robinhood's quote, so it can differ slightly." : ""}
       </p>
 
       {rows.length > 0 && (

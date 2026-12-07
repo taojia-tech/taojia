@@ -65,7 +65,7 @@ export function MarketBoard() {
                   <TokenMark ticker={token.ticker} />
                   <div className="tj-market-token-name">
                     <strong>{token.ticker}</strong>
-                    <span>{token.priceSource === "mock" ? "Mock reference" : token.priceSource === "chainlink" ? "Chainlink reference" : token.priceSource === "robinhoodApi" ? "API reference" : "Reference unavailable"}</span>
+                    <span>{token.priceSource === "mock" ? "Mock reference" : token.priceSource === "chainlink" ? "Chainlink reference" : token.priceSource === "robinhoodApi" ? "Robinhood quote" : "Reference unavailable"}</span>
                   </div>
                   <span className={`tj-market-state${isTrading ? " is-live" : ""}`}>
                     {isTrading ? <Activity size={13} aria-hidden /> : <TriangleAlert size={13} aria-hidden />}

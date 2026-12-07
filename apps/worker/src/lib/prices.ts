@@ -80,6 +80,57 @@ export function midPriceMicro(bid: number | string, ask: number | string): bigin
   return (lo + hi) / 2n;
 }
 
+/** A market quote older than this, or wider than this, is ignored in favour of the oracle. */
+export const QUOTE_MAX_AGE_SECONDS = 300;
+const QUOTE_MAX_SPREAD_BPS = 200n;
+/** Quote and oracle further apart than this: one of them is wrong, so stop the ticker. */
+export const MAX_DIVERGENCE_BPS = 300n;
+
+export interface MarketQuote {
+  bid?: string | number;
+  ask?: string | number;
+  isTradingHalt?: boolean;
+  generatedAt?: string;
+}
+
+export interface OracleRow {
+  ref_price: string | null;
+  source: string | null;
+  updated_at: number | null;
+  age_sec: number | null;
+  halted: number;
+  halt_reason: string | null;
+}
+
+/**
+ * Price a stock from the live quote (USD per underlying share, the same unit as the
+ * oracle-derived reference), keeping every oracle halt. Without a usable quote the
+ * oracle row is returned unchanged.
+ */
+export function applyMarketQuote<T extends OracleRow>(row: T, quote: MarketQuote, now: number): T {
+  const halt = (reason: string): T => ({
+    ...row,
+    halted: 1,
+    halt_reason: row.halt_reason ? `${row.halt_reason},${reason}` : reason,
+  });
+  if (quote.isTradingHalt === true) return halt("TradingHalt");
+  if (!row.ref_price || quote.bid === undefined || quote.ask === undefined) return row;
+
+  const mid = midPriceMicro(quote.bid, quote.ask);
+  const bid = toMicroNumber(quote.bid);
+  const ask = toMicroNumber(quote.ask);
+  const at = Math.floor(Date.parse(quote.generatedAt ?? "") / 1000);
+  if (mid === null || bid === null || ask === null || !Number.isFinite(at)) return row;
+  if (isStale(at, now, QUOTE_MAX_AGE_SECONDS)) return row;
+  const spread = ask > bid ? ask - bid : bid - ask;
+  if (spread * 10_000n > mid * QUOTE_MAX_SPREAD_BPS) return row;
+
+  const oracle = BigInt(row.ref_price);
+  const gap = mid > oracle ? mid - oracle : oracle - mid;
+  if (gap * 10_000n > oracle * MAX_DIVERGENCE_BPS) return halt("PriceDivergence");
+  return { ...row, ref_price: mid.toString(), source: "robinhoodApi", updated_at: at, age_sec: priceAgeSeconds(at, now) };
+}
+
 /** Parse a JS number/string USD price into 6dp micro units (floor). */
 export function toMicroNumber(value: number | string): bigint | null {
   const text = typeof value === "number" ? value.toString() : value;

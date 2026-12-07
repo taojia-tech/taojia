@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
+import { applyMarketQuote,
   computeRefPriceMicro,
   evaluateAvailability,
   isMarketOpen,
@@ -10,6 +10,34 @@ import {
 import { PRICE_MAX_AGE_SECONDS, WAD } from "../src/config";
 
 const NOW = 1_800_000_000;
+
+describe("applyMarketQuote", () => {
+  const now = 1_000_000;
+  const at = new Date((now - 10) * 1000).toISOString();
+  const row = { ref_price: "100000000", source: "chainlink", updated_at: now - 3600, age_sec: 3600, halted: 0, halt_reason: null };
+
+  it("prices from a fresh quote", () => {
+    expect(applyMarketQuote(row, { bid: "100.4", ask: "100.6", generatedAt: at }, now)).toMatchObject({
+      ref_price: "100500000", source: "robinhoodApi", age_sec: 10, halted: 0,
+    });
+  });
+
+  it("keeps the oracle row for a stale or very wide quote", () => {
+    const old = new Date((now - 3600) * 1000).toISOString();
+    expect(applyMarketQuote(row, { bid: "100", ask: "100.1", generatedAt: old }, now)).toBe(row);
+    expect(applyMarketQuote(row, { bid: "95", ask: "105", generatedAt: at }, now)).toBe(row);
+    expect(applyMarketQuote(row, {}, now)).toBe(row);
+  });
+
+  it("halts on a large gap or a trading halt, and never lifts an oracle halt", () => {
+    expect(applyMarketQuote(row, { bid: "104", ask: "104.1", generatedAt: at }, now)).toMatchObject({
+      ref_price: "100000000", halted: 1, halt_reason: "PriceDivergence",
+    });
+    expect(applyMarketQuote(row, { isTradingHalt: true }, now)).toMatchObject({ halted: 1, halt_reason: "TradingHalt" });
+    const stale = { ...row, halted: 1, halt_reason: "StalePrice" };
+    expect(applyMarketQuote(stale, { bid: "100", ask: "100.1", generatedAt: at }, now)).toMatchObject({ halted: 1 });
+  });
+});
 
 describe("reference price from Chainlink", () => {
   it("converts an 8dp answer with a 1e18 multiplier to 6dp USDG", () => {

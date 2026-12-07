@@ -22,7 +22,7 @@ import {
 import type { Env, Address } from "../env";
 import { database, type PriceRow } from "../db";
 import { aggregatorAbi, erc8056Abi } from "../lib/abi";
-import { computeRefPriceMicro, evaluateAvailability, isStale, midPriceMicro } from "../lib/prices";
+import { applyMarketQuote, computeRefPriceMicro, evaluateAvailability, isStale, midPriceMicro } from "../lib/prices";
 
 const ABI_IMPLEMENTATION = parseAbi(["function implementation() view returns (address)"]);
 
@@ -112,9 +112,19 @@ export async function runPriceCron(env: Env): Promise<void> {
     await db.setState("price_rpc_failures", "0");
   }
 
+  // Stocks are priced from Robinhood's live quote; the Chainlink row guards and backs it up.
+  const quotes = new Map(
+    await Promise.all(
+      TOKENS.filter((token) => token.feed && token.priceApi).map(
+        async (token) => [token.ticker, await fetchQuote(token)] as const,
+      ),
+    ),
+  );
+
   for (const token of TOKENS) {
     const row = buildPriceRow({ token, bucket: grouped.get(token.ticker) ?? {}, now, beaconChanged, chainOutage });
-    await db.upsertPrice(row);
+    const quote = quotes.get(token.ticker);
+    await db.upsertPrice(quote ? applyMarketQuote(row, quote, now) : row);
   }
 
   // ANT: no Chainlink feed, use the Robinhood API; unavailable on failure or halt.
@@ -249,6 +259,19 @@ interface AntQuote {
   ask?: string | number;
   isTradingHalt?: boolean;
   generatedAt?: string;
+}
+
+/** Null on any failure, so one bad request only costs that ticker its live quote. */
+async function fetchQuote(token: TokenEntry): Promise<AntQuote | null> {
+  try {
+    const response = await fetch(token.priceApi!, {
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(8_000),
+    });
+    return response.ok ? parseAntQuote(await response.json(), token.address) : null;
+  } catch {
+    return null;
+  }
 }
 
 /** The live API answers `{ quotes: [...] }`. Only the quote deployed at our token address counts. */

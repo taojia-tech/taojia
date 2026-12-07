@@ -341,7 +341,7 @@ function MandateForm() {
                 <TokenMark ticker={ticker} size={18} />
                 {ticker}
               </span>
-              {token ? ` · ${token.priceSource === "chainlink" ? "Chainlink" : "API"}` : ""}
+              {token ? ` · ${token.priceSource === "chainlink" ? "Chainlink" : "Robinhood"}` : ""}
             </KeyValue>
             <KeyValue label="uiMultiplier">
               {tokenState.isLoading ? <Spinner label="" /> : tokenState.multiplier !== null ? formatShares(tokenState.multiplier) : "-"}

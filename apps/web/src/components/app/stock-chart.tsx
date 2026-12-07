@@ -105,7 +105,7 @@ export function StockChart({
             Candles
           </button>
           <button type="button" aria-pressed={!candles} onClick={() => setView("oracle")}>
-            {symbol ? "Oracle reference" : "Reference price"}
+            {symbol ? "Oracle history" : "Reference price"}
           </button>
         </div>
       )}

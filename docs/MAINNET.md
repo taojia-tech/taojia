@@ -65,4 +65,5 @@ Pemblokiran negara/IP dihapus sepenuhnya dari kode atas instruksi pemilik (tidak
 - Hanya wallet EOA: server memverifikasi tanda tangan EOA saja, walau contract mendukung ERC-1271.
 - Harga ANT dari Worker produksi, kecukupan free tier Cloudflare, dan limit RPC publik baru terbukti setelah live.
 - Feed berumur lebih dari 24 jam menghentikan mandat baru dan negosiasi ticker itu (umumnya akhir pekan).
+- Harga acuan 10 saham = tengah bid/ask `api.robinhood.com/rhj/prices/{symbol}` (diubah 7 Des 2026; brief memakai Chainlink saja). Chainlink tetap jadi cadangan (quote gagal, lebih tua dari 5 menit, atau spread di atas 2%) dan penjaga: semua syarat berhenti lama berlaku, ditambah `TradingHalt` dan `PriceDivergence` (selisih di atas 3%). Quote Robinhood tidak bisa diverifikasi onchain.
 - Belum ada alarm/monitoring eksternal.
