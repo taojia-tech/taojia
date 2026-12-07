@@ -35,26 +35,24 @@ function TradingViewCandles({ symbol, height }: { symbol: string; height: number
     widget.className = "tradingview-widget-container__widget";
     widget.style.height = "100%";
     const script = document.createElement("script");
-    script.src = "https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js";
+    script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
     script.async = true;
-    // The embed script reads its settings from its own text. The symbol overview widget
-    // is used because it takes a candle size per range, so candles stay large.
+    // The embed script reads its settings from its own text. This is the full chart:
+    // the compact widgets cannot be zoomed or dragged.
     script.textContent = JSON.stringify({
-      symbols: [[`${symbol}|5D`]],
-      dateRanges: ["1d|5", "5d|30", "1m|240", "3m|1D", "12m|1W"],
-      chartType: "candlesticks",
-      upColor: "#089981",
-      downColor: "#f23645",
-      borderUpColor: "#089981",
-      borderDownColor: "#f23645",
-      wickUpColor: "#089981",
-      wickDownColor: "#f23645",
-      showVolume: true,
       autosize: true,
-      width: "100%",
-      height: "100%",
-      colorTheme: "light",
+      symbol,
+      interval: "60",
+      timezone: "Etc/UTC",
+      theme: "light",
+      style: "1",
       locale: "en",
+      allow_symbol_change: false,
+      hide_side_toolbar: true,
+      withdateranges: true,
+      save_image: false,
+      calendar: false,
+      support_host: "https://www.tradingview.com",
     });
     node.replaceChildren(widget, script);
     return () => node.replaceChildren();
@@ -71,13 +69,10 @@ function TradingViewCandles({ symbol, height }: { symbol: string; height: number
 function PoolCandles({ ticker, pool, height }: { ticker: string; pool: string; height: number }) {
   return (
     <div className="tj-tv" data-source="pool" style={{ height }}>
-      <div className="tj-tv-zoom">
-        <iframe
-          title={`${ticker}/USDG pool candles`}
-          src={`https://www.geckoterminal.com/robinhood/pools/${pool}?embed=1&info=0&swaps=0&light_chart=1&chart_type=price&resolution=15m`}
-          loading="lazy"
-        />
-      </div>
+      <iframe
+        title={`${ticker}/USDG pool candles`}
+        src={`https://www.geckoterminal.com/robinhood/pools/${pool}?embed=1&info=0&swaps=0&light_chart=1&chart_type=price&resolution=15m`}
+      />
     </div>
   );
 }
@@ -117,9 +112,9 @@ export function StockChart({
       {candles ? (
         <>
           {symbol ? (
-            <TradingViewCandles symbol={symbol} height={height + 120} />
+            <TradingViewCandles symbol={symbol} height={height + 180} />
           ) : (
-            <PoolCandles ticker={ticker} pool={pool!} height={height + 120} />
+            <PoolCandles ticker={ticker} pool={pool!} height={height + 180} />
           )}
           <p className="tj-chart-note">
             {symbol ? "Candles of the listed stock by " : "Candles of on-chain trades in the Uniswap pool by "}
