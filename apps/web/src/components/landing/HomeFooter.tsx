@@ -3,7 +3,7 @@
 import { STOCK_TOKENS } from "@/lib/chain";
 import { TokenMark } from "@/components/app/token-mark";
 
-/** Horizontal pill strip displaying all supported Stock Tokens with optional mandate deep-links. */
+/** Horizontal pill strip displaying all supported Stock Tokens inside the scene HUD. */
 export function LandingTokenStrip({ interactive = false, size = 26 }: { interactive?: boolean; size?: number }) {
   return (
     <div className="tj-landing-tokens" aria-label="Supported stock tokens">
@@ -29,47 +29,54 @@ export function LandingTokenStrip({ interactive = false, size = 26 }: { interact
   );
 }
 
-/** Persistent landing footer CTA, supported stock token strip, navigation, and legal fineprint. */
+/** Weightless frosted-mist landing footer blended directly over the 3D sphere finale. */
 export function HomeFooter() {
   return (
-    <div className="home-footer">
-      <div className="wrapper">
-        <h4>Trade without showing your hand</h4>
-        <LandingTokenStrip interactive size={28} />
-        <a href="/mandates/new" className="send">
-          <div className="child">
-            <span className="elem-1 elem">[</span>
-            <span className="elem-2 elem">]</span>
-            <span className="elem-3 elem">[</span>
-            <span className="elem-4 elem">]</span>
-            <div className="circle">
-              <div className="inner-circle">
-                <p>
-                  open
-                  <br />
-                  mandate
-                </p>
-              </div>
-            </div>
-          </div>
+    <footer className="tj-footer" aria-label="Taojia footer">
+      <div className="tj-footer-inner">
+        <h2 className="tj-footer-title">Let AI trade without showing your hand</h2>
+
+        <a href="/mandates/new" className="tj-footer-orb" aria-label="Open a Mandate">
+          <span className="tj-footer-orb-ring" aria-hidden="true" />
+          <span className="tj-footer-orb-core">
+            <span className="tj-footer-orb-label">
+              Open
+              <br />
+              Mandate
+            </span>
+            <svg
+              className="tj-footer-orb-arrow"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4.5 11.5L11.5 4.5" />
+              <path d="M6 4.5H11.5V10" />
+            </svg>
+          </span>
         </a>
-        <div className="for-social">
-          <div className="socials">
-            <a href="/mandates">mandates</a>
-            <a href="/history">history</a>
-            <a href="/house">agent</a>
-          </div>
-          <div className="bottom">
-            <p className="copy">© 2026 Taojia</p>
-            <p className="legal">
+
+        <div className="tj-footer-bottom">
+          <nav className="tj-footer-links" aria-label="Footer navigation">
+            <a href="/mandates">Mandates</a>
+            <a href="/history">History</a>
+            <a href="/house">Agent</a>
+          </nav>
+
+          <div className="tj-footer-base">
+            <p className="tj-footer-copy">© 2026 Taojia</p>
+            <p className="tj-footer-legal">
               Taojia is not affiliated with Robinhood. Stock Tokens are debt securities issued by
               Robinhood Assets (Jersey) Limited, not shares. Nothing here is financial or legal
               advice.
             </p>
           </div>
         </div>
-        <div className="points" />
       </div>
-    </div>
+    </footer>
   );
 }

@@ -22,7 +22,7 @@ const SWATCHES = [
 /** Everything that floats above the WebGL stage: chrome, cursor, footer nav. */
 export function OverlayChrome() {
   const progressRef = useRef<HTMLParagraphElement | null>(null);
-  const bottomRefs = useRef<Array<HTMLParagraphElement | null>>([]);
+  const bottomRefs = useRef<Array<HTMLElement | null>>([]);
   const cursorRef = useRef<HTMLDivElement | null>(null);
   const cursorTextRef = useRef<HTMLParagraphElement | null>(null);
   const holdRef = useRef<HTMLDivElement | null>(null);
@@ -139,8 +139,8 @@ export function OverlayChrome() {
       triggers.push(
         ScrollTrigger.create({
           trigger: document.body,
-          start: "top+=8000 top",
-          end: "top+=8500 top",
+          start: "top+=8550 top",
+          end: "top+=8900 top",
           scrub: true,
           onUpdate: (self) => {
             third.style.opacity = String(self.progress);
@@ -149,8 +149,8 @@ export function OverlayChrome() {
         // Fade the risk statement out before the footer's own legal text arrives.
         ScrollTrigger.create({
           trigger: document.body,
-          start: "top+=8700 top",
-          end: "top+=9100 top",
+          start: "top+=9050 top",
+          end: "top+=9450 top",
           scrub: true,
           onUpdate: (self) => {
             third.style.opacity = String(1 - self.progress);
@@ -282,20 +282,31 @@ export function OverlayChrome() {
     gsap.to(".scene-texts", { opacity: 1, duration: 0.5, delay: 0.3 });
   }, [progressFinished]);
 
-  // Tuck the showcase controls away once the footer takes over the viewport,
-  // so the sound toggle and customizer never cover the CTA or its legal copy.
+  // Tuck the showcase controls and side scroll bars away once the footer takes over,
+  // so they never crowd the footer CTA, legal copy, or floating 3D spheres.
   useEffect(() => {
     if (!progressFinished) return;
     const parent = document.querySelector(".social-links-global-parent");
-    const footer = document.querySelector(".home-footer");
-    if (!parent || !footer) return;
+    const hud = document.querySelector(".scene-texts");
+    const footer = document.querySelector(".tj-footer");
+    if (!footer) return;
 
-    const setHidden = (hidden: boolean) =>
-      gsap.to(parent, {
-        opacity: hidden ? 0 : 1,
-        duration: 0.3,
-        pointerEvents: hidden ? "none" : "auto",
-      });
+    const setHidden = (hidden: boolean) => {
+      if (parent) {
+        gsap.to(parent, {
+          opacity: hidden ? 0 : 1,
+          duration: 0.3,
+          pointerEvents: hidden ? "none" : "auto",
+        });
+      }
+      if (hud) {
+        gsap.to(hud, {
+          opacity: hidden ? 0 : 1,
+          duration: 0.3,
+          pointerEvents: "none",
+        });
+      }
+    };
 
     const rect = footer.getBoundingClientRect();
     if (rect.top < window.innerHeight * 0.9) setHidden(true);
@@ -313,23 +324,31 @@ export function OverlayChrome() {
       <div className="scene-texts">
         <div className="wrapper">
           <div className="bottom-texts">
-            <p
-              className="bottom-text-1 bottom-text"
+            <div
+              className="bottom-text-1 bottom-text tj-hero-intro"
               ref={(node) => {
                 bottomRefs.current[0] = node;
               }}
             >
-              <img alt="icon" src="/landing/images/icons/textLightning.svg" /> Taojia is an agent-to-agent
-              market for Stock Tokens. You set a target and a private limit and the agent does the haggling
-            </p>
+              <img alt="icon" src="/landing/images/icons/textLightning.svg" />
+              <span className="tj-hero-headline">AI Agent OTC for Stock Tokens</span>
+              <span className="tj-hero-sub">
+                Set your target price and private limit. Autonomous AI agents haggle off-book and
+                settle atomically on Robinhood Chain.
+              </span>
+              <span className="tj-hero-cue">
+                Scroll to explore <span aria-hidden="true">↓</span>
+              </span>
+            </div>
             <p
               className="bottom-text-2 bottom-text"
               ref={(node) => {
                 bottomRefs.current[1] = node;
               }}
             >
-              <img alt="icon" src="/landing/images/icons/textFace.svg" /> Every deal settles atomically on
-              Robinhood Chain. Prices are reference prices, and each one carries its own data age
+              <img alt="icon" src="/landing/images/icons/textFace.svg" /> AI agents match your
+              sealed bid off-book and settle atomically on Robinhood Chain using fresh reference
+              prices
             </p>
             <p
               className="bottom-text-3 bottom-text"
@@ -344,15 +363,15 @@ export function OverlayChrome() {
           </div>
           <div className="left-text" ref={leftTextRef}>
             <p>
-              Stock Tokens track the price of a US equity. Taojia never custodies them and never trades
-              against you. The agent only negotiates the price you asked for
+              Your AI negotiates Stock Tokens without leaking your private limit. Taojia never
+              custodies assets and never trades against you
             </p>
           </div>
           <div className="right-text" ref={rightTextRef}>
             <div className="right-text-inner">
               <p>
-                The featured markets below carry a live reference price, the age of that data, and the
-                token&apos;s own state: trading, paused, halted, or mid corporate action.
+                Each AI agent reads live reference prices, data age, and market state before matching
+                any Stock Token mandate below
               </p>
               <LandingTokenStrip size={24} />
             </div>
@@ -360,7 +379,7 @@ export function OverlayChrome() {
         </div>
         <div className="left-bar">
           <div className="parent">
-            {["LIVE", "ATOMIC", "SEALED", "CHAIN"].map((value) => (
+            {["OTC", "AI", "DVP", "RH"].map((value) => (
               <span key={value}>
                 <div className="cross" />
                 <div className="cross" />

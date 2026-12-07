@@ -31,6 +31,7 @@ import { NonAffiliation, TokenDisclosure } from "@/components/compliance";
 import { TokenMark } from "./token-mark";
 import { WalletButton } from "./wallet-button";
 import { useMagnetic } from "./motion";
+import { TaojiaMark } from "@/components/landing/TaojiaWordmark";
 
 /** Rail link with a magnetic lean toward the cursor. */
 function RailLink({
@@ -262,7 +263,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="tj-app">
       <aside className="tj-spine" aria-label="Brand">
         <Link href="/" className="tj-spine-mark" aria-label="Taojia home">
-          T
+          <TaojiaMark />
         </Link>
         <span className="tj-spine-word">Taojia, chain {CHAIN_ID}</span>
         <nav className="tj-spine-nav" aria-label="Sections">

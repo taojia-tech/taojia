@@ -10,13 +10,47 @@ const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body" });
 
 const IS_TESTNET = PUBLIC_CHAIN_ID === 46630;
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://taojia.asifaq.com";
+
+const DESCRIPTION = `Autonomous AI agents negotiate Stock Tokens privately off-book and settle atomically on Robinhood Chain (${PUBLIC_CHAIN_ID}). Taojia is not affiliated with Robinhood.${IS_TESTNET ? " Testnet build with mock tokens and prices." : ""}`;
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Taojia: negotiate Stock Tokens with agents",
+    default: "Taojia: AI agent OTC for Stock Tokens",
     template: "%s / Taojia",
   },
-  description:
-    `Taojia is an AI agent that negotiates Stock Token prices for you: set a target and a secret reserve, the agents negotiate, and you approve the outcome. Atomic settlement on Robinhood Chain (${PUBLIC_CHAIN_ID}). Taojia is not affiliated with Robinhood.${IS_TESTNET ? " Testnet build with mock tokens and prices." : ""}`,
+  description: DESCRIPTION,
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/favicon.ico" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  openGraph: {
+    type: "website",
+    siteName: "Taojia",
+    title: "Taojia: AI Agent OTC for Stock Tokens",
+    description: DESCRIPTION,
+    images: [
+      {
+        url: "/og-banner.png",
+        width: 1200,
+        height: 630,
+        alt: "Taojia AI Agent OTC for Stock Tokens",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Taojia: AI Agent OTC for Stock Tokens",
+    description: DESCRIPTION,
+    images: ["/og-banner.png"],
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

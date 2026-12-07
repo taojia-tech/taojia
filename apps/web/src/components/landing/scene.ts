@@ -14,13 +14,14 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { TickerCard } from "./store";
 import { STOCK_TOKENS } from "@/lib/chain";
-import { TAOJIA_WORDMARK_PATHS } from "./TaojiaWordmark";
+import { TAOJIA_LOCKUP_VIEWBOX, TAOJIA_WORDMARK_PATHS } from "./TaojiaWordmark";
 import {
   buildFooterSphereStockMaterials,
   fitLogoBox,
   loadTokenLogo,
   type FooterSphereStockSet,
 } from "./footerSphereLogos";
+import { buildCrystalTokenSet, type CrystalTokenSet } from "./crystalTokenLogos";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -42,9 +43,9 @@ const TEXT = "TAOJIA";
 /** The scroll story, keyed by the word meshes in the scene model (prefix match). */
 const STORY_WORDS: Array<[string, string]> = [
   ["TOO", "SET PRICE"],
-  ["DELIGHT", "SEAL IT"],
-  ["INSPIRE", "HAGGLE"],
-  ["AND", "AND SIGN"],
+  ["DELIGHT", "AI HAGGLES"],
+  ["INSPIRE", "SEAL LIMIT"],
+  ["AND", "YOU SIGN"],
 ];
 
 /** Approximate download sizes, used because compressed responses carry no length. */
@@ -150,12 +151,22 @@ export class LabsScene {
   private carouselLogosRequested = false;
   private hoveredWork: THREE.Object3D | null = null;
   private words: THREE.Object3D[] = [];
+  private corridorGroup: THREE.Group | null = null;
+  private corridorMeshes: THREE.Mesh[] = [];
+  private corridorMaterials: TransmissionMaterial[] = [];
+  private vortexGroup: THREE.Group | null = null;
+  private gyroGroup: THREE.Group | null = null;
+  private gyroUpdate: ((p: number) => void) | null = null;
   private footerLogo: THREE.Object3D | null = null;
   private footerLogoAnchor = new THREE.Vector3();
   private prevPointerWorld = new THREE.Vector3();
   private hasPrevPointerWorld = false;
   private footerBadge: THREE.Mesh | null = null;
   private footerStockSet: FooterSphereStockSet | null = null;
+  private crystalTokenSet: CrystalTokenSet | null = null;
+  private footerEnterFn: (() => void) | null = null;
+  private footerLeaveFn: (() => void) | null = null;
+  private lastScrollProgress = 0;
 
   private mixer: THREE.AnimationMixer | null = null;
   private clipActions: THREE.AnimationAction[] = [];
@@ -342,7 +353,7 @@ export class LabsScene {
           return asset;
         });
 
-    const [hdr, font, main, half, seg, sphereMap, pattern, white] = await Promise.all([
+    const [hdr, font, main, half, seg, sphereMap, pattern, white, crystalTokens] = await Promise.all([
       fetchAsset(ASSET.hdr, new RGBELoader()),
       fetchAsset(ASSET.font, new FontLoader()),
       fetchAsset(ASSET.scene, gltfLoader),
@@ -351,8 +362,13 @@ export class LabsScene {
       fetchAsset(ASSET.sphereMap, textureLoader),
       fetchAsset(ASSET.pattern, textureLoader),
       fetchAsset(ASSET.white, textureLoader),
+      buildCrystalTokenSet(STOCK_TOKENS.map((token) => token.ticker)),
     ]);
-    if (this.destroyed) return;
+    if (this.destroyed) {
+      crystalTokens.dispose();
+      return;
+    }
+    this.crystalTokenSet = crystalTokens;
     hdr.mapping = THREE.EquirectangularReflectionMapping;
     this.scene.environment = hdr;
     this.createText(font);
@@ -449,6 +465,11 @@ export class LabsScene {
       this.jellyAction.paused = false;
     }
 
+    const worksGroup = root.children[1];
+    const baseWorksY = worksGroup.position.y;
+    const stepLocalY = 40_000;
+    const extraSpanWorld = Math.max(0, (Math.max(worksGroup.children.length, STOCK_TOKENS.length) - 4 + 1.2) * (stepLocalY * 0.0001));
+
     const scrollCtx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: "body",
@@ -458,17 +479,36 @@ export class LabsScene {
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           const p = self.progress;
-          // Hold the GLTF track in the ring-crossing sweet spot (16.5 -> 19.0) across
-          // 62%..84% scroll so the jellyfish swims through all 11 Stock Token rings
-          // before ascending to the footer spheres during 84%..100%.
+          this.lastScrollProgress = p;
+          // Unified progress choreography:
+          // 0.00..0.62 -> approach & crystal prism corridor (t: 0 -> 16.5)
+          // 0.62..0.88 -> descend all 11 Stock Token rings cleanly around the full-sized jellyfish (t: 16.5 -> 18.3)
+          // 0.88..1.00 -> exit rings, ascend to the 3D logo + stock spheres (t: 18.3 -> 25.0)
           let time: number;
           if (p < 0.62) {
             time = (p / 0.62) * 16.5;
-          } else if (p < 0.84) {
-            time = 16.5 + ((p - 0.62) / 0.22) * 2.5;
+          } else if (p < 0.88) {
+            time = 16.5 + ((p - 0.62) / 0.26) * 1.8;
           } else {
-            time = 19.0 + ((p - 0.84) / 0.16) * 6.0;
+            time = 18.3 + ((p - 0.88) / 0.12) * 6.7;
           }
+
+          if (extraSpanWorld > 0) {
+            const worksAlpha = p <= 0.62 ? 0 : p >= 0.88 ? 1 : (p - 0.62) / 0.26;
+            worksGroup.position.y = baseWorksY - worksAlpha * extraSpanWorld;
+          }
+
+          if (this.vortexGroup) {
+            this.vortexGroup.visible = this.worksMode && p < 0.44;
+            this.vortexGroup.rotation.y = p * Math.PI * 1.4;
+          }
+          this.gyroUpdate?.(p);
+
+          if (this.footerReady) {
+            if (p >= 0.92 && !this.footerScrolled) this.footerEnterFn?.();
+            else if (p < 0.92 && this.footerScrolled) this.footerLeaveFn?.();
+          }
+
           for (const action of this.clipActions) action.time = time;
           this.mixer?.update(this.clock.getDelta());
           this.cb.onScrollProgress?.(p);
@@ -541,8 +581,7 @@ export class LabsScene {
     this.contexts.push(colorCtx);
 
     // Scene14.glb ships 4 glass work rings; expand to every Stock Token while keeping
-    // Noomo's exact 4.0-unit spacing and elevator-scrolling the group during 67%..83%.
-    const worksGroup = root.children[1];
+    // Noomo's exact 4.0-unit spacing and elevator-scrolling the group inside scrollCtx (62%..88%).
     const templateWork = worksGroup.children[0];
     const targetWorks = Math.max(worksGroup.children.length, STOCK_TOKENS.length);
     while (templateWork && worksGroup.children.length < targetWorks) {
@@ -555,7 +594,6 @@ export class LabsScene {
     }
 
     const baseLocalY = -20_645;
-    const stepLocalY = 40_000;
 
     worksGroup.children.forEach((work, index) => {
       work.position.set(291.04, baseLocalY + index * stepLocalY, -10_180);
@@ -577,26 +615,6 @@ export class LabsScene {
       // The original scrolled the artwork's UVs on a 120 s loop. Live market
       // cards must stay readable, so the decal is repainted instead.
     });
-
-    if (worksGroup.children.length > 4) {
-      // Descend one extra ring step (+4.0) so the 11th ring clears well below the
-      // jellyfish & camera before ascending to the footer spheres.
-      const extraSpanWorld = (worksGroup.children.length - 4 + 1) * (stepLocalY * 0.0001);
-      const baseWorksY = worksGroup.position.y;
-      const worksCtx = gsap.context(() => {
-        gsap.to(worksGroup.position, {
-          y: baseWorksY - extraSpanWorld,
-          ease: "none",
-          scrollTrigger: {
-            trigger: "body",
-            start: "top+=6450 top",
-            end: "top+=8750 top",
-            scrub: true,
-          },
-        });
-      });
-      this.contexts.push(worksCtx);
-    }
     this.paintTickers();
     void document.fonts.ready.then(() => {
       this.fontsReadyForCards = true;
@@ -638,6 +656,284 @@ export class LabsScene {
       root.children[6].scale.y * 1.2,
       root.children[6].scale.z * 1.2,
     );
+
+    this.buildCorridorScene(font);
+    this.buildVortexScene();
+    this.buildGyroscopeScene(font);
+  }
+
+  /**
+   * Pure 3D scroll-driven interlude (42%..60% scroll): frosted hexagonal crystal monoliths
+   * flanking giant Druk 3D words (`OFF-BOOK` / `ZERO LEAK`) along the camera's ascent before
+   * entering the 11 Stock Token glass rings.
+   */
+  private buildCorridorScene(font: Font) {
+    const group = new THREE.Group();
+    group.visible = false;
+    this.corridorGroup = group;
+    this.scene.add(group);
+
+    // 1. Giant Druk 3D words centered behind the ascending jellyfish between bottom-text-2 and rings.
+    const specs: Array<{ text: string; y: number; z: number; size: number; fromX: number; toX: number; s: number; e: number }> = [
+      { text: "OFF-BOOK AI", y: 5.4, z: -3.2, size: 2.0, fromX: -1.4, toX: 1.5, s: 3750, e: 4900 },
+      { text: "ZERO LEAK", y: 12.6, z: -3.6, size: 2.1, fromX: 1.4, toX: -1.4, s: 4650, e: 5900 },
+    ];
+    const wordMaterial = new THREE.MeshBasicMaterial({
+      color: 0,
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+    });
+
+    const ctx = gsap.context(() => {
+      for (const spec of specs) {
+        const shapes = font.generateShapes(spec.text, spec.size);
+        const geo = new THREE.ShapeGeometry(shapes);
+        geo.computeBoundingBox();
+        const box = geo.boundingBox!;
+        const cx = (box.max.x + box.min.x) * 0.5;
+        const cy = (box.max.y + box.min.y) * 0.5;
+        geo.translate(-cx, -cy, 0);
+
+        const mat = wordMaterial.clone();
+        const wordMesh = new THREE.Mesh(geo, mat);
+        wordMesh.position.set(spec.fromX, spec.y, spec.z);
+        group.add(wordMesh);
+
+        gsap.to(wordMesh.position, {
+          x: spec.toX,
+          y: spec.y + 0.9,
+          ease: "none",
+          scrollTrigger: { trigger: "body", start: `top+=${spec.s} top`, end: `top+=${spec.e} top`, scrub: true },
+        });
+        gsap.to(mat, {
+          opacity: 1,
+          ease: "power1.out",
+          scrollTrigger: { trigger: "body", start: `top+=${spec.s} top`, end: `top+=${spec.s + 420} top`, scrub: true },
+        });
+        gsap.fromTo(
+          mat,
+          { opacity: 1 },
+          {
+            opacity: 0,
+            immediateRender: false,
+            ease: "power1.in",
+            scrollTrigger: { trigger: "body", start: `top+=${spec.e - 420} top`, end: `top+=${spec.e} top`, scrub: true },
+          },
+        );
+      }
+
+      // 2. Frosted crystal glass monoliths flanking both edges of the camera corridor.
+      const prismSpecs = [
+        { pos: [-4.2, 6.4, 0.8], size: [0.58, 0.78, 5.2], rot: [0.18, 0.4, -0.22], spin: 1.15 },
+        { pos: [4.1, 7.4, -0.4], size: [0.72, 0.54, 5.6], rot: [-0.15, -0.5, 0.24], spin: -1.2 },
+        { pos: [-4.5, 10.6, -1.2], size: [0.76, 0.56, 6.2], rot: [0.24, 0.9, 0.16], spin: -0.95 },
+        { pos: [4.3, 11.8, 1.1], size: [0.55, 0.75, 5.6], rot: [-0.22, 0.3, -0.22], spin: 1.05 },
+        { pos: [-4.2, 15.2, 0.2], size: [0.68, 0.54, 5.4], rot: [0.14, -0.7, -0.18], spin: 1.15 },
+        { pos: [4.2, 16.2, -1.0], size: [0.74, 0.6, 5.8], rot: [-0.2, 0.8, 0.18], spin: -1.1 },
+      ] as const;
+
+      for (const spec of prismSpecs) {
+        const geo = new THREE.CylinderGeometry(spec.size[0], spec.size[1], spec.size[2], 6);
+        const mat = this.createSceneGlassMaterial(0.22, 0.5, 7);
+
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(spec.pos[0], spec.pos[1], spec.pos[2]);
+        mesh.rotation.set(spec.rot[0], spec.rot[1], spec.rot[2]);
+        group.add(mesh);
+        this.corridorMeshes.push(mesh);
+        this.corridorMaterials.push(mat);
+
+        gsap.to(mesh.rotation, {
+          y: spec.rot[1] + spec.spin,
+          z: spec.rot[2] * -0.5,
+          ease: "none",
+          scrollTrigger: { trigger: "body", start: "top+=3700 top", end: "top+=6450 top", scrub: true },
+        });
+        gsap.to(mesh.position, {
+          x: spec.pos[0] * 1.14,
+          y: spec.pos[1] - 0.6,
+          ease: "none",
+          scrollTrigger: { trigger: "body", start: "top+=3700 top", end: "top+=6450 top", scrub: true },
+        });
+      }
+    });
+    this.contexts.push(ctx);
+  }
+
+  /** Shared crystal transmission material for auxiliary scroll-driven 3D scenes. */
+  private createSceneGlassMaterial(
+    roughness: number,
+    thickness: number,
+    distortion: number,
+    anisotropicBlur = 6,
+    temporalDistortion = 0.25,
+  ) {
+    const mat = new MeshTransmissionMaterial({
+      roughness,
+      chromaticAberration: 0.04,
+      samples: 4,
+    }) as unknown as TransmissionMaterial;
+    mat.reflectivity = 0.08;
+    mat.anisotropy = 0.25;
+    mat.anisotropicBlur = anisotropicBlur;
+    mat.attenuationDistance = 2.4;
+    mat.thickness = thickness;
+    mat.temporalDistortion = temporalDistortion;
+    mat.buffer = this.rtWorks.texture;
+    mat.uniforms.distortion.value = distortion;
+    return mat;
+  }
+
+  /** Helper returning a centered 2D Druk word geometry. */
+  private createWordShapeGeometry(font: Font, label: string, size: number) {
+    const geo = new THREE.ShapeGeometry(font.generateShapes(label, size));
+    geo.computeBoundingBox();
+    const box = geo.boundingBox!;
+    geo.translate(-(box.max.x + box.min.x) * 0.5, -(box.max.y + box.min.y) * 0.5, 0);
+    return geo;
+  }
+
+  /**
+   * 15%..38% scroll scene: 14 crystal octahedral facets spiraling at radius 8.5..11.5 around
+   * the jellyfish, each holding one 3D stock token logo inside.
+   */
+  private buildVortexScene() {
+    const group = new THREE.Group();
+    group.visible = false;
+    this.vortexGroup = group;
+    this.scene.add(group);
+
+    const shardGeo = new THREE.OctahedronGeometry(0.55, 0);
+    const total = 14;
+    const ctx = gsap.context(() => {
+      for (let i = 0; i < total; i++) {
+        const angle = (i / total) * Math.PI * 2;
+        const radius = 8.4 + (i % 3) * 1.4;
+        const y = -3.2 + (i % 5) * 1.6;
+        const x = Math.cos(angle) * radius;
+        const z = Math.sin(angle) * radius;
+        const slot = new THREE.Group();
+        slot.position.set(x, y, z);
+        group.add(slot);
+
+        const mat = this.createSceneGlassMaterial(0.09, 0.36, 3.0, 1.8, 0.12);
+        const sx = 0.8 + (i % 3) * 0.35;
+        const sy = 1.5 + (i % 2) * 0.7;
+        const sz = 0.7 + (i % 3) * 0.25;
+        const mesh = new THREE.Mesh(shardGeo, mat);
+        mesh.scale.set(sx, sy, sz);
+        mesh.rotation.set(angle * 0.6, angle, (i % 2 === 0 ? 1 : -1) * 0.45);
+        slot.add(mesh);
+        this.corridorMeshes.push(mesh);
+        this.corridorMaterials.push(mat);
+
+        const ticker = STOCK_TOKENS[i % STOCK_TOKENS.length]!.ticker.toUpperCase();
+        const template = this.crystalTokenSet?.templates.get(ticker);
+        if (template) {
+          const yaw = Math.atan2(x, z);
+          // Inscribed sphere radius of the scaled octahedron so corners never poke outside any facet.
+          const rInscribed = 0.55 / Math.hypot(1 / sx, 1 / sy, 1 / sz);
+          const safeScale = (rInscribed * 0.86) / 0.72;
+          const emblem = template.clone();
+          emblem.scale.setScalar(safeScale);
+          emblem.rotation.set(0, yaw - 0.45, 0);
+          slot.add(emblem);
+          gsap.to(emblem.rotation, {
+            y: yaw + 0.45,
+            duration: 5 + (i % 4) * 0.8,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+          });
+        }
+
+        gsap.to(mesh.rotation, {
+          x: mesh.rotation.x + Math.PI * 0.65,
+          z: mesh.rotation.z - Math.PI * 0.5,
+          duration: 10 + (i % 4) * 2,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+        });
+      }
+    });
+    this.contexts.push(ctx);
+  }
+
+  /**
+   * 87.5%..93.5% climax between the 11th ring (ANT) and the 3D chrome sphere finale:
+   * two cross-tilted crystal rings (BID & ASK) rotate into alignment and merge around MATCHED.
+   */
+  private buildGyroscopeScene(font: Font) {
+    const group = new THREE.Group();
+    group.position.set(0, 41.2, -0.6);
+    group.visible = false;
+    this.gyroGroup = group;
+    this.scene.add(group);
+
+    const outerRingMat = this.createSceneGlassMaterial(0.18, 0.42, 8);
+    const innerRingMat = this.createSceneGlassMaterial(0.18, 0.42, 8);
+    outerRingMat.transparent = true;
+    innerRingMat.transparent = true;
+    const outerRing = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.16, 18, 96), outerRingMat);
+    const innerRing = new THREE.Mesh(new THREE.TorusGeometry(3.55, 0.14, 18, 96), innerRingMat);
+    group.add(outerRing, innerRing);
+    this.corridorMeshes.push(outerRing, innerRing);
+    this.corridorMaterials.push(outerRingMat, innerRingMat);
+
+    const labelMatBase = new THREE.MeshBasicMaterial({
+      color: 0,
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+    });
+    const bidMat = labelMatBase.clone();
+    const askMat = labelMatBase.clone();
+    const matchMat = labelMatBase.clone();
+
+    const bidWord = new THREE.Mesh(this.createWordShapeGeometry(font, "BID", 1.15), bidMat);
+    bidWord.position.set(-4.9, 1.3, 0);
+    const askWord = new THREE.Mesh(this.createWordShapeGeometry(font, "ASK", 1.15), askMat);
+    askWord.position.set(4.9, -1.3, 0);
+    const matchWord = new THREE.Mesh(this.createWordShapeGeometry(font, "MATCHED", 1.65), matchMat);
+    matchWord.position.set(0, 0, -0.6);
+    group.add(bidWord, askWord, matchWord);
+
+    this.gyroUpdate = (p: number) => {
+      const visible = this.worksMode && p >= 0.862 && p <= 0.972;
+      group.visible = visible;
+      if (!visible) return;
+
+      // 0..1 convergence across 0.872..0.912, then soft glass fade + expansion off-frame across 0.916..0.968.
+      const conv = THREE.MathUtils.clamp((p - 0.872) / 0.04, 0, 1);
+      const easeConv = conv * conv * (3 - 2 * conv);
+      const exitT = THREE.MathUtils.clamp((p - 0.916) / 0.052, 0, 1);
+      const easeExit = exitT * exitT * (3 - 2 * exitT);
+
+      const tilt = (1 - easeConv) * 0.72;
+      outerRing.rotation.set(0.32 + tilt, (1 - easeConv) * -0.55, (1 - easeConv) * 0.42 + p * 2.2);
+      innerRing.rotation.set(0.32 - tilt, (1 - easeConv) * 0.55, (1 - easeConv) * -0.42 - p * 2.2);
+
+      group.scale.setScalar(1 + easeExit * 2.1);
+      group.position.set(0, 41.2 - easeExit * 4.5, -0.6);
+
+      bidWord.position.set(-4.8 + easeConv * 2.4, 1.2 - easeConv * 1.2, 0.2);
+      askWord.position.set(4.8 - easeConv * 2.4, -1.2 + easeConv * 1.2, 0.2);
+
+      const enterFade = THREE.MathUtils.clamp((p - 0.862) / 0.018, 0, 1);
+      const ringAlpha = enterFade * (1 - easeExit);
+      outerRingMat.opacity = ringAlpha;
+      innerRingMat.opacity = ringAlpha;
+      outerRingMat.roughness = 0.18 + easeExit * 0.45;
+      innerRingMat.roughness = 0.18 + easeExit * 0.45;
+
+      const textExitFade = Math.max(0, 1 - exitT * 2.4);
+      const bidAskOpacity = enterFade * Math.max(0, 1 - easeConv * 1.45) * textExitFade;
+      bidMat.opacity = bidAskOpacity;
+      askMat.opacity = bidAskOpacity;
+      matchMat.opacity = THREE.MathUtils.clamp((easeConv - 0.35) / 0.65, 0, 1) * textExitFade;
+    };
   }
 
   /** Extrudes the shared `taojia` SVG paths into a beveled 3D mesh fitted to the footer slot. */
@@ -647,11 +943,12 @@ export class LabsScene {
     const origSize = origBox.getSize(new THREE.Vector3());
     const origCentre = origBox.getCenter(new THREE.Vector3());
 
-    const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 96">${TAOJIA_WORDMARK_PATHS.map(
-      (g) => `<path fill="#000" fill-rule="${g.fillRule ?? "nonzero"}" d="${g.d}"/>`,
+    const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${TAOJIA_LOCKUP_VIEWBOX}">${TAOJIA_WORDMARK_PATHS.map(
+      (g) =>
+        `<path fill="#000" fill-rule="${g.fillRule ?? "nonzero"}"${g.transform ? ` transform="${g.transform}"` : ""} d="${g.d}"/>`,
     ).join("")}</svg>`;
     const parsed = new SVGLoader().parse(svgMarkup);
-    const shapes = parsed.paths.flatMap((path) => SVGLoader.createShapes(path));
+    const shapes = parsed.paths.flatMap((path) => path.toShapes());
     const extruded = shapes.map(
       (shape) =>
         new THREE.ExtrudeGeometry(shape, {
@@ -730,6 +1027,7 @@ export class LabsScene {
     const normal = new THREE.Vector3();
 
     const count = index ? index.length : position.length / 3;
+    let shardIndex = 0;
     for (let i = 0; i < count; i += 3) {
       for (let v = 0; v < 3; v++) {
         const offset = index ? index[i + v] * 3 : (i + v) * 3;
@@ -751,6 +1049,17 @@ export class LabsScene {
       shard.lookAt(normal.clone().add(center));
 
       if (i % 2 === 0) {
+        if (STOCK_TOKENS.length > 0) {
+          const ticker = STOCK_TOKENS[shardIndex % STOCK_TOKENS.length]!.ticker.toUpperCase();
+          const template = this.crystalTokenSet?.templates.get(ticker);
+          if (template) {
+            const emblem = template.clone();
+            emblem.position.set(0, 0, 0.026);
+            emblem.scale.set(0.125, 0.125, 0.08);
+            shard.add(emblem);
+          }
+        }
+        shardIndex += 1;
         this.scene.add(shard);
         const body = new CANNON.Body({
           mass: 0.8,
@@ -924,12 +1233,16 @@ export class LabsScene {
 
   setHoldProgress(progress: number) {
     this.jellyScale?.progress(progress);
+    this.crystalTokenSet?.setCharge(progress);
   }
 
   finishProgress() {
     if (this.finished) return;
     this.finished = true;
     this.worksMode = true;
+    this.crystalTokenSet?.setCharge(1);
+    if (this.corridorGroup) this.corridorGroup.visible = true;
+    if (this.vortexGroup) this.vortexGroup.visible = true;
     // The "Click and hold" cursor prompt is stale once the shards scatter.
     this.pointerOnBall = false;
     this.cb.onCursor?.("", "none");
@@ -1109,17 +1422,9 @@ export class LabsScene {
       scatterFooterBallsOutward();
     };
 
-    const ctx = gsap.context(() => {
-      const trigger = ScrollTrigger.create({
-        trigger: "body",
-        start: "top+=8750 top",
-        end: "top+=10500 bottom",
-        onEnter: enterFooter,
-        onLeaveBack: leaveFooter,
-      });
-      if (trigger.isActive && !this.footerScrolled) enterFooter();
-    });
-    this.contexts.push(ctx);
+    this.footerEnterFn = enterFooter;
+    this.footerLeaveFn = leaveFooter;
+    if (this.lastScrollProgress >= 0.92 && !this.footerScrolled) enterFooter();
   }
 
   private setMass(body: CANNON.Body, mass: number) {
@@ -1334,11 +1639,13 @@ export class LabsScene {
 
     for (const { mesh } of this.shards) {
       (mesh.children[0] as THREE.Mesh).material = this.discard;
+      if (mesh.children[1]) mesh.children[1].visible = false;
     }
     this.renderer.setRenderTarget(this.rtShard);
     this.renderer.render(this.scene, this.camera);
     for (const { mesh } of this.shards) {
       (mesh.children[0] as THREE.Mesh).material = this.shardMaterial;
+      if (mesh.children[1]) mesh.children[1].visible = true;
     }
 
     this.shardMaterial.time = this.clock.elapsedTime;
@@ -1350,11 +1657,12 @@ export class LabsScene {
   }
 
   private renderWorksPass() {
-    if (this.works.length === 0) return;
+    if (this.works.length === 0 && this.corridorMeshes.length === 0) return;
     const previousTone = this.renderer.toneMapping;
     this.renderer.toneMapping = THREE.NoToneMapping;
 
     for (const mesh of this.worksMeshes) mesh.material = this.discard;
+    for (const mesh of this.corridorMeshes) mesh.material = this.discard;
     this.renderer.setRenderTarget(this.rtWorks);
     this.renderer.render(this.scene, this.camera);
 
@@ -1364,6 +1672,13 @@ export class LabsScene {
       const material = this.worksMaterials[i];
       material.time = elapsed;
       material.thickness = 0.08;
+      material.buffer = this.rtWorks.texture;
+      mesh.material = material;
+    }
+    for (let i = 0; i < this.corridorMeshes.length; i++) {
+      const mesh = this.corridorMeshes[i];
+      const material = this.corridorMaterials[i];
+      material.time = elapsed;
       material.buffer = this.rtWorks.texture;
       mesh.material = material;
     }
@@ -1495,6 +1810,8 @@ export class LabsScene {
     for (const mat of this.footerStockSet?.materials ?? []) mat.dispose();
     for (const tex of this.footerStockSet?.textures ?? []) tex.dispose();
     this.footerStockSet = null;
+    this.crystalTokenSet?.dispose();
+    this.crystalTokenSet = null;
     this.dracoLoader?.dispose();
     this.renderer?.dispose();
     if (this.renderer?.domElement.parentElement === this.host) {
@@ -1586,7 +1903,7 @@ function drawTickerCard(
       pixelMark(ctx, x0 + UNIT * 0.56, 134, card.ticker);
     }
     ctx.font = "600 14px 'IBM Plex Mono', monospace";
-    const tags = [card.price ? `REF ${card.age.toUpperCase()}` : "NO FEED", "SEALED LIMIT", "ATOMIC SETTLE"];
+    const tags = [card.price ? `REF ${card.age.toUpperCase()}` : "NO FEED", "AI HAGGLING", "ATOMIC SETTLE"];
     tags.forEach((tag, i) => {
       ctx.fillRect(x0 + UNIT * 0.68, 137 + i * 18, 6, 6);
       ctx.fillText(tag, x0 + UNIT * 0.68 + 14, 144 + i * 18);

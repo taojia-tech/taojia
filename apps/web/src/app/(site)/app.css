@@ -159,6 +159,12 @@
   text-decoration: none;
 }
 
+.tj-spine-mark svg {
+  width: 21px;
+  height: auto;
+  display: block;
+}
+
 .tj-spine-mark:hover {
   background: var(--jelly);
   color: #fff;

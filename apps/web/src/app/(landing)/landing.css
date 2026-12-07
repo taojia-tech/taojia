@@ -904,11 +904,11 @@ html.labs-html {
   align-items: center;
   display: flex;
   height: 100%;
-  justify-content: flex-start;
+  justify-content: center;
   left: 8px;
   position: absolute;
   top: 0;
-  width: 15px;
+  width: 24px;
 }
 @media (max-width: 991px) {
   .labs-root .scene-texts .left-bar {
@@ -1054,7 +1054,7 @@ html.labs-html {
 }
 .labs-root .scene-texts .wrapper .bottom-texts .bottom-text-2 {
   opacity: 0;
-  width: 420px;
+  width: min(540px, 86vw);
 }
 @media (max-width: 991px) {
   .labs-root .scene-texts .wrapper .bottom-texts .bottom-text-2 {
@@ -1556,192 +1556,7 @@ body.index-page-body a {
 }
 
 
-/* ===== homeFooter.HIs-kcXb.css ===== */
-.labs-root .home-footer {
-  -webkit-backdrop-filter: blur(16.75px);
-  backdrop-filter: blur(16.75px);
-  background: #fff6;
-  bottom: 0;
-  height: auto;
-  left: 0;
-  min-height: 50vh;
-  position: relative;
-  width: 100%;
-  z-index: 10;
-}
-.labs-root .home-footer .wrapper {
-  display: flex;
-  flex-direction: column;
-  height: auto;
-  justify-content: space-between;
-  min-height: 50vh;
-  padding: 25px 20px 15px;
-  position: relative;
-  width: 100%;
-}
-@media (max-width: 767px) {
-  .labs-root .home-footer .wrapper {
-    padding: 25px 8px 15px;
-  }
-}
-.labs-root .home-footer .wrapper .for-social {
-  position: relative;
-  z-index: 2;
-}
-.labs-root .home-footer .wrapper .socials {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-@media (max-width: 767px) {
-  .labs-root .home-footer .wrapper .socials {
-    flex-wrap: wrap;
-  }
-}
-.labs-root .home-footer .wrapper .socials a {
-  color: #000;
-  font-family: DrukMedium;
-  font-size: 7.5vw;
-  font-style: normal;
-  font-weight: 500;
-  letter-spacing: -2.3px;
-  line-height: 76.8%;
-  text-align: center;
-  text-transform: uppercase;
-}
-@media (max-width: 767px) {
-  .labs-root .home-footer .wrapper .socials a {
-    font-size: 15.3vw;
-    text-align: center;
-  }
-  .labs-root .home-footer .wrapper .socials a:nth-child(2) {
-    margin-bottom: 10px;
-    margin-top: 10px;
-    order: 3;
-  }
-}
-.labs-root .home-footer .wrapper h4 {
-  color: #000;
-  font-family: DrukMedium;
-  font-size: 48.897px;
-  font-style: normal;
-  font-weight: 500;
-  letter-spacing: 0.978px;
-  line-height: 93%;
-  position: relative;
-  text-align: center;
-  text-transform: uppercase;
-  z-index: 2;
-}
-@media (max-width: 767px) {
-  .labs-root .home-footer .wrapper h4 {
-    font-size: 32px;
-  }
-}
-.labs-root .home-footer .wrapper .bottom {
-  display: flex;
-  justify-content: space-between;
-  position: relative;
-  z-index: 2;
-}
-.labs-root .home-footer .wrapper .bottom a,
-.labs-root .home-footer .wrapper .bottom p {
-  color: #000;
-  font-family: IBM Plex Mono;
-  font-size: 13px;
-  font-style: normal;
-  font-weight: 500;
-  letter-spacing: 0.39px;
-  line-height: 14px;
-  text-transform: uppercase;
-}
-.labs-root .home-footer .wrapper .send {
-  display: flex;
-  justify-content: center;
-  position: relative;
-  z-index: 2;
-}
-.labs-root .home-footer .wrapper .send .child {
-  position: relative;
-}
-.labs-root .home-footer .wrapper .send .child .elem {
-  display: inline-block;
-  position: absolute;
-  transition: 0.3s ease-in-out;
-}
-.labs-root .home-footer .wrapper .send .child .elem-1 {
-  left: 0;
-  top: 0;
-}
-.labs-root .home-footer .wrapper .send .child .elem-2 {
-  right: 0;
-  top: 0;
-}
-.labs-root .home-footer .wrapper .send .child .elem-3 {
-  bottom: 0;
-  left: 0;
-}
-.labs-root .home-footer .wrapper .send .child .elem-4 {
-  bottom: 0;
-  right: 0;
-}
-.labs-root .home-footer .wrapper .send .child:hover .elem-1 {
-  transform: translate(-20px);
-}
-.labs-root .home-footer .wrapper .send .child:hover .elem-2 {
-  transform: translate(20px);
-}
-.labs-root .home-footer .wrapper .send .child:hover .elem-3 {
-  transform: translate(-20px);
-}
-.labs-root .home-footer .wrapper .send .child:hover .elem-4 {
-  transform: translate(20px);
-}
-.labs-root .home-footer .wrapper .send .child .circle {
-  align-items: center;
-  background: #fff;
-  border-radius: 50%;
-  display: flex;
-  height: 149px;
-  justify-content: center;
-  width: 149px;
-}
-.labs-root .home-footer .wrapper .send .child .circle .inner-circle {
-  align-items: center;
-  border: 1px solid rgba(0, 0, 0, 0.2);
-  border-radius: 50%;
-  display: flex;
-  height: 138px;
-  justify-content: center;
-  width: 138px;
-}
-.labs-root .home-footer .wrapper .send .child .circle .inner-circle p {
-  color: #000;
-  font-family: IBM Plex Mono;
-  font-size: 13px;
-  font-style: normal;
-  font-weight: 500;
-  letter-spacing: 0.39px;
-  line-height: 14px;
-  text-align: center;
-  text-transform: uppercase;
-}
-.labs-root .home-footer .wrapper .points {
-  background-image: url(/landing/images/footerPatern.png);
-  background-repeat: repeat;
-  background-size: 5%;
-  height: 100%;
-  left: 0;
-  pointer-events: none;
-  position: absolute;
-  top: 0;
-  width: 100%;
-}
-@media (max-width: 767px) {
-  .labs-root .home-footer .wrapper .points {
-    background-size: 8%;
-  }
-}
+/* ===== homeFooter replaced by .tj-footer architectural curtain below ===== */
 
 
 /* ===== port overrides (Tailwind preflight neutralisers) ===== */
@@ -1825,17 +1640,249 @@ html.labs-html {
   text-transform: uppercase;
 }
 
-.labs-root .home-footer .wrapper .bottom {
-  flex-wrap: wrap;
-  gap: 8px 24px;
+/* Feathered translucent sky-mist footer blended organically into the 3D sphere stage. */
+.labs-root .tj-footer {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  min-height: 62dvh;
+  display: flex;
+  color: #090b10;
+  overflow-x: clip;
 }
 
-.labs-root .home-footer .wrapper .bottom .legal {
-  letter-spacing: 0;
-  line-height: 17px;
-  max-width: 620px;
+.labs-root .tj-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(236, 244, 255, 0) 0%,
+    rgba(241, 247, 255, 0.56) 28%,
+    rgba(248, 251, 255, 0.82) 100%
+  );
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
+}
+
+.labs-root .tj-footer-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1400px;
+  min-height: 62dvh;
+  margin: 0 auto;
+  padding: clamp(56px, 8dvh, 84px) 32px clamp(42px, 5.5dvh, 64px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(28px, 4.5dvh, 48px);
+}
+
+.labs-root .tj-footer-title {
+  font-family: DrukMedium, sans-serif;
+  font-size: clamp(36px, 4.3vw, 60px);
+  font-weight: 500;
+  line-height: 0.92;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #090b10;
+}
+
+.labs-root .tj-footer-orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 158px;
+  height: 158px;
+  border-radius: 50%;
+  cursor: pointer;
+  color: #090b10;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.labs-root .tj-footer-orb-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(9, 11, 16, 0.18);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease;
+}
+
+.labs-root .tj-footer-orb-core {
+  position: relative;
+  width: 138px;
+  height: 138px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(9, 11, 16, 0.12);
+  box-shadow: 0 20px 44px -20px rgba(9, 11, 16, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.28s ease, color 0.28s ease, border-color 0.28s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.labs-root .tj-footer-orb-label {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.labs-root .tj-footer-orb-arrow {
+  width: 14px;
+  height: 14px;
+  opacity: 0.72;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
+}
+
+.labs-root .tj-footer-orb:hover .tj-footer-orb-ring {
+  transform: scale(1.1);
+  border-color: rgba(9, 11, 16, 0.42);
+}
+
+.labs-root .tj-footer-orb:hover .tj-footer-orb-core {
+  background: #090b10;
+  border-color: #090b10;
+  color: #ffffff;
+  transform: scale(0.96);
+}
+
+.labs-root .tj-footer-orb:hover .tj-footer-orb-arrow {
+  opacity: 1;
+  transform: translate(2px, -2px);
+}
+
+.labs-root .tj-footer-bottom {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.labs-root .tj-footer-links {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+
+.labs-root .tj-footer-links a {
+  font-family: DrukMedium, sans-serif;
+  font-size: clamp(34px, 4.6vw, 68px);
+  font-weight: 500;
+  line-height: 0.86;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  color: #090b10;
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.labs-root .tj-footer-links a:hover {
+  opacity: 0.55;
+  transform: translateY(-2px);
+}
+
+.labs-root .tj-footer-base {
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 28px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(9, 11, 16, 0.12);
+}
+
+.labs-root .tj-footer-copy {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #1f2735;
+  flex: 0 0 auto;
+}
+
+.labs-root .tj-footer-legal {
+  max-width: 60ch;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  line-height: 1.48;
   text-align: right;
-  text-transform: none;
+  color: #364052;
+}
+
+.labs-root .tj-footer a:focus-visible {
+  outline: 2px solid #2e66f5;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.labs-root .tj-footer a.tj-footer-orb:focus-visible {
+  border-radius: 50%;
+}
+
+@media (max-width: 767px) {
+  .labs-root .tj-footer-inner {
+    padding: 48px 16px 68px;
+    gap: 24px;
+  }
+
+  .labs-root .tj-footer-title {
+    font-size: 32px;
+  }
+
+  .labs-root .tj-footer-orb {
+    width: 132px;
+    height: 132px;
+  }
+
+  .labs-root .tj-footer-orb-core {
+    width: 114px;
+    height: 114px;
+  }
+
+  .labs-root .tj-footer-links {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px 20px;
+  }
+
+  .labs-root .tj-footer-links a {
+    font-size: 11.5vw;
+  }
+
+  .labs-root .tj-footer-base {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .labs-root .tj-footer-legal {
+    text-align: left;
+    font-size: 10.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .labs-root .tj-footer-orb,
+  .labs-root .tj-footer-orb-ring,
+  .labs-root .tj-footer-orb-core,
+  .labs-root .tj-footer-orb-arrow,
+  .labs-root .tj-footer-links a {
+    transition: none;
+  }
 }
 
 @media (max-width: 767px) {
@@ -1848,20 +1895,11 @@ html.labs-html {
     height: auto;
     width: 48vw;
   }
-
-  .labs-root .home-footer .wrapper .bottom {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .labs-root .home-footer .wrapper .bottom .legal {
-    text-align: left;
-  }
 }
 
-/* The market chip labels are longer than the original two-letter tags. */
+/* Keep left-bar labels centered along the cross ruler axis. */
 .labs-root .scene-texts .left-bar .parent .value {
-  text-align: left;
+  text-align: center;
   white-space: nowrap;
 }
 
@@ -1922,6 +1960,63 @@ html.labs-html {
 @media (max-width: 991px) {
   .labs-root .scene-texts .wrapper .right-text .tj-landing-tokens {
     max-width: 70vw;
+  }
+}
+
+.labs-root .scene-texts .wrapper .bottom-texts .bottom-text.tj-hero-intro {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: min(620px, 88vw);
+  margin-bottom: 6px;
+}
+
+.labs-root .scene-texts .wrapper .bottom-texts .tj-hero-headline {
+  font-family: DrukMedium, sans-serif;
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  color: #090b10;
+}
+
+.labs-root .scene-texts .wrapper .bottom-texts .tj-hero-sub {
+  font-family: "Source Sans Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.42;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  color: rgba(9, 11, 16, 0.78);
+  max-width: 470px;
+}
+
+.labs-root .scene-texts .wrapper .bottom-texts .tj-hero-cue {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(9, 11, 16, 0.56);
+  margin-top: 2px;
+}
+
+@media (max-width: 767px) {
+  .labs-root .scene-texts .wrapper .bottom-texts .bottom-text.tj-hero-intro {
+    bottom: 118px;
+    width: calc(100vw - 32px);
+    gap: 6px;
+  }
+
+  .labs-root .scene-texts .wrapper .bottom-texts .tj-hero-headline {
+    font-size: 26px;
+  }
+
+  .labs-root .scene-texts .wrapper .bottom-texts .tj-hero-sub {
+    font-size: 13px;
+    max-width: 320px;
   }
 }
 
