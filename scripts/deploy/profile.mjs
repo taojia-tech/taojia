@@ -1,5 +1,5 @@
-// Deployment profiles. Testnet is the default and the only one CI deploys; mainnet is
-// always an explicit `--profile mainnet` run from the owner's machine.
+// Deployment profiles. CI deploys mainnet on every push to main. Testnet stays the
+// script default, so a mainnet run by hand still needs an explicit `--profile mainnet`.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

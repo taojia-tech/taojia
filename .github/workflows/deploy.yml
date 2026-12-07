@@ -22,7 +22,8 @@ permissions:
 
 concurrency:
   group: taojia-deploy
-  cancel-in-progress: true
+  # A newer push waits: cancelling halfway would leave production half deployed.
+  cancel-in-progress: false
 
 jobs:
   verify:
@@ -45,8 +46,8 @@ jobs:
         run: pnpm test
       - name: Worker tests and types
         run: pnpm worker:test && pnpm worker:typecheck
-      - name: Web types
-        run: pnpm web:typecheck
+      - name: Web tests and types
+        run: pnpm web:test && pnpm web:typecheck
       - uses: foundry-rs/foundry-toolchain@v1
       - name: Contract build and tests
         # Use the toolchain's Linux forge directly; the repo's Windows-only

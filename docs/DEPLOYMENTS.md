@@ -42,6 +42,8 @@ node scripts/deploy/deploy-web.mjs      # build + deploy web kanonik
 Testnet adalah demo terbuka tanpa pembatasan negara dan tanpa atestasi non-US (`ATTESTATION_REQUIRED = "false"` di `apps/worker/wrangler.toml`). Atas instruksi pemilik, seluruh geoblok IP dan daftar pemblokiran negara dihapus dari kode untuk semua profil (tidak ada negara mana pun yang diblokir); atestasi mandiri non-US tetap aktif pada profil mainnet. Perubahan ini menggantikan mitigasi wilayah di Brief/Plan awal dan bukan validasi legalitas penawaran ke semua negara.
 
 ## Mainnet (live, domain utama)
+CI (`.github/workflows/deploy.yml`) men-deploy Worker dan web mainnet, termasuk migrasi D1, pada setiap push ke `main` yang lolos verifikasi; kontrak tidak di-deploy oleh CI. Testnet tidak lagi di-deploy otomatis.
+
 Web https://taojia.asifaq.com dan API https://api.taojia.asifaq.com sejak 7 Des 2026. Testnet pindah ke https://testnet.taojia.asifaq.com dan https://api-testnet.taojia.asifaq.com (SIWE_DOMAIN `testnet.taojia.asifaq.com`).
 Chain 4663. Kontrak di-deploy 7 Des 2026 dan lolos `pnpm run mainnet:verify` (bukti: `evidence/deploy/mainnet-4663-settlement.json`, `evidence/deploy/mainnet-4663-verify.json`).
 
