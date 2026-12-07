@@ -14,7 +14,7 @@ import { NegotiationLiveStatus } from "@/components/negotiation";
 import { Badge, EmptyState, Notice, Spinner } from "@/components/ui";
 import { formatDate, formatPrice } from "@/lib/format";
 import type { Mandate, MandateStatus } from "@/lib/types";
-import { GuestMarketBoard } from "@/components/app/guest-market-board";
+import { MarketBoard } from "@/components/app/market-board";
 import { MarketPanel } from "@/components/app/market-panel";
 import { TokenMark } from "@/components/app/token-mark";
 
@@ -220,10 +220,10 @@ export default function MandatesPage() {
 
       <div style={{ marginTop: 26 }}>
         <MarketPanel />
-        <GuestMarketBoard />
         <RequireAuth reason="Sign in to see your mandates." fallback={null}>
           <MandatesList />
         </RequireAuth>
+        <MarketBoard />
       </div>
     </div>
   );

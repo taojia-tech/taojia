@@ -20,16 +20,14 @@ function tokenState(token: {
   return "Trading";
 }
 
-export function GuestMarketBoard() {
-  const { isAuthed, isLoading: authLoading } = useAuth();
+export function MarketBoard() {
+  const { isAuthed } = useAuth();
   const { data, isLoading, isError, refetch, isFetching } = useQuery({
     queryKey: ["tokens"],
     queryFn: getTokens,
     refetchInterval: 60_000,
     retry: 1,
   });
-
-  if (authLoading || isAuthed) return null;
 
   const tokens = data?.tokens ?? [];
 
@@ -39,7 +37,9 @@ export function GuestMarketBoard() {
         <div>
           <p className="tj-market-eyebrow"><Radio size={13} aria-hidden /> Public market</p>
           <h2 id="tj-market-title">The market</h2>
-          <p className="tj-market-copy">Browse public prices and token status. Your mandates stay private until you sign in.</p>
+          <p className="tj-market-copy">
+            Browse public prices and token status.{isAuthed ? "" : " Your mandates stay private until you sign in."}
+          </p>
         </div>
       </header>
 
