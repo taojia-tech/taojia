@@ -322,6 +322,12 @@ export function OverlayChrome() {
   return (
     <>
       <div className="scene-texts">
+        <span className="tj-hud-glyph" aria-hidden="true">
+          討価
+        </span>
+        <span className="tj-hud-vertical" aria-hidden="true">
+          株式トークン相対取引
+        </span>
         <div className="wrapper">
           <div className="bottom-texts">
             <div

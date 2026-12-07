@@ -33,6 +33,9 @@ export function LandingTokenStrip({ interactive = false, size = 26 }: { interact
 export function HomeFooter() {
   return (
     <footer className="tj-footer" aria-label="Taojia footer">
+      <span className="tj-footer-glyph" aria-hidden="true">
+        討価
+      </span>
       <div className="tj-footer-inner">
         <h2 className="tj-footer-title">Let AI trade without showing your hand</h2>
 

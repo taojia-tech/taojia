@@ -2068,3 +2068,58 @@ html.labs-html {
   width: 80%;
   height: 80%;
 }
+
+/* Japanese Kanji watermark layers mirroring the App UI (.tj-stage-view::before / .tj-poster-glyph). */
+.labs-root .tj-hud-glyph {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-jp-serif), "Noto Serif JP", "Noto Serif SC", serif;
+  font-weight: 900;
+  font-size: clamp(190px, 28vw, 390px);
+  line-height: 1;
+  color: #090b10;
+  opacity: 0.042;
+  pointer-events: none;
+  user-select: none;
+}
+
+.labs-root .tj-hud-vertical {
+  position: fixed;
+  left: 44px;
+  top: 96px;
+  z-index: 2;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--font-jp-serif), "Noto Serif JP", serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: rgba(9, 11, 16, 0.38);
+  pointer-events: none;
+  user-select: none;
+}
+
+.labs-root .tj-footer-glyph {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-jp-serif), "Noto Serif JP", "Noto Serif SC", serif;
+  font-weight: 900;
+  font-size: clamp(190px, 28vw, 360px);
+  line-height: 1;
+  color: #090b10;
+  opacity: 0.05;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (max-width: 991px) {
+  .labs-root .tj-hud-vertical {
+    display: none;
+  }
+}
