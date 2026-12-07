@@ -460,8 +460,8 @@ body.index-page-body {
 .labs-root .transition-component {
   align-items: center;
   background: #fff;
-  -webkit-clip-path: circle(100% at 50% 50%);
-  clip-path: circle(100% at 50% 50%);
+  -webkit-clip-path: circle(0 at 50% 50%);
+  clip-path: circle(0 at 50% 50%);
   display: flex;
   height: 100vh;
   justify-content: center;
@@ -1764,6 +1764,10 @@ body.index-page-body a {
 .labs-root {
   position: relative;
   min-height: 100vh;
+  background: linear-gradient(0deg, #b4cbf5, #f7faff),
+    linear-gradient(0deg, #96bbff, #edf4ff),
+    linear-gradient(0deg, #b4cbf5, #fff 111.72%);
+  background-attachment: fixed;
 }
 
 /* Keep the decorative webgl scene free of the dev-tools badge in screenshots. */
@@ -1791,19 +1795,14 @@ html.labs-html {
 
 .labs-root .tj-logo {
   color: #000;
-  display: inline-block;
-  font-family: Poppins, "Century Gothic", "Avenir Next", "Segoe UI", Arial, sans-serif;
-  font-size: 58px;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  text-transform: lowercase;
+  display: block;
+  height: 42px;
+  width: auto;
 }
 
 .labs-root .transition-component .wrapper .tj-logo--xl {
-  font-size: 17vw;
-  line-height: 0.56;
-  width: auto;
+  height: auto;
+  width: 34vw;
 }
 
 .labs-root header .header .header-logo .tj-logo {
@@ -1841,11 +1840,13 @@ html.labs-html {
 
 @media (max-width: 767px) {
   .labs-root .tj-logo {
-    font-size: 40px;
+    height: 34px;
+    width: auto;
   }
 
   .labs-root .transition-component .wrapper .tj-logo--xl {
-    font-size: 17vw;
+    height: auto;
+    width: 48vw;
   }
 
   .labs-root .home-footer .wrapper .bottom {
@@ -1894,4 +1895,81 @@ html.labs-html {
     bottom: 128px;
     font-size: 25px;
   }
+}
+
+/* Official stock-token marks shared across the overlay strip and footer. */
+.labs-root .scene-texts .wrapper .right-text-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.labs-root .tj-landing-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  position: relative;
+  z-index: 2;
+}
+
+.labs-root .scene-texts .wrapper .right-text .tj-landing-tokens {
+  justify-content: flex-end;
+  max-width: 27vw;
+}
+
+@media (max-width: 991px) {
+  .labs-root .scene-texts .wrapper .right-text .tj-landing-tokens {
+    max-width: 70vw;
+  }
+}
+
+.labs-root .tj-landing-token {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px 4px 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(6px);
+  color: #000;
+  font-family: IBMPlexMono, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.labs-root a.tj-landing-token:hover {
+  transform: translateY(-1px);
+  background: #fff;
+}
+
+.labs-root .tj-token-mark {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.labs-root .tj-token-mark[data-symbol="SPCX"] {
+  background: #000;
+}
+
+.labs-root .tj-token-mark img {
+  display: block;
+  width: 68%;
+  height: 68%;
+  object-fit: contain;
+}
+
+.labs-root .tj-token-mark[data-symbol="SPCX"] img {
+  width: 80%;
+  height: 80%;
 }

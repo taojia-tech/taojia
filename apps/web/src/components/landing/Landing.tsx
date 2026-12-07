@@ -6,24 +6,30 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useQuery } from "@tanstack/react-query";
 import { getTokens } from "@/lib/api";
+import { STOCK_TOKENS } from "@/lib/chain";
 import { formatPrice } from "@/lib/format";
 import type { TokenStatus } from "@/lib/types";
 import { SceneStage } from "./SceneStage";
-import { Preloader } from "./Preloader";
 import { OverlayChrome } from "./Overlay";
 import { HomeFooter } from "./HomeFooter";
 import { useLabsStore, type TickerCard } from "./store";
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** The four Stock Tokens featured in the 3D works carousel, in scene order. */
-const FEATURED = ["AAPL", "NVDA", "TSLA", "SPY"] as const;
+const DEFAULT_BLURB = ["STOCK TOKEN.", "SET YOUR PRICE AND", "LET AGENTS HAGGLE."];
 
-const BLURB: Record<(typeof FEATURED)[number], string[]> = {
+const BLURB: Record<string, string[]> = {
   AAPL: ["APPLE STOCK TOKEN.", "SET YOUR PRICE AND", "LET AGENTS HAGGLE."],
   NVDA: ["NVIDIA STOCK TOKEN.", "YOUR LIMIT STAYS", "SEALED."],
   TSLA: ["TESLA STOCK TOKEN.", "SIGN ONLY THE PRICE", "YOU LIKE."],
   SPY: ["S&P 500 STOCK TOKEN.", "SETTLED IN ONE", "TRANSACTION."],
+  QQQ: ["NASDAQ 100 TOKEN.", "PRIVATE AGENTS MATCH", "FAIR DEPTH."],
+  MSFT: ["MICROSOFT TOKEN.", "ZERO ORDER BOOK", "LEAKAGE."],
+  GOOGL: ["ALPHABET TOKEN.", "SEALED RESERVE", "NEGOTIATION."],
+  AMZN: ["AMAZON STOCK TOKEN.", "AUTOMATED BILATERAL", "CLEARING."],
+  META: ["META STOCK TOKEN.", "NON-CUSTODIAL", "EIP-712 SETTLEMENT."],
+  SPCX: ["SPACEX STOCK TOKEN.", "PRIVATE PRE-MARKET", "ALLOCATION."],
+  ANT: ["ANTHROPIC TOKEN.", "SEALED-BID AI EQUITY", "ACCESS."],
 };
 
 /** English data-age label for the market cards. */
@@ -51,7 +57,7 @@ export function Landing() {
   const bgAudio = useRef<HTMLAudioElement | null>(null);
   const glassAudio = useRef<HTMLAudioElement | null>(null);
 
-  // Reference prices for the four glass cards. A failed request leaves the cards
+  // Reference prices for all Stock Token cards. A failed request leaves the cards
   // in their "no feed" state rather than showing a stale or invented number.
   const { data: tokens } = useQuery({
     queryKey: ["tokens"],
@@ -62,11 +68,11 @@ export function Landing() {
 
   useEffect(() => {
     const byTicker = new Map((tokens?.tokens ?? []).map((token) => [token.ticker, token]));
-    const cards: TickerCard[] = FEATURED.map((ticker) => {
+    const cards: TickerCard[] = STOCK_TOKENS.map(({ ticker }) => {
       const token = byTicker.get(ticker);
       return {
         ticker,
-        blurb: BLURB[ticker],
+        blurb: BLURB[ticker] ?? DEFAULT_BLURB,
         price: token?.priceUsdg ? formatPrice(token.priceUsdg) : null,
         age: ageLabelEn(token?.priceAgeSeconds),
         status: statusBadge(token),
@@ -90,27 +96,29 @@ export function Landing() {
     const lenis = new Lenis({ duration: 1.1, smoothWheel: true });
     lenis.on("scroll", ScrollTrigger.update);
 
-    // The page holds still behind the loader and the intro, so the footer can never
-    // slide over them. It is released once the camera arrives (or shortly after
-    // START, should WebGL have failed).
+    // Hold scroll locked through the zoom-in and until the visitor completes
+    // Click and hold (or until the WebGL error fallback marks progressFinished).
     const root = document.documentElement;
+    const body = document.body;
     let released = false;
-    let fallback: ReturnType<typeof setTimeout> | undefined;
+    const lock = () => {
+      window.scrollTo(0, 0);
+      root.style.overflow = "hidden";
+      body.style.overflow = "hidden";
+      lenis.stop();
+    };
     const release = () => {
       if (released) return;
       released = true;
       root.style.overflow = "";
+      body.style.overflow = "";
       lenis.start();
     };
-    if (useLabsStore.getState().sceneStartingPosition) released = true;
-    else {
-      window.scrollTo(0, 0);
-      root.style.overflow = "hidden";
-      lenis.stop();
-    }
-    const unlock = useLabsStore.subscribe((state, previous) => {
-      if (state.sceneStartingPosition) release();
-      else if (state.sceneStarted && !previous.sceneStarted) fallback = setTimeout(release, 6000);
+    if (useLabsStore.getState().progressFinished) released = true;
+    else lock();
+
+    const unlock = useLabsStore.subscribe((state) => {
+      if (state.progressFinished) release();
     });
     const raf = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(raf);
@@ -118,8 +126,8 @@ export function Landing() {
     return () => {
       gsap.ticker.remove(raf);
       unlock();
-      clearTimeout(fallback);
       root.style.overflow = "";
+      body.style.overflow = "";
       lenis.destroy();
     };
   }, []);
@@ -153,22 +161,41 @@ export function Landing() {
     return () => audio.removeEventListener("ended", replay);
   }, []);
 
-  // START starts the music (if sound is on) and, 2s later, the glass sphere collision
-  // sound - the same schedule as the original `showScene` action.
+  // Scene zoom-in starts the music (if sound is on) and, 2s later, the glass sphere
+  // collision sound; falls back to the first pointer gesture if autoplay is blocked.
   useEffect(() => {
     if (!sceneStarted) return;
-    if (useLabsStore.getState().soundOn) {
+    let resumeOnGesture: (() => void) | undefined;
+    const playBg = () => {
       const audio = bgAudio.current;
-      if (audio) {
-        audio.volume = 0;
-        gsap.to(audio, { volume: 1, duration: 0.5, ease: "none" });
-        void audio.play().catch(() => undefined);
-      }
-    }
+      if (!audio || !useLabsStore.getState().soundOn) return;
+      audio.volume = 0;
+      gsap.to(audio, { volume: 1, duration: 0.5, ease: "none" });
+      void audio.play().catch(() => {
+        if (resumeOnGesture) return;
+        resumeOnGesture = () => {
+          window.removeEventListener("pointerdown", resumeOnGesture!);
+          window.removeEventListener("keydown", resumeOnGesture!);
+          resumeOnGesture = undefined;
+          if (useLabsStore.getState().soundOn) {
+            void bgAudio.current?.play().catch(() => undefined);
+          }
+        };
+        window.addEventListener("pointerdown", resumeOnGesture, { once: true });
+        window.addEventListener("keydown", resumeOnGesture, { once: true });
+      });
+    };
+    playBg();
     const timer = setTimeout(() => {
       if (useLabsStore.getState().soundOn) void glassAudio.current?.play().catch(() => undefined);
     }, 2000);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      if (resumeOnGesture) {
+        window.removeEventListener("pointerdown", resumeOnGesture);
+        window.removeEventListener("keydown", resumeOnGesture);
+      }
+    };
   }, [sceneStarted]);
 
   return (
@@ -179,7 +206,6 @@ export function Landing() {
         <div className="home-page" />
         <HomeFooter />
       </div>
-      <Preloader />
       <audio ref={bgAudio} src="/landing/audio/BG5.mp3" preload="auto" />
       <audio ref={glassAudio} src="/landing/audio/Sphere-collision.mp3" preload="auto" />
     </div>

@@ -5,12 +5,22 @@ import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
 import { FontLoader, type Font } from "three/examples/jsm/loaders/FontLoader.js";
+import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { MeshDiscardMaterial } from "@pmndrs/vanilla/materials/MeshDiscardMaterial.js";
 import { MeshTransmissionMaterial } from "@pmndrs/vanilla/materials/MeshTransmissionMaterial.js";
 import * as CANNON from "cannon-es";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { TickerCard } from "./store";
+import { STOCK_TOKENS } from "@/lib/chain";
+import { TAOJIA_WORDMARK_PATHS } from "./TaojiaWordmark";
+import {
+  buildFooterSphereStockMaterials,
+  fitLogoBox,
+  loadTokenLogo,
+  type FooterSphereStockSet,
+} from "./footerSphereLogos";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -136,11 +146,16 @@ export class LabsScene {
   private decalTweens: gsap.core.Tween[] = [];
   private tickerCards: TickerCard[] = [];
   private fontsReadyForCards = false;
+  private carouselLogos = new Map<string, HTMLImageElement>();
+  private carouselLogosRequested = false;
   private hoveredWork: THREE.Object3D | null = null;
   private words: THREE.Object3D[] = [];
   private footerLogo: THREE.Object3D | null = null;
   private footerLogoAnchor = new THREE.Vector3();
+  private prevPointerWorld = new THREE.Vector3();
+  private hasPrevPointerWorld = false;
   private footerBadge: THREE.Mesh | null = null;
+  private footerStockSet: FooterSphereStockSet | null = null;
 
   private mixer: THREE.AnimationMixer | null = null;
   private clipActions: THREE.AnimationAction[] = [];
@@ -220,12 +235,6 @@ export class LabsScene {
 
     gsap.ticker.fps(60);
     gsap.ticker.add(this.tick);
-
-    setTimeout(() => {
-      if (this.destroyed) return;
-      if (this.footerLogo) this.footerLogo.visible = false;
-      this.cameraPos.set(0, 0, 200);
-    }, 500);
 
     await this.loadAssets();
   }
@@ -448,10 +457,21 @@ export class LabsScene {
         scrub: true,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
-          const time = 25 * self.progress;
+          const p = self.progress;
+          // Hold the GLTF track in the ring-crossing sweet spot (16.5 -> 19.0) across
+          // 62%..84% scroll so the jellyfish swims through all 11 Stock Token rings
+          // before ascending to the footer spheres during 84%..100%.
+          let time: number;
+          if (p < 0.62) {
+            time = (p / 0.62) * 16.5;
+          } else if (p < 0.84) {
+            time = 16.5 + ((p - 0.62) / 0.22) * 2.5;
+          } else {
+            time = 19.0 + ((p - 0.84) / 0.16) * 6.0;
+          }
           for (const action of this.clipActions) action.time = time;
           this.mixer?.update(this.clock.getDelta());
-          this.cb.onScrollProgress?.(self.progress);
+          this.cb.onScrollProgress?.(p);
         },
       });
     });
@@ -520,7 +540,25 @@ export class LabsScene {
     });
     this.contexts.push(colorCtx);
 
-    for (const work of root.children[1].children) {
+    // Scene14.glb ships 4 glass work rings; expand to every Stock Token while keeping
+    // Noomo's exact 4.0-unit spacing and elevator-scrolling the group during 67%..83%.
+    const worksGroup = root.children[1];
+    const templateWork = worksGroup.children[0];
+    const targetWorks = Math.max(worksGroup.children.length, STOCK_TOKENS.length);
+    while (templateWork && worksGroup.children.length < targetWorks) {
+      const clone = templateWork.clone(true);
+      const decalMesh = clone.children[1] as THREE.Mesh | undefined;
+      if (decalMesh?.material instanceof THREE.Material) {
+        decalMesh.material = decalMesh.material.clone();
+      }
+      worksGroup.add(clone);
+    }
+
+    const baseLocalY = -20_645;
+    const stepLocalY = 40_000;
+
+    worksGroup.children.forEach((work, index) => {
+      work.position.set(291.04, baseLocalY + index * stepLocalY, -10_180);
       this.works.push(work);
       setTimeout(() => {
         work.visible = false;
@@ -533,12 +571,31 @@ export class LabsScene {
       const decal = work.children[1] as THREE.Mesh;
       const decalMaterial = decal.material as THREE.MeshBasicMaterial;
       decalMaterial.transparent = true;
-      // The decal is an open cylinder. Culling back faces stops the far wall
-      // showing through the open end as mirrored text.
-      decalMaterial.side = THREE.FrontSide;
+      // Mirror Noomo's DoubleSide decal so the back wall refracts softly through the frosted cylinder.
+      decalMaterial.side = THREE.DoubleSide;
       this.decalMeshes.push(decal);
       // The original scrolled the artwork's UVs on a 120 s loop. Live market
       // cards must stay readable, so the decal is repainted instead.
+    });
+
+    if (worksGroup.children.length > 4) {
+      // Descend one extra ring step (+4.0) so the 11th ring clears well below the
+      // jellyfish & camera before ascending to the footer spheres.
+      const extraSpanWorld = (worksGroup.children.length - 4 + 1) * (stepLocalY * 0.0001);
+      const baseWorksY = worksGroup.position.y;
+      const worksCtx = gsap.context(() => {
+        gsap.to(worksGroup.position, {
+          y: baseWorksY - extraSpanWorld,
+          ease: "none",
+          scrollTrigger: {
+            trigger: "body",
+            start: "top+=6450 top",
+            end: "top+=8750 top",
+            scrub: true,
+          },
+        });
+      });
+      this.contexts.push(worksCtx);
     }
     this.paintTickers();
     void document.fonts.ready.then(() => {
@@ -563,7 +620,13 @@ export class LabsScene {
       this.footerLogo.position.y,
       this.footerLogo.position.z - 1,
     );
-    (this.footerLogo as THREE.Mesh).material = new THREE.MeshStandardMaterial({
+    const footerMesh = this.footerLogo as THREE.Mesh;
+    if (footerMesh.geometry) {
+      const replacement = this.buildFooterLogoGeometry(footerMesh.geometry);
+      footerMesh.geometry.dispose();
+      footerMesh.geometry = replacement;
+    }
+    footerMesh.material = new THREE.MeshStandardMaterial({
       color: 0xc0c0c0,
       roughness: 0.1,
       metalness: 1,
@@ -575,6 +638,44 @@ export class LabsScene {
       root.children[6].scale.y * 1.2,
       root.children[6].scale.z * 1.2,
     );
+  }
+
+  /** Extrudes the shared `taojia` SVG paths into a beveled 3D mesh fitted to the footer slot. */
+  private buildFooterLogoGeometry(original: THREE.BufferGeometry): THREE.BufferGeometry {
+    original.computeBoundingBox();
+    const origBox = original.boundingBox!;
+    const origSize = origBox.getSize(new THREE.Vector3());
+    const origCentre = origBox.getCenter(new THREE.Vector3());
+
+    const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 96">${TAOJIA_WORDMARK_PATHS.map(
+      (g) => `<path fill="#000" fill-rule="${g.fillRule ?? "nonzero"}" d="${g.d}"/>`,
+    ).join("")}</svg>`;
+    const parsed = new SVGLoader().parse(svgMarkup);
+    const shapes = parsed.paths.flatMap((path) => SVGLoader.createShapes(path));
+    const extruded = shapes.map(
+      (shape) =>
+        new THREE.ExtrudeGeometry(shape, {
+          depth: 18,
+          bevelEnabled: true,
+          bevelThickness: 2.2,
+          bevelSize: 1.4,
+          bevelSegments: 2,
+        }),
+    );
+    const logoGeo = mergeGeometries(extruded, false) ?? new THREE.BoxGeometry(1, 1, 1);
+    for (const geo of extruded) geo.dispose();
+
+    logoGeo.computeBoundingBox();
+    const drawnSize = logoGeo.boundingBox!.getSize(new THREE.Vector3());
+    const drawnCentre = logoGeo.boundingBox!.getCenter(new THREE.Vector3());
+    const scale = Math.min(origSize.x / Math.max(1e-4, drawnSize.x), origSize.y / Math.max(1e-4, drawnSize.y));
+    logoGeo.translate(-drawnCentre.x, -drawnCentre.y, -drawnCentre.z);
+    logoGeo.scale(scale, scale, origSize.z / Math.max(1e-4, drawnSize.z));
+    // Rigid 180-deg Z rotation flips SVG Y-down -> Y-up and counters Node 461's
+    // 180-deg Y rotation so `taojia` reads upright left-to-right with outward normals.
+    logoGeo.rotateZ(Math.PI);
+    logoGeo.translate(origCentre.x, origCentre.y, origCentre.z);
+    return logoGeo;
   }
 
   /**
@@ -688,15 +789,6 @@ export class LabsScene {
     });
     this.world.addBody(this.holdSphere);
     this.attractStrength = 40;
-    setTimeout(() => {
-      if (this.destroyed) return;
-      this.attractStrength = 20;
-      for (const { body } of this.shards) this.setMass(body, 5);
-    }, 1300);
-    setTimeout(() => {
-      if (this.destroyed) return;
-      for (const { body } of this.shards) this.setMass(body, 2);
-    }, 2600);
 
     // pointer attractor
     const pointerGeometry = new THREE.SphereGeometry(0.7, 32, 32);
@@ -745,29 +837,58 @@ export class LabsScene {
     this.bgSphere = mesh;
   }
 
-  /** Fired by the preloader START button. */
+  /** Starts the post-START zoom-in entrance as soon as assets are ready. */
   showScene() {
     if (this.introStarted) return;
     this.introStarted = true;
     this.cb.onLockScroll?.(true);
 
-    gsap.to(this.host, { opacity: 1, duration: 0.5, delay: 0.5, ease: "none" });
+    // Hold the far portal camera at (0, 0, 200) and small dome orb (scale 0.3),
+    // pre-compile shaders while #home-scene is still hidden so GSAP doesn't skip frames.
+    this.cameraPos.set(0, 0, 200);
+    this.camera.position.copy(this.cameraPos);
+    this.updateCamera();
     if (this.bgSphere) {
-      gsap.to(this.bgSphere.scale, { x: 1, y: 1, z: 1, duration: 2, delay: 0.5, ease: "power2.inOut" });
+      this.bgSphere.scale.set(0.3, 0.3, 0.3);
     }
-    gsap.to(this.cameraPos, {
-      x: this.anchorPos.x,
-      y: this.anchorPos.y,
-      z: this.anchorPos.z,
-      duration: 2,
-      delay: 0.5,
-      ease: "power2.inOut",
-      onComplete: () => {
-        this.cameraArrived = true;
-        for (const work of this.works) work.visible = true;
-        for (const word of this.words) word.visible = true;
-        this.cb.onSceneStartingPosition?.();
-      },
+    this.attractStrength = 40;
+    this.renderer.compile(this.scene, this.camera);
+
+    requestAnimationFrame(() => {
+      if (this.destroyed) return;
+
+      // Mirror the exact post-START Noomo choreography:
+      // 0.0-0.5s: fade scene in showing the small cloudy portal orb centered on the blue sky,
+      // 0.5-2.5s: expand bgSphere 0.3->1 and zoom camera 200->anchorPos into the TAOJIA hero.
+      gsap.to(this.host, { opacity: 1, duration: 0.5, delay: 0, ease: "none" });
+      if (this.bgSphere) {
+        gsap.to(this.bgSphere.scale, { x: 1, y: 1, z: 1, duration: 2, delay: 0.5, ease: "power2.inOut" });
+      }
+      gsap.to(this.cameraPos, {
+        x: this.anchorPos.x,
+        y: this.anchorPos.y,
+        z: this.anchorPos.z,
+        duration: 2,
+        delay: 0.5,
+        ease: "power2.inOut",
+        onComplete: () => {
+          this.cameraArrived = true;
+          for (const work of this.works) work.visible = true;
+          for (const word of this.words) word.visible = true;
+          this.cb.onSceneStartingPosition?.();
+        },
+      });
+
+      // Shard attraction converges tightly around the sphere right as the camera arrives (2.5s).
+      setTimeout(() => {
+        if (this.destroyed) return;
+        this.attractStrength = 20;
+        for (const { body } of this.shards) this.setMass(body, 5);
+      }, 700);
+      setTimeout(() => {
+        if (this.destroyed) return;
+        for (const { body } of this.shards) this.setMass(body, 2);
+      }, 1600);
     });
   }
 
@@ -820,6 +941,7 @@ export class LabsScene {
     this.attractStrength = -100;
 
     this.cb.onFinishProgress?.();
+    void this.createFooterSpheres();
 
     const state = { value: -100, gravityY: 8, gravityZ: -10 };
     gsap.to(state, {
@@ -851,7 +973,6 @@ export class LabsScene {
             },
           );
         }
-        void this.createFooterSpheres();
       },
     });
   }
@@ -860,55 +981,89 @@ export class LabsScene {
     if (this.footerReady) return;
     this.footerReady = true;
 
-    const badgeGeometry = new THREE.SphereGeometry(20, 12, 1, 1);
-    const badgeMaterial = new THREE.MeshBasicMaterial({ color: 0 });
+    // Camera-facing raycast plane seated directly inside the footer sphere cluster
+    // so pointer sweeps push the actual resting spheres instead of intersecting z+20 in front.
+    const badgeGeometry = new THREE.PlaneGeometry(42, 28);
+    const badgeMaterial = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
     this.footerBadge = new THREE.Mesh(badgeGeometry, badgeMaterial);
-    this.footerBadge.position.copy(this.footerLogoAnchor);
+    this.footerBadge.position.set(
+      this.footerLogoAnchor.x,
+      this.footerLogoAnchor.y,
+      this.footerLogoAnchor.z + 1.2,
+    );
     this.footerBadge.visible = false;
     this.scene.add(this.footerBadge);
 
     const loader = this.createGltfLoader();
     const gltf = await loader.loadAsync(ASSET.footerSphere);
+    if (this.destroyed) return;
 
-    const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: "body",
-        start: "top+=7000 top",
-        end: "top+=10000 bottom",
-        onEnter: () => {
-          this.footerScrolled = true;
-        },
-        onLeaveBack: () => {
-          this.footerScrolled = false;
-        },
-      });
+    let baseMaterial: THREE.MeshStandardMaterial | null = null;
+    gltf.scene.traverse((child) => {
+      if (!baseMaterial && child instanceof THREE.Mesh && child.material instanceof THREE.MeshStandardMaterial) {
+        baseMaterial = child.material;
+      }
     });
-    this.contexts.push(ctx);
+    const tickers = STOCK_TOKENS.map((t) => t.ticker);
+    if (baseMaterial && tickers.length > 0) {
+      this.footerStockSet = await buildFooterSphereStockMaterials(baseMaterial, tickers);
+      if (this.destroyed) {
+        for (const mat of this.footerStockSet.materials) mat.dispose();
+        for (const tex of this.footerStockSet.textures) tex.dispose();
+        this.footerStockSet = null;
+        return;
+      }
+    }
 
-    for (let i = 0; i < 40; i++) {
+    const totalBalls = 40;
+    const scatterPoint = (index?: number): [number, number, number] => {
+      const baseAngle = index === undefined ? Math.random() * Math.PI * 2 : (index / totalBalls) * Math.PI * 2;
+      const angle = baseAngle + (index === undefined ? 0 : (Math.random() - 0.5) * 0.4);
+      const radius = 10 + Math.random() * 5;
+      return [
+        this.footerLogoAnchor.x + Math.cos(angle) * radius,
+        this.footerLogoAnchor.y + Math.sin(angle) * radius * 0.85,
+        this.footerLogoAnchor.z + (Math.random() * 6 - 3),
+      ];
+    };
+
+    const scatterFooterBallsOutward = () => {
+      for (const { mesh, body } of this.footerBalls) {
+        const [sx, sy, sz] = scatterPoint();
+        body.position.set(sx, sy, sz);
+        body.velocity.set(0, 0, 0);
+        body.angularVelocity.set(0, 0, 0);
+        mesh.position.set(sx, sy, sz);
+      }
+    };
+
+    for (let i = 0; i < totalBalls; i++) {
       const scale = [0.95, 0.8, 0.75, 0.6][Math.floor(Math.random() * 4)];
       const mesh = gltf.scene.clone();
-      mesh.position.set(
-        this.footerLogoAnchor.x + (Math.random() * 10 - 5),
-        this.footerLogoAnchor.y + (Math.random() * 10 - 5),
-        this.footerLogoAnchor.z + (Math.random() * 10 - 5),
-      );
+      const stockMaterials = this.footerStockSet?.materials;
+      if (stockMaterials && stockMaterials.length > 0) {
+        const material = stockMaterials[(i * 5) % stockMaterials.length];
+        mesh.traverse((child) => {
+          if (child instanceof THREE.Mesh) child.material = material;
+        });
+      }
+      const [initX, initY, initZ] = scatterPoint(i);
+      mesh.position.set(initX, initY, initZ);
       mesh.rotation.set(1, 0, 0);
       mesh.scale.set(scale * 12.5, scale * 12.5, scale * 12.5);
+      mesh.visible = false;
       this.scene.add(mesh);
 
       const body = new CANNON.Body({
-        mass: 0.5,
-        angularDamping: 0.1,
-        linearDamping: 0.65,
+        mass: 0,
+        type: CANNON.Body.KINEMATIC,
+        angularDamping: 0.15,
+        linearDamping: 0.62,
         fixedRotation: false,
+        allowSleep: false,
         shape: new CANNON.Sphere(scale),
       });
-      body.position.set(
-        this.footerLogoAnchor.x + (Math.random() * 10 - 5),
-        this.footerLogoAnchor.y + (Math.random() * 10 - 5),
-        this.footerLogoAnchor.z + (Math.random() * 10 - 5),
-      );
+      body.position.set(initX, initY, initZ);
       this.world.addBody(body);
       this.footerBalls.push({ mesh, body });
     }
@@ -923,10 +1078,48 @@ export class LabsScene {
     box.position.set(this.footerLogoAnchor.x, this.footerLogoAnchor.y, this.footerLogoAnchor.z + 1);
     this.world.addBody(box);
 
-    const colliderShape = new CANNON.Sphere(2.2);
+    const colliderShape = new CANNON.Sphere(2.5);
     this.footerCollider = new CANNON.Body({ mass: 0 });
     this.footerCollider.addShape(colliderShape);
     this.world.addBody(this.footerCollider);
+
+    const enterFooter = () => {
+      this.footerScrolled = true;
+      this.hasPrevPointerWorld = false;
+      scatterFooterBallsOutward();
+      if (this.footerLogo) this.footerLogo.visible = true;
+      for (const { mesh, body } of this.footerBalls) {
+        body.type = CANNON.Body.DYNAMIC;
+        this.setMass(body, 0.5);
+        body.velocity.set(0, 0, 0);
+        mesh.visible = true;
+        body.wakeUp();
+      }
+    };
+
+    const leaveFooter = () => {
+      this.footerScrolled = false;
+      this.hasPrevPointerWorld = false;
+      if (this.footerLogo) this.footerLogo.visible = false;
+      for (const { mesh, body } of this.footerBalls) {
+        mesh.visible = false;
+        body.type = CANNON.Body.KINEMATIC;
+        this.setMass(body, 0);
+      }
+      scatterFooterBallsOutward();
+    };
+
+    const ctx = gsap.context(() => {
+      const trigger = ScrollTrigger.create({
+        trigger: "body",
+        start: "top+=8750 top",
+        end: "top+=10500 bottom",
+        onEnter: enterFooter,
+        onLeaveBack: leaveFooter,
+      });
+      if (trigger.isActive && !this.footerScrolled) enterFooter();
+    });
+    this.contexts.push(ctx);
   }
 
   private setMass(body: CANNON.Body, mass: number) {
@@ -950,7 +1143,7 @@ export class LabsScene {
     if (this.cameraArrived || this.cameraPos.z > 0) this.updateCamera();
 
     if (this.introStarted) this.updateIntroPhysics();
-    if (this.footerReady && !this.introStarted) this.updateFooterPhysics();
+    if (this.footerReady && this.footerScrolled) this.updateFooterPhysics();
 
     this.mixer?.update(delta);
 
@@ -992,8 +1185,8 @@ export class LabsScene {
       shard.body.applyForce(dir);
     }
 
-    // pointer attractor follows the shard sphere
-    if (this.pointerBody && this.pointerShape) {
+    // pointer attractor follows the shard sphere once the intro camera has arrived
+    if (this.cameraArrived && this.pointerBody && this.pointerShape) {
       this.raycaster.setFromCamera(this.pointer, this.camera);
       const hits = this.halfMesh ? this.raycaster.intersectObject(this.halfMesh, true) : [];
       if (hits.length > 0 && !this.finished) {
@@ -1048,16 +1241,43 @@ export class LabsScene {
   }
 
   private updateFooterPhysics() {
-    if (this.footerBadge && this.raycaster) {
+    if (!this.footerScrolled) return;
+    // Keep resting cluster buoyant even if the visitor scrolls straight to the footer
+    // while the shard-scatter gravity tween is still winding down.
+    this.world.gravity.set(0, 2, 0);
+
+    if (this.footerBadge && this.raycaster && this.footerCollider) {
       this.raycaster.setFromCamera(this.pointer, this.camera);
       const hits = this.raycaster.intersectObject(this.footerBadge, true);
-      if (hits.length > 0 && this.footerCollider) {
+      if (hits.length > 0) {
         const point = hits[0].point;
         this.footerCollider.position.set(point.x, point.y, point.z);
+        if (this.hasPrevPointerWorld) {
+          const speed = point.distanceTo(this.prevPointerWorld);
+          if (speed > 0.05) {
+            const kick = Math.min(speed * 16, 26);
+            for (const { body } of this.footerBalls) {
+              const dx = body.position.x - point.x;
+              const dy = body.position.y - point.y;
+              const dz = body.position.z - point.z;
+              const distSq = dx * dx + dy * dy + dz * dz;
+              if (distSq < 18 && distSq > 1e-4) {
+                const dist = Math.sqrt(distSq);
+                const strength = (1 - dist / 4.25) * kick;
+                if (strength > 0) {
+                  body.applyImpulse(
+                    new CANNON.Vec3((dx / dist) * strength, (dy / dist) * strength, (dz / dist) * strength * 0.5),
+                  );
+                }
+              }
+            }
+          }
+        }
+        this.prevPointerWorld.copy(point);
+        this.hasPrevPointerWorld = true;
       }
     }
 
-    if (this.introStarted || !this.footerScrolled) return;
     this.world.step(1 / 60);
     for (const { mesh, body } of this.footerBalls) {
       const force = new CANNON.Vec3(
@@ -1109,21 +1329,21 @@ export class LabsScene {
 
   private renderShardPass() {
     if (this.shards.length === 0) return;
-    const discardTarget = this.shards[0];
-    const original = discardTarget.mesh.children[0] as THREE.Mesh;
-    const originalMaterial = original.material;
     const previousTone = this.renderer.toneMapping;
     this.renderer.toneMapping = THREE.NoToneMapping;
 
-    original.material = this.discard;
+    for (const { mesh } of this.shards) {
+      (mesh.children[0] as THREE.Mesh).material = this.discard;
+    }
     this.renderer.setRenderTarget(this.rtShard);
     this.renderer.render(this.scene, this.camera);
-    original.material = this.shardMaterial;
+    for (const { mesh } of this.shards) {
+      (mesh.children[0] as THREE.Mesh).material = this.shardMaterial;
+    }
 
     this.shardMaterial.time = this.clock.elapsedTime;
     this.shardMaterial.thickness = 1.3;
     this.shardMaterial.buffer = this.rtShard.texture;
-    void originalMaterial;
 
     this.renderer.setRenderTarget(null);
     this.renderer.toneMapping = previousTone;
@@ -1184,13 +1404,24 @@ export class LabsScene {
 
   // ------------------------------------------------------------- live cards
 
-  /** Repaints the four glass cards with the latest market snapshot. */
+  /** Repaints all glass cards with the latest market snapshot and brand logos. */
   setTickers(cards: TickerCard[]) {
     this.tickerCards = cards;
     this.paintTickers();
   }
 
   private paintTickers() {
+    if (!this.carouselLogosRequested && this.tickerCards.length > 0) {
+      this.carouselLogosRequested = true;
+      void Promise.all(
+        this.tickerCards.map(async (card) => {
+          const img = await loadTokenLogo(card.ticker);
+          if (img) this.carouselLogos.set(card.ticker, img);
+        }),
+      ).then(() => {
+        if (!this.destroyed) this.paintTickers();
+      });
+    }
     if (this.decalMeshes.length === 0) return;
     this.decalMeshes.forEach((decal, index) => {
       const card = this.tickerCards[index];
@@ -1224,7 +1455,7 @@ export class LabsScene {
           ),
         );
       }
-      drawTickerCard(canvas, card, this.fontsReadyForCards);
+      drawTickerCard(canvas, card, this.fontsReadyForCards, this.carouselLogos.get(card.ticker) ?? null);
       (material.map as THREE.CanvasTexture).needsUpdate = true;
     });
   }
@@ -1261,6 +1492,9 @@ export class LabsScene {
     window.removeEventListener("mousemove", this.onMouseMove);
     for (const ctx of this.contexts) ctx.revert();
     for (const tween of this.decalTweens) tween.kill();
+    for (const mat of this.footerStockSet?.materials ?? []) mat.dispose();
+    for (const tex of this.footerStockSet?.textures ?? []) tex.dispose();
+    this.footerStockSet = null;
     this.dracoLoader?.dispose();
     this.renderer?.dispose();
     if (this.renderer?.domElement.parentElement === this.host) {
@@ -1290,7 +1524,12 @@ function pixelMark(ctx: CanvasRenderingContext2D, x: number, y: number, seed: st
  * Instead the band repeats the ticker four times around the wall: whichever side
  * faces the orbiting camera always shows a complete, readable block.
  */
-function drawTickerCard(canvas: HTMLCanvasElement, card: TickerCard, fontsReady: boolean) {
+function drawTickerCard(
+  canvas: HTMLCanvasElement,
+  card: TickerCard,
+  fontsReady: boolean,
+  logo: HTMLImageElement | null,
+) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const W = canvas.width;
@@ -1301,14 +1540,12 @@ function drawTickerCard(canvas: HTMLCanvasElement, card: TickerCard, fontsReady:
   const UNIT = W / REPEATS;
 
   ctx.clearRect(0, 0, W, H);
-  // Verified from Scene14.glb: Noomo's decal artwork is pure black on a ~70%
-  // transparent background (0% white pixels). Keep the band fully transparent
-  // so the refracted glass shows through, and paint only black typography --
-  // no white or frosted fill.
   // Restore the solid black frame (top/bottom border) the ticker band had.
   ctx.fillStyle = ink;
   ctx.fillRect(0, 0, W, 3);
   ctx.fillRect(0, H - 3, W, 3);
+
+  const logoBox = logo ? fitLogoBox(logo.naturalWidth, logo.naturalHeight, 999, 92, 66) : null;
 
   // The front of the cylinder samples u = 0.75, so phase the blocks around it.
   for (let repeat = -1; repeat <= REPEATS; repeat += 1) {
@@ -1339,11 +1576,15 @@ function drawTickerCard(canvas: HTMLCanvasElement, card: TickerCard, fontsReady:
     ctx.font = "500 44px 'IBM Plex Mono', monospace";
     ctx.fillText(price, x1 - 26, 108);
 
-    // lower row, as on the reference bands: description, a pixel mark, then tags
+    // lower row: description, the stock's official brand logo, then tags
     ctx.textAlign = "left";
     ctx.font = "600 13px 'IBM Plex Mono', monospace";
     card.blurb.forEach((line, i) => ctx.fillText(line, x0 + 26, 142 + i * 17));
-    pixelMark(ctx, x0 + UNIT * 0.56, 134, card.ticker);
+    if (logo && logoBox) {
+      ctx.drawImage(logo, x0 + UNIT * 0.56 - logoBox.w / 2, 154 - logoBox.h / 2, logoBox.w, logoBox.h);
+    } else {
+      pixelMark(ctx, x0 + UNIT * 0.56, 134, card.ticker);
+    }
     ctx.font = "600 14px 'IBM Plex Mono', monospace";
     const tags = [card.price ? `REF ${card.age.toUpperCase()}` : "NO FEED", "SEALED LIMIT", "ATOMIC SETTLE"];
     tags.forEach((tag, i) => {

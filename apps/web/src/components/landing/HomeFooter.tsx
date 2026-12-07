@@ -1,10 +1,41 @@
 "use client";
 
+import { STOCK_TOKENS } from "@/lib/chain";
+import { TokenMark } from "@/components/app/token-mark";
+
+/** Horizontal pill strip displaying all supported Stock Tokens with optional mandate deep-links. */
+export function LandingTokenStrip({ interactive = false, size = 26 }: { interactive?: boolean; size?: number }) {
+  return (
+    <div className="tj-landing-tokens" aria-label="Supported stock tokens">
+      {STOCK_TOKENS.map(({ ticker }) =>
+        interactive ? (
+          <a
+            key={ticker}
+            href={`/mandates/new?ticker=${encodeURIComponent(ticker)}`}
+            className="tj-landing-token"
+            title={ticker}
+          >
+            <TokenMark ticker={ticker} size={size} />
+            <span>{ticker}</span>
+          </a>
+        ) : (
+          <span key={ticker} className="tj-landing-token">
+            <TokenMark ticker={ticker} size={size} />
+            <span>{ticker}</span>
+          </span>
+        ),
+      )}
+    </div>
+  );
+}
+
+/** Persistent landing footer CTA, supported stock token strip, navigation, and legal fineprint. */
 export function HomeFooter() {
   return (
     <div className="home-footer">
       <div className="wrapper">
         <h4>Trade without showing your hand</h4>
+        <LandingTokenStrip interactive size={28} />
         <a href="/mandates/new" className="send">
           <div className="child">
             <span className="elem-1 elem">[</span>

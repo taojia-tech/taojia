@@ -16,7 +16,12 @@ export function SceneStage() {
 
     const scene = new LabsScene(host, {
       onProgress: (percentage) => useLabsStore.getState().setPreloaderPercentage(percentage),
-      onReady: () => useLabsStore.getState().setPreloaderDone(true),
+      onReady: () => {
+        const store = useLabsStore.getState();
+        store.setPreloaderDone(true);
+        store.setSceneStarted(true);
+        scene.showScene();
+      },
       onScrollProgress: (progress) => useLabsStore.getState().setScrollProgress(progress),
       onSceneStartingPosition: () => useLabsStore.getState().setSceneStartingPosition(true),
       onFinishProgress: () => useLabsStore.getState().setProgressFinished(true),
@@ -29,8 +34,12 @@ export function SceneStage() {
     sceneRef.current = scene;
     scene.mount().catch((error) => {
       console.error("[labs] scene failed to mount", error);
-      // Never trap the visitor behind the preloader if WebGL fails.
-      useLabsStore.getState().setPreloaderDone(true);
+      // Never trap the visitor if WebGL fails: release directly into the fallback page.
+      const store = useLabsStore.getState();
+      store.setPreloaderDone(true);
+      store.setSceneStarted(true);
+      store.setSceneStartingPosition(true);
+      store.setProgressFinished(true);
     });
 
     const unsubscribe = useLabsStore.subscribe((state, previous) => {

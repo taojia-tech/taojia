@@ -5,6 +5,8 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { sceneRef } from "./bus";
 import { useLabsStore } from "./store";
+import { LandingTokenStrip } from "./HomeFooter";
+import { TaojiaWordmark } from "./TaojiaWordmark";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -53,6 +55,9 @@ export function OverlayChrome() {
     let xTo: ((value: number) => void) | null = null;
     let yTo: ((value: number) => void) | null = null;
     if (cursorRef.current) {
+      // Match Three.js initial NDC (0, 0) center until the pointer actually moves,
+      // instead of leaving #cursor clipped at (0, 0) top-left.
+      gsap.set(cursorRef.current, { x: window.innerWidth / 2, y: window.innerHeight / 2 });
       xTo = gsap.quickTo(cursorRef.current, "x", { duration: 0.1, ease: "power1.out" });
       yTo = gsap.quickTo(cursorRef.current, "y", { duration: 0.1, ease: "power1.out" });
     }
@@ -344,10 +349,13 @@ export function OverlayChrome() {
             </p>
           </div>
           <div className="right-text" ref={rightTextRef}>
-            <p>
-              The featured markets below carry a live reference price, the age of that data, and the
-              token&apos;s own state: trading, paused, halted, or mid corporate action.
-            </p>
+            <div className="right-text-inner">
+              <p>
+                The featured markets below carry a live reference price, the age of that data, and the
+                token&apos;s own state: trading, paused, halted, or mid corporate action.
+              </p>
+              <LandingTokenStrip size={24} />
+            </div>
           </div>
         </div>
         <div className="left-bar">
@@ -423,7 +431,7 @@ export function OverlayChrome() {
 
       <div className="transition-component">
         <div className="wrapper">
-          <span className="logo tj-logo tj-logo--xl" aria-hidden="true">taojia</span>
+          <TaojiaWordmark className="logo tj-logo tj-logo--xl" />
         </div>
         <div className="dots" />
       </div>
@@ -433,7 +441,7 @@ export function OverlayChrome() {
           <div className="header-logo">
             <span>
               <a href="/" aria-current="page" aria-label="Taojia home">
-                <span className="tj-logo">taojia</span>
+                <TaojiaWordmark className="tj-logo" />
               </a>
             </span>
           </div>
@@ -489,7 +497,10 @@ export function OverlayChrome() {
 
 function Customizer() {
   const [activeMenu, setActiveMenu] = useState(-1);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
   const progressFinished = useLabsStore((state) => state.progressFinished);
+  const customizeOpen = useLabsStore((state) => state.customizeOpen);
+  const setCustomizeOpen = useLabsStore((state) => state.setCustomizeOpen);
   const jelColor = useLabsStore((state) => state.jelColor);
   const jelColor2 = useLabsStore((state) => state.jelColor2);
   const jelOpacity = useLabsStore((state) => state.jelOpacity);
@@ -499,19 +510,65 @@ function Customizer() {
   const setJelOpacity = useLabsStore((state) => state.setJelOpacity);
   const setJelReflectivity = useLabsStore((state) => state.setJelReflectivity);
 
+  // Reveal the bar right after Click & Hold completes, then collapse it on scroll or outside click.
+  useEffect(() => {
+    if (!progressFinished) return;
+    setCustomizeOpen(true);
+    const onPointerDown = (event: PointerEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(event.target as Node)) {
+        setActiveMenu(-1);
+        setCustomizeOpen(false);
+      }
+    };
+    const onScroll = () => {
+      if (window.scrollY > 120) {
+        setActiveMenu(-1);
+        setCustomizeOpen(false);
+      }
+    };
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [progressFinished, setCustomizeOpen]);
+
   const menuStyle = (index: number) => ({
     opacity: activeMenu === index ? 1 : 0,
     pointerEvents: (activeMenu === index ? "auto" : "none") as "auto" | "none",
   });
 
+  const optionsHeight = activeMenu === -1 ? 0 : activeMenu < 2 ? 120 : 48;
+
   const toggleMenu = (index: number) => {
+    setCustomizeOpen(true);
     setActiveMenu((current) => (current === index ? -1 : index));
   };
 
+  const resetDefaults = () => {
+    setJelColor("#e392fe");
+    setJelColor2("#d357fe");
+    setJelOpacity(1);
+    setJelReflectivity(0.04);
+  };
+
   return (
-    <div className={`ar-mode${progressFinished ? " active" : ""}`}>
+    <div
+      ref={wrapRef}
+      className={`ar-mode${customizeOpen || activeMenu !== -1 ? " active" : ""}`}
+      onMouseLeave={() => setActiveMenu(-1)}
+    >
       <img alt="icon" className="jel-icon" src="/landing/images/icons/JelIcon.svg" />
-      <div className="options-menu">
+      <div
+        className="options-menu"
+        style={{
+          height: `${optionsHeight}px`,
+          paddingTop: activeMenu === -1 ? 0 : 9,
+          paddingBottom: activeMenu === -1 ? 0 : 9,
+          transition: "height 0.3s ease-in-out, padding 0.3s ease-in-out",
+        }}
+      >
         <div className="menu" style={menuStyle(0)}>
           <div className="colors">
             {SWATCHES.map((color, index) => (
@@ -591,7 +648,9 @@ function Customizer() {
           </div>
         </div>
         <div className="bottom">
-          <img alt="icon" className="restart" src="/landing/images/icons/restartIcon.svg" />
+          <button type="button" aria-label="Reset jellyfish appearance" onClick={resetDefaults}>
+            <img alt="icon" className="restart" src="/landing/images/icons/restartIcon.svg" />
+          </button>
           <p className="title">customize me</p>
           <div className="place" />
         </div>
