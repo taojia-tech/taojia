@@ -2065,13 +2065,24 @@
   color: var(--ink);
 }
 
-/* Below 700px the rail keeps only the icon plus the active label. */
-@media (max-width: 700px) {
+/* Below 1100px the six links do not fit: keep only the icon plus the active label. */
+@media (max-width: 1099px) {
   .tj-rail-link {
     padding: 0 12px;
   }
 
   .tj-rail-link:not([aria-current="page"]) span {
+    display: none;
+  }
+}
+
+/* Phones: six icons only, so none of them scrolls out of reach. */
+@media (max-width: 520px) {
+  .tj-rail-link {
+    padding: 0 10px;
+  }
+
+  .tj-rail-link[aria-current="page"] span {
     display: none;
   }
 }

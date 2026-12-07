@@ -10,6 +10,7 @@ import {
   Activity,
   BookOpen,
   Eye,
+  FileCode2,
   History,
   Landmark,
   ListChecks,
@@ -72,6 +73,7 @@ const NAV: NavItem[] = [
   { href: "/mandates/new", label: "New mandate", hint: "Set target and reserve", icon: FilePlus2 },
   { href: "/history", label: "History", hint: "Settled deals", icon: History },
   { href: "/house", label: "House agent", hint: "Counterparty desk", icon: Landmark },
+  { href: "/contracts", label: "Contracts", hint: "Addresses on Blockscout", icon: FileCode2 },
   { href: "/settings", label: "Settings", hint: "Wallet and region", icon: Settings2 },
 ];
 
