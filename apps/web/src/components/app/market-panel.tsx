@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { STOCK_TOKENS } from "@/lib/chain";
-import { PriceChart } from "./price-chart";
+import { StockChart } from "./stock-chart";
 import { TOKEN_NAMES, TokenMark } from "./token-mark";
 
 /** The big market chart: pick a token, then jump straight into a mandate for it. */
@@ -26,7 +26,7 @@ export function MarketPanel() {
           </button>
         ))}
       </div>
-      <PriceChart ticker={ticker} height={300} />
+      <StockChart ticker={ticker} height={340} />
     </section>
   );
 }

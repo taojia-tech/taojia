@@ -1,9 +1,7 @@
 "use client";
 
-// Reference-price chart (candles or line) from oracle updates. No volume: these are
-// not trades. Rising candles are hollow and falling ones solid, so colour is never
-// the only cue.
-import { CandlestickChart, LineChart } from "lucide-react";
+// Reference-price line from oracle updates. No volume and no candles: these are not
+// trades, and a feed moves only a few times a day.
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getPriceHistory } from "@/lib/api";
@@ -98,7 +96,6 @@ function useWidth<T extends HTMLElement>() {
 
 export function PriceChart({ ticker, height = 280, levels = [] }: { ticker: string; height?: number; levels?: ChartLevel[] }) {
   const [range, setRange] = useState<PriceRange>("7d");
-  const [mode, setMode] = useState<"candles" | "line">("candles");
   const [hover, setHover] = useState<number | null>(null);
   const [boxRef, width] = useWidth<HTMLDivElement>();
   const { data, isLoading, isError, refetch } = usePriceHistory(ticker, range);
@@ -123,10 +120,11 @@ export function PriceChart({ ticker, height = 280, levels = [] }: { ticker: stri
   const offset = plotW - slot * rows.length; // newest candle stays at the right edge
   const x = (i: number) => offset + slot * (i + 0.5);
   const y = (v: number) => 8 + (1 - (v - min) / (max - min)) * plotH;
-  const body = Math.max(2, Math.min(14, slot - 2));
   const active = hover !== null ? rows[hover] : last;
   const ticks = rows.length ? [0, 1, 2, 3].map((i) => min + ((max - min) * (i + 0.5)) / 4) : [];
   const every = Math.max(1, Math.ceil(70 / (slot || 70)));
+
+  const line = rows.map((r, i) => `${i ? "L" : "M"}${x(i)},${y(r.c)}`).join(" ");
 
   const onMove = (event: React.PointerEvent<SVGSVGElement>) => {
     if (!rows.length) return;
@@ -148,14 +146,6 @@ export function PriceChart({ ticker, height = 280, levels = [] }: { ticker: stri
               {r.label}
             </button>
           ))}
-        </div>
-        <div className="tj-chart-tabs" role="group" aria-label="Chart type">
-          <button type="button" aria-pressed={mode === "candles"} aria-label="Candles" title="Candles" onClick={() => setMode("candles")}>
-            <CandlestickChart size={15} aria-hidden />
-          </button>
-          <button type="button" aria-pressed={mode === "line"} aria-label="Line" title="Line" onClick={() => setMode("line")}>
-            <LineChart size={15} aria-hidden />
-          </button>
         </div>
       </div>
 
@@ -188,22 +178,8 @@ export function PriceChart({ ticker, height = 280, levels = [] }: { ticker: stri
                 <text key={r.t} x={x(i)} y={height - 6} textAnchor="middle">{timeLabel(r.t, range)}</text>
               ) : null,
             )}
-            {mode === "candles" ? (
-              rows.map((r, i) => {
-                const up = r.c >= r.o;
-                const top = y(Math.max(r.o, r.c));
-                const tall = Math.max(1.5, Math.abs(y(r.o) - y(r.c)));
-                return (
-                  <g key={r.t} className="tj-candle" data-dir={up ? "up" : "down"}>
-                    <line x1={x(i)} x2={x(i)} y1={y(r.h)} y2={top} />
-                    <line x1={x(i)} x2={x(i)} y1={top + tall} y2={y(r.l)} />
-                    <rect x={x(i) - body / 2} y={top} width={body} height={tall} rx={1} />
-                  </g>
-                );
-              })
-            ) : (
-              <path className="tj-chart-line" d={rows.map((r, i) => `${i ? "L" : "M"}${x(i)},${y(r.c)}`).join(" ")} />
-            )}
+            <path className="tj-chart-area" d={`${line} L${x(rows.length - 1)},${8 + plotH} L${x(0)},${8 + plotH} Z`} />
+            <path className="tj-chart-line" d={line} />
             {near.map((level) => (
               <g key={level.label} className="tj-chart-level" data-tone={level.tone}>
                 <line x1={0} x2={plotW} y1={y(level.value)} y2={y(level.value)} />
