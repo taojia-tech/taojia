@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  ArrowLeftRight, Ban, Check, Crown, LogOut, MapPin, PenLine, RefreshCw, Settings2, ShieldAlert,
+  ArrowLeftRight, Check, Crown, LogOut, PenLine, RefreshCw, Settings2, ShieldAlert,
   ShieldCheck, Ticket, Wallet,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -25,9 +25,6 @@ const USDG_TRANSFER_ABI = [{
   inputs: [{ name: "to", type: "address" }, { name: "value", type: "uint256" }],
   outputs: [{ name: "", type: "bool" }],
 }] as const;
-
-/** Blocked at the edge (Plan section 8). IP block is weak (VPN); attestation is also required. */
-const BLOCKED_REGIONS = ["US", "CA", "GB", "CH", "CU", "BY", "IR", "KP", "RU", "SY", "UA", "SS", "SD", "MM", "VE"];
 
 function SettingsBody() {
   const { session, attest, refresh } = useAuth();
@@ -157,8 +154,8 @@ function SettingsBody() {
                 <ShieldAlert size={48} aria-hidden />
                 <div>
                   <p>
-                    By continuing you declare that you are <strong>not a US Person</strong> and are not located in a restricted
-                    region. This is not legal proof; IP blocking is imperfect and the attestation is stored with a timestamp.
+                    By continuing you declare that you are <strong>not a US Person</strong>. This is a self-declaration
+                    stored with a timestamp, not legal proof.
                   </p>
                   <button
                     type="button"
@@ -176,20 +173,6 @@ function SettingsBody() {
                 </div>
               </div>
             )}
-
-            <p className="tj-label">
-              <Ban size={14} aria-hidden /> Regions blocked at the edge
-            </p>
-            <p className="tj-regions">
-              {BLOCKED_REGIONS.map((code) => (
-                <span key={code}>{code}</span>
-              ))}
-            </p>
-            <p className="tj-where">
-              <MapPin size={16} aria-hidden />
-              Edge-detected country: <strong>{session.country ?? "-"}</strong>
-              {session.blocked ? <Badge tone="bad">blocked</Badge> : <Badge tone="good">allowed</Badge>}
-            </p>
           </Panel>
         )}
       </div>

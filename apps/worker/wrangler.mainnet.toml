@@ -21,8 +21,9 @@ RPC_URL = "https://robinhood-rpc.publicnode.com"
 SETTLEMENT_ADDRESS = "0x0000000000000000000000000000000000000000"
 GEMINI_MODEL = "gemini-4-hydrogen"
 GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
-GEOFENCE_DISABLED = "false"
-GEOFENCE_ALLOW_UNKNOWN = "false"
+# Open access for all countries (no IP country blocking);
+# the non-US-person attestation gate remains enabled below.
+ATTESTATION_REQUIRED = "true"
 # The house desk risks owner inventory; it stays off until funded and calibrated.
 HOUSE_ENABLED = "false"
 SCHEDULER_FALLBACK = "false"

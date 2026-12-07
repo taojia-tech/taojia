@@ -133,7 +133,6 @@ export const FEED_HEARTBEAT_SECONDS = chain.priceFeed.heartbeatSeconds;
 export const PRICE_MAX_AGE_SECONDS = 86_400;
 
 export const POLICY = policy;
-export const GEO_BLOCKED: readonly string[] = policy.geo.blocked;
 export const HOUSE_TICKERS: readonly string[] = policy.house.tickers;
 
 export const MAX_DEAL_USDG = BigInt(policy.settlement.maxDealUsdg);

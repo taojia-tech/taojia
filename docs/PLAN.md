@@ -375,9 +375,9 @@ Wajib: transisi status tersimpan di SQLite DO sebelum efek samping (panggilan LL
 - `prices(ticker pk, ref_price, multiplier, source, updated_at, token_paused, halted)`
 - `indexer_state(key pk, value)` untuk blok terakhir
 
-### Geo-block dan kepatuhan di tepi
+### Kepatuhan wilayah
 
-Header `CF-IPCountry` diperiksa di setiap rute sebelum logika lain. Negara diblokir: US, CA, GB, CH, CU, BY, IR, KP, RU, SY, UA, SS, SD, MM, VE (daftar dari brief). Pengguna juga harus mencentang atestasi non-US-person sebelum mandat pertama; tersimpan di `users`. Geo-block lewat IP tidak sempurna (VPN); itu keterbatasan yang sudah diterima pemilik, bukan jaminan hukum.
+Rencana awal memeriksa `CF-IPCountry` di setiap rute dan memblokir daftar negara terbatas. Atas keputusan pemilik, seluruh geo-block IP dan daftar negara terblokir dihapus dari aplikasi (tidak ada pemblokiran negara mana pun); atestasi mandiri non-US-person tetap wajib sebelum mandat pertama pada profil mainnet dan tersimpan di `users`. Atestasi bukan verifikasi lokasi atau bukti hukum. Ketentuan penerbit tetap membatasi penawaran/penjualan di yurisdiksi tertentu; perubahan ini perlu tinjauan hukum sebelum deploy.
 
 ## 9. Layanan harga dan penjaga token
 

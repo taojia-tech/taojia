@@ -1,12 +1,11 @@
 // Taojia Cloudflare Worker entry point (Plan section 8).
 //
-// Responsibilities: HTTP API routing, SIWE auth, edge geo-block, D1 access, and the
+// Responsibilities: HTTP API routing, SIWE auth, D1 access, and the
 // two cron handlers. Durable Objects are exported alongside; the platform never holds
 // user keys and never pays gas.
-import { CHAIN_ID, GEO_BLOCKED, TOKENS } from "./config";
+import { CHAIN_ID, TOKENS } from "./config";
 import type { Env } from "./env";
 import { ApiError, forbidden, serverError } from "./lib/errors";
-import { geoDecision } from "./lib/geo";
 import { createRouter, errorResponse, json, route, withHeaders, type Route } from "./lib/http";
 import { authRoutes } from "./routes/auth";
 import { tokenRoutes } from "./routes/tokens";
@@ -83,16 +82,6 @@ async function handleFetch(request: Request, env: Env, ctx: ExecutionContext): P
     // A bundle built for one chain must never run with another chain's settings.
     if (env.CHAIN_ID && (Number(env.CHAIN_ID) !== CHAIN_ID || (env.ENVIRONMENT === "production" && /^0x0{40}$/.test(env.SETTLEMENT_ADDRESS)))) {
       throw serverError("ConfigMismatch", "chain configuration of this deployment is incomplete or inconsistent");
-    }
-
-    // Geo-block runs before any other logic (Plan section 8).
-    // Testnet-only escape hatch: GEOFENCE_DISABLED="true" skips the check (no real assets).
-    if (env.GEOFENCE_DISABLED !== "true") {
-      const allowUnknown = env.ENVIRONMENT !== "production" || env.GEOFENCE_ALLOW_UNKNOWN === "true";
-      const decision = geoDecision(request.headers.get("CF-IPCountry"), GEO_BLOCKED, allowUnknown);
-      if (decision.blocked) {
-        throw forbidden("GeoBlocked", `requests from ${decision.country ?? "an unknown region"} are not permitted`);
-      }
     }
 
     // CORS only hides responses; a cross-site form POST would still carry the

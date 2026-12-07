@@ -49,7 +49,7 @@
     "premium": { "activeMandates": 20, "mandatesPerDay": 100, "priceUsdg": 10, "periodDays": 30 }
   },
   "geo": {
-    "blocked": ["US", "CA", "GB", "CH", "CU", "BY", "IR", "KP", "RU", "SY", "UA", "SS", "SD", "MM", "VE"],
+    "blocked": [],
     "requireNonUsPersonAttestation": true
   }
 }

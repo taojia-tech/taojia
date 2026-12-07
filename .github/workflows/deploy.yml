@@ -140,8 +140,6 @@ jobs:
           const body = JSON.parse(fs.readFileSync(file, 'utf8'));
           if (status === '200' && body.ok === true) {
             console.log('API smoke passed');
-          } else if (status === '403' && body.error?.code === 'GeoBlocked') {
-            console.log(`API smoke reached Worker; expected geo-block for this runner (${body.error.message})`);
           } else {
             console.error(`API smoke failed: HTTP ${status}`, body);
             process.exit(1);

@@ -303,10 +303,8 @@ export interface Session {
   attestationRequired?: boolean;
   attestedNonUs: boolean;
   attestedAt: string | null;
-  /** Edge-observed country (CF-IPCountry), when the API exposes it. */
-  country: string | null;
-  /** True when the request was rejected by the edge geo-block. */
-  blocked: boolean;
+  country?: string | null;
+  blocked?: boolean;
   activeMandates: number;
   activeMandateLimit: number;
 }

@@ -39,7 +39,7 @@ node scripts/deploy/deploy-worker.mjs   # deploy Worker API kanonik
 node scripts/deploy/deploy-web.mjs      # build + deploy web kanonik
 ```
 
-Testnet adalah demo terbuka: geoblok dan atestasi non-US dimatikan (`GEOFENCE_DISABLED`, `ATTESTATION_REQUIRED` di `apps/worker/wrangler.toml`). Profil mainnet tetap menyalakan keduanya.
+Testnet adalah demo terbuka tanpa pembatasan negara dan tanpa atestasi non-US (`ATTESTATION_REQUIRED = "false"` di `apps/worker/wrangler.toml`). Atas instruksi pemilik, seluruh geoblok IP dan daftar pemblokiran negara dihapus dari kode untuk semua profil (tidak ada negara mana pun yang diblokir); atestasi mandiri non-US tetap aktif pada profil mainnet. Perubahan ini menggantikan mitigasi wilayah di Brief/Plan awal dan bukan validasi legalitas penawaran ke semua negara.
 
 ## Mainnet (disiapkan, belum di-deploy)
 Chain 4663, config `config/chain.mainnet.json`, Worker `taojia-mainnet`, web `taojia-web-mainnet`. Deploy manual: `docs/MAINNET.md`.

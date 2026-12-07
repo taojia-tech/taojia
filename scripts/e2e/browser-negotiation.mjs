@@ -220,10 +220,7 @@ try {
         await signInButton.click();
         await page.waitForTimeout(8000);
       }
-      const authText = await page.locator("body").innerText().catch(() => "");
-      if (/not permitted|GeoBlocked|requests from CH/i.test(authText)) {
-        record("SIWE request correctly geo-blocked", true, "test runner egress is detected as CH, a restricted region");
-      } else {
+      {
         await gotoPage(`${WEB}/settings`);
         const serverSession = authResponses.some((item) => item.path === "/auth/session" && item.status === 200);
         let addressRendered = false;
@@ -308,12 +305,12 @@ try {
     try {
       const r = await fetch(`${api}/health`);
       const body = await r.json().catch(() => ({}));
-      return { ok: r.ok, status: r.status, geoBlocked: body?.error?.code === "GeoBlocked", message: body?.error?.message ?? null };
+      return { ok: r.ok, status: r.status, message: body?.error?.message ?? null };
     } catch {
-      return { ok: false, status: null, geoBlocked: false, message: "network error" };
+      return { ok: false, status: null, message: "network error" };
     }
   }, API);
-  record("API health or expected geo-block", apiHealth.ok || apiHealth.geoBlocked, `HTTP ${apiHealth.status}; ${apiHealth.message ?? "healthy"}`);
+  record("API health", apiHealth.ok, `HTTP ${apiHealth.status}; ${apiHealth.message ?? "healthy"}`);
 
   const routeChecks = ["/", "/mandates", "/mandates/new", "/house", "/history", "/settings", "/labs"];
   for (const route of routeChecks) {

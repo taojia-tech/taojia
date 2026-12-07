@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-05T01:55:14.885Z",
-  "block": "130298205",
+  "checkedAt": "2026-12-05T07:49:28.839Z",
+  "block": "130496593",
   "beaconImplementation": "0xb35490d6f9163de4f80d88dc75c3516eb64c5ae2",
   "tokens": [
     {
@@ -10,7 +10,7 @@
       "paused": false,
       "apiMid": 344.875,
       "feedPerShare": 345.06599999622534,
-      "feedAgeHours": 5.859166666666667,
+      "feedAgeHours": 11.761666666666667,
       "gapBps": 6
     },
     {
@@ -20,7 +20,7 @@
       "paused": false,
       "apiMid": 133.615,
       "feedPerShare": 134.10999999760048,
-      "feedAgeHours": 2.627222222222222,
+      "feedAgeHours": 8.529722222222222,
       "gapBps": 37
     },
     {
@@ -30,7 +30,7 @@
       "paused": false,
       "apiMid": 405.31,
       "feedPerShare": 406.04999999,
-      "feedAgeHours": 2.698888888888889,
+      "feedAgeHours": 8.60138888888889,
       "gapBps": 18
     },
     {
@@ -40,7 +40,7 @@
       "paused": false,
       "apiMid": 723.21,
       "feedPerShare": 726.534949998512,
-      "feedAgeHours": 5.526666666666666,
+      "feedAgeHours": 11.429166666666667,
       "gapBps": 46
     },
     {
@@ -50,7 +50,7 @@
       "paused": false,
       "apiMid": 647.56,
       "feedPerShare": 648.9769999925317,
-      "feedAgeHours": 1.9997222222222222,
+      "feedAgeHours": 7.902222222222222,
       "gapBps": 22
     },
     {
@@ -60,7 +60,7 @@
       "paused": false,
       "apiMid": 446.45,
       "feedPerShare": 448.1509999981032,
-      "feedAgeHours": 2.6966666666666668,
+      "feedAgeHours": 8.599166666666667,
       "gapBps": 38
     },
     {
@@ -70,7 +70,7 @@
       "paused": false,
       "apiMid": 281.89,
       "feedPerShare": 282.22499999222856,
-      "feedAgeHours": 2.6994444444444445,
+      "feedAgeHours": 8.601944444444445,
       "gapBps": 12
     },
     {
@@ -80,7 +80,7 @@
       "paused": false,
       "apiMid": 251.9,
       "feedPerShare": 251.931,
-      "feedAgeHours": 1.6694444444444445,
+      "feedAgeHours": 7.571944444444444,
       "gapBps": 1
     },
     {
@@ -90,7 +90,7 @@
       "paused": false,
       "apiMid": 618.075,
       "feedPerShare": 617.6159999950952,
-      "feedAgeHours": 1.6433333333333333,
+      "feedAgeHours": 7.545833333333333,
       "gapBps": -7
     },
     {
@@ -100,7 +100,7 @@
       "paused": false,
       "apiMid": 130.655,
       "feedPerShare": 130.69,
-      "feedAgeHours": 1.0586111111111112,
+      "feedAgeHours": 6.961111111111111,
       "gapBps": 3
     },
     {

@@ -5,13 +5,11 @@ import worker from "../src/index";
 const env = {
   ENVIRONMENT: "testnet",
   SIWE_DOMAIN: "taojia.asifaq.com",
-  GEOFENCE_DISABLED: "false",
-  GEOFENCE_ALLOW_UNKNOWN: "true",
 } as Env;
 
 const ctx = { waitUntil() {}, passThroughOnException() {} } as unknown as ExecutionContext;
 
-describe("Worker edge CORS and region guard", () => {
+describe("Worker edge CORS and open regional access", () => {
   it("answers browser preflight for the configured web origin", async () => {
     const response = await worker.fetch!(new Request("https://api.taojia.asifaq.com/auth/nonce", {
       method: "OPTIONS",
@@ -27,13 +25,15 @@ describe("Worker edge CORS and region guard", () => {
     expect(response.headers.get("access-control-allow-methods")).toContain("POST");
   });
 
-  it("returns a readable CORS error while still blocking a restricted region", async () => {
-    const response = await worker.fetch!(new Request("https://api.taojia.asifaq.com/health", {
-      headers: { origin: "https://taojia.asifaq.com", "cf-ipcountry": "CH" },
-    }), env, ctx);
-    expect(response.status).toBe(403);
-    expect(response.headers.get("access-control-allow-origin")).toBe("https://taojia.asifaq.com");
-    expect(await response.json()).toMatchObject({ error: { code: "GeoBlocked" } });
+  it("serves requests from any country without geo-blocking", async () => {
+    for (const country of ["US", "CH", "GB", "CA", "ID", "XX"]) {
+      const response = await worker.fetch!(new Request("https://api-mainnet.taojia.asifaq.com/health", {
+        headers: { origin: "https://taojia.asifaq.com", "cf-ipcountry": country },
+      }), env, ctx);
+      expect(response.status).toBe(200);
+      expect(response.headers.get("access-control-allow-origin")).toBe("https://taojia.asifaq.com");
+      expect(await response.json()).toMatchObject({ ok: true });
+    }
   });
 });
 

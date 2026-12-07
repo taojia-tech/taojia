@@ -17,10 +17,11 @@ describe("mainnet profile", () => {
     for (const token of mainnet.tokens) expect(Boolean(token.feed || token.priceApi)).toBe(true);
   });
 
-  it("keeps the money guards on", () => {
-    for (const line of ['ENVIRONMENT = "production"', 'GEOFENCE_DISABLED = "false"', 'GEOFENCE_ALLOW_UNKNOWN = "false"', 'HOUSE_ENABLED = "false"', 'SCHEDULER_MODE = "live"']) {
+  it("has no IP geo-blocking while retaining the non-US attestation gate", () => {
+    for (const line of ['ENVIRONMENT = "production"', 'ATTESTATION_REQUIRED = "true"', 'HOUSE_ENABLED = "false"', 'SCHEDULER_MODE = "live"']) {
       expect(toml).toContain(line);
     }
+    expect(toml).not.toMatch(/GEOFENCE_/);
   });
 
   it("never inherits the open testnet settings", () => {

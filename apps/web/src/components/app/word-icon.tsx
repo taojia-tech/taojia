@@ -3,8 +3,8 @@ import type { LucideIcon } from "lucide-react";
 import {
   Activity, ArrowDownRight, ArrowLeftRight, ArrowUpRight, BadgeCheck, Banknote, Bot, Briefcase,
   CalendarClock, ChartNoAxesColumn, Check, CircleDollarSign, ClipboardList, Coins, Crown, FilePlus2,
-  FileSignature, FileText, Fingerprint, Gauge, Globe, Hash, Hourglass, Info, KeyRound, Landmark, Layers,
-  ListChecks, Lock, MapPin, MessagesSquare, Network, OctagonAlert, Package, Percent, Receipt, RefreshCw,
+  FileSignature, FileText, Fingerprint, Gauge, Hash, Hourglass, Info, KeyRound, Landmark, Layers,
+  ListChecks, Lock, MessagesSquare, Network, OctagonAlert, Package, Percent, Receipt, RefreshCw,
   Repeat, Scale, ScrollText, Send, Settings2, ShieldCheck, SlidersHorizontal, Tag, Target, Timer,
   TrendingUp, TriangleAlert, User, Wallet, X,
 } from "lucide-react";
@@ -30,7 +30,7 @@ const BY_WORD: Record<string, LucideIcon> = {
   "Reserve (side limit)": Lock, "Max inventory / ticker": Package, "Max deal size": Scale, "Daily stop-loss": OctagonAlert,
   Model: Bot, "Auto-halt": TriangleAlert, "Session address": Wallet, "Connected wallet": Wallet, Network,
   "Active mandates": ListChecks, "Premium activation": Crown, "Premium through": CalendarClock,
-  Authenticated: Fingerprint, "Attested non-US": ShieldCheck, Country: MapPin, "Edge block": Globe,
+  Authenticated: Fingerprint, "Attested non-US": ShieldCheck,
   "Mandate limit": ListChecks, Token: Layers, Direction: ArrowLeftRight, uiMultiplier: X, "Notional ≈": Banknote,
   Chain: Network, Side: ArrowLeftRight, Target, "Min fill": Percent, Expires: Timer, Counterparty: Landmark,
   Ticker: Layers, "Size (base shares)": Scale, "Target price (USDG / share)": Target, "Secret reserve": Lock,
