@@ -7,7 +7,7 @@ compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
 
 workers_dev = false
-routes = [{ pattern = "api-mainnet.taojia.asifaq.com", custom_domain = true }]
+routes = [{ pattern = "api.taojia.asifaq.com", custom_domain = true }]
 
 [alias]
 "@taojia/chain-config" = "../../config/chain.mainnet.json"
@@ -30,7 +30,7 @@ SCHEDULER_FALLBACK = "false"
 SCHEDULER_MODE = "live"
 SESSION_TTL_SECONDS = "86400"
 NONCE_TTL_SECONDS = "300"
-SIWE_DOMAIN = "mainnet.taojia.asifaq.com"
+SIWE_DOMAIN = "taojia.asifaq.com"
 
 [[d1_databases]]
 binding = "DB"

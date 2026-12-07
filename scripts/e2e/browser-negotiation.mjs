@@ -7,8 +7,8 @@ import { chromium } from "playwright";
 import { privateKeyToAccount } from "viem/accounts";
 import { createPublicClient, createWalletClient, http, hexToBytes } from "viem";
 
-const WEB = process.env.TAOJIA_WEB || "https://taojia.asifaq.com";
-const API = process.env.TAOJIA_API || "https://api.taojia.asifaq.com";
+const WEB = process.env.TAOJIA_WEB || "https://testnet.taojia.asifaq.com";
+const API = process.env.TAOJIA_API || "https://api-testnet.taojia.asifaq.com";
 const RPC = process.env.TAOJIA_RPC || "https://robinhood-sepolia-rpc.publicnode.com";
 const wallets = JSON.parse(readFileSync("contracts/.secrets/wallets.json", "utf8")).wallets;
 const walletName = process.env.TAOJIA_BROWSER_WALLET || "testnetDeployer";

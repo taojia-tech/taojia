@@ -8,6 +8,7 @@ compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
 
 workers_dev = true
+routes = [{ pattern = "api-testnet.taojia.asifaq.com", custom_domain = true }]
 
 [alias]
 "@taojia/chain-config" = "../../config/chain.json"
@@ -30,7 +31,7 @@ SCHEDULER_FALLBACK = "false"
 SCHEDULER_MODE = "both"
 SESSION_TTL_SECONDS = "86400"
 NONCE_TTL_SECONDS = "300"
-SIWE_DOMAIN = "taojia.asifaq.com"
+SIWE_DOMAIN = "testnet.taojia.asifaq.com"
 
 # ---------------------------------------------------------------------------
 # D1 for the active RH test deployment. Preserve the retired mainnet D1 as backup.

@@ -9,7 +9,7 @@ import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { TAOJIA_SETTLEMENT_ABI } from "../../packages/protocol/src/abi.mjs";
 import { DEAL_TYPES } from "../../packages/protocol/src/deal.mjs";
 
-const API = process.env.TAOJIA_API || "https://api.taojia.asifaq.com";
+const API = process.env.TAOJIA_API || "https://api-testnet.taojia.asifaq.com";
 const config = JSON.parse(readFileSync("config/chain.json", "utf8"));
 const RPC = process.env.TAOJIA_RPC || config.chain.rpcUrl;
 const CHAIN_ID = config.chain.chainId;

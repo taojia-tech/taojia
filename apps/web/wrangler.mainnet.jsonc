@@ -8,7 +8,7 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "workers_dev": false,
-  "routes": [{ "pattern": "mainnet.taojia.asifaq.com", "custom_domain": true }],
+  "routes": [{ "pattern": "taojia.asifaq.com", "custom_domain": true }],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"

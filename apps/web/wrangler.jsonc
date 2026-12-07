@@ -4,8 +4,9 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "routes": [{ "pattern": "testnet.taojia.asifaq.com", "custom_domain": true }],
   "vars": {
-    "NEXT_PUBLIC_API_BASE": "https://api.taojia.asifaq.com",
+    "NEXT_PUBLIC_API_BASE": "https://api-testnet.taojia.asifaq.com",
     "NEXT_PUBLIC_CHAIN_ID": "46630",
     "NEXT_PUBLIC_RPC_URL": "https://robinhood-sepolia-rpc.publicnode.com",
     "NEXT_PUBLIC_USDG_ADDRESS": "0x86d3d67889905aebc137c758cdf8474a8546f636",

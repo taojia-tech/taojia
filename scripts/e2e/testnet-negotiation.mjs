@@ -10,7 +10,7 @@ import { TAOJIA_SETTLEMENT_ABI } from "../../packages/protocol/src/abi.mjs";
 import { DEAL_TYPES } from "../../packages/protocol/src/deal.mjs";
 import { loadEnvFile } from "../deploy/env-loader.mjs";
 
-const API = process.env.TAOJIA_API || "https://api.taojia.asifaq.com";
+const API = process.env.TAOJIA_API || "https://api-testnet.taojia.asifaq.com";
 const API_HOST = new URL(API).host;
 const RPC = process.env.TAOJIA_RPC || "https://rpc.testnet.chain.robinhood.com";
 const CHAIN_ID = Number(process.env.TAOJIA_CHAIN_ID || 46630);

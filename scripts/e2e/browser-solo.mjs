@@ -7,7 +7,7 @@ import { chromium } from "playwright";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { createPublicClient, createWalletClient, formatUnits, hexToBytes, http, parseAbi, parseEther } from "viem";
 
-const WEB = process.env.TAOJIA_WEB || "https://taojia.asifaq.com";
+const WEB = process.env.TAOJIA_WEB || "https://testnet.taojia.asifaq.com";
 const config = JSON.parse(readFileSync("config/chain.json", "utf8"));
 const RPC = config.chain.rpcUrl;
 const TICKER = "TSLA";
@@ -193,7 +193,7 @@ try {
   record("faucet minted test USDG", formatUnits(usdg, 6));
   await page.screenshot({ path: "evidence/e2e/browser-solo-faucet.png" });
 
-  const tokens = await (await fetch("https://api.taojia.asifaq.com/tokens")).json();
+  const tokens = await (await fetch("https://api-testnet.taojia.asifaq.com/tokens")).json();
   const ref = Number(tokens.tokens.find((t) => t.ticker === TICKER).priceUsdg);
   await open("/mandates/new");
   await signedIn();
