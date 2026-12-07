@@ -18,8 +18,7 @@ import { CoinView } from "@/components/app/coin-view";
 import { Poster } from "@/components/app/poster";
 import { TOKEN_NAMES, TokenMark } from "@/components/app/token-mark";
 import { Envelope } from "@/components/app/parley";
-import type { ChartLevel } from "@/components/app/price-chart";
-import { StockChart } from "@/components/app/stock-chart";
+import { PriceChart, type ChartLevel } from "@/components/app/price-chart";
 
 const WAD = 10n ** 18n;
 
@@ -196,7 +195,7 @@ function MandateForm() {
         </Field>
 
         <div className="tj-builder-chart">
-          <StockChart ticker={ticker} height={220} levels={levels} initial="oracle" />
+          <PriceChart ticker={ticker} height={220} levels={levels} />
         </div>
 
         <div className="tj-radio-row" role="radiogroup" aria-label="Mandate direction">

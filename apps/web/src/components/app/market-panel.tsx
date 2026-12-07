@@ -26,7 +26,7 @@ export function MarketPanel() {
           </button>
         ))}
       </div>
-      <StockChart ticker={ticker} height={340} />
+      <StockChart ticker={ticker} />
     </section>
   );
 }
