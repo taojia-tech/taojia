@@ -57,7 +57,7 @@ jobs:
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: rh-testnet
+    environment: rh-mainnet
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -82,73 +82,41 @@ jobs:
             echo "ready=false" >> "$GITHUB_OUTPUT"
             echo "Deploy skipped: add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in repository Actions secrets. Verification passed."
           fi
-      - name: Apply remote D1 migrations before deploy
+      - name: Migrate D1 and deploy mainnet API Worker
         if: steps.cloudflare.outputs.ready == 'true'
-        working-directory: apps/worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm exec wrangler d1 migrations apply taojia-testnet --remote --config wrangler.toml
-      - name: Deploy the one canonical API Worker (active config/chain.json)
+        run: node scripts/deploy/deploy-worker.mjs --profile mainnet
+      - name: Build and deploy mainnet Web Worker
         if: steps.cloudflare.outputs.ready == 'true'
-        working-directory: apps/worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm exec wrangler deploy --config wrangler.toml
-      - name: Read active chain config for the web build
-        id: active
-        if: steps.cloudflare.outputs.ready == 'true'
-        shell: bash
-        run: |
-          node --input-type=module <<'NODE' >> "$GITHUB_OUTPUT"
-          import fs from 'node:fs';
-          const c=JSON.parse(fs.readFileSync('config/chain.json','utf8'));
-          const tokens=c.tokens.map(({ticker,address,feed,priceSource})=>({ticker,address,feed,priceSource}));
-          console.log(`chain=${c.chain.chainId}`);
-          console.log(`rpc=${c.chain.rpcUrl}`);
-          console.log(`usdg=${c.contracts.usdg.address}`);
-          console.log(`settlement=${c.contracts.settlement.proxy}`);
-          console.log(`tokens=${JSON.stringify(tokens)}`);
-          NODE
-      - name: Build and deploy the one canonical web Worker
-        if: steps.cloudflare.outputs.ready == 'true'
-        working-directory: apps/web
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          NEXT_PUBLIC_API_BASE: https://api-testnet.taojia.asifaq.com
-          NEXT_PUBLIC_CHAIN_ID: ${{ steps.active.outputs.chain }}
-          NEXT_PUBLIC_RPC_URL: ${{ steps.active.outputs.rpc }}
-          NEXT_PUBLIC_USDG_ADDRESS: ${{ steps.active.outputs.usdg }}
-          NEXT_PUBLIC_REGISTRY: ${{ steps.active.outputs.settlement }}
-          NEXT_PUBLIC_TOKENS_JSON: ${{ steps.active.outputs.tokens }}
-        run: |
-          pnpm exec opennextjs-cloudflare build
-          pnpm exec wrangler deploy --config wrangler.jsonc
-      - name: Smoke test canonical API and web
+        run: node scripts/deploy/deploy-web.mjs --profile mainnet
+      - name: Smoke test mainnet API and web
         if: steps.cloudflare.outputs.ready == 'true'
         shell: bash
         run: |
           health_file="$RUNNER_TEMP/taojia-health.json"
           health_status=$(curl --silent --show-error --retry 8 --retry-delay 5 \
             --output "$health_file" --write-out '%{http_code}' \
-            https://api-testnet.taojia.asifaq.com/health)
+            https://api.taojia.asifaq.com/health)
           node - "$health_file" "$health_status" <<'NODE'
           const fs = require('node:fs');
           const [file, status] = process.argv.slice(2);
           const body = JSON.parse(fs.readFileSync(file, 'utf8'));
           if (status === '200' && body.ok === true) {
-            console.log('API smoke passed');
+            console.log('Mainnet API smoke passed');
           } else {
-            console.error(`API smoke failed: HTTP ${status}`, body);
+            console.error(`Mainnet API smoke failed: HTTP ${status}`, body);
             process.exit(1);
           }
           NODE
           web_status=$(curl --silent --show-error --retry 8 --retry-delay 5 \
-            --output /dev/null --write-out '%{http_code}' https://testnet.taojia.asifaq.com/)
+            --output /dev/null --write-out '%{http_code}' https://taojia.asifaq.com/)
           if [[ "$web_status" != "200" ]]; then
-            echo "Web smoke failed: HTTP $web_status"
+            echo "Mainnet Web smoke failed: HTTP $web_status"
             exit 1
           fi
-          echo "Web smoke passed (HTTP 200)"
+          echo "Mainnet Web smoke passed (HTTP 200)"
