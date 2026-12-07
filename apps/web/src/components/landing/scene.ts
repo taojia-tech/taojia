@@ -1905,6 +1905,11 @@ function drawTickerCard(
     ctx.font = "500 44px 'IBM Plex Mono', monospace";
     ctx.fillText(price, x1 - 26, 108);
 
+    ctx.font = "600 12px 'Noto Serif JP', 'IBM Plex Mono', sans-serif";
+    ctx.fillStyle = "rgba(11,11,11,0.52)";
+    ctx.fillText("株式相対", x1 - 26, 48);
+    ctx.fillStyle = ink;
+
     // lower row: description, the stock's official brand logo, then tags
     ctx.textAlign = "left";
     ctx.font = "600 13px 'IBM Plex Mono', monospace";

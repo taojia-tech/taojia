@@ -2069,7 +2069,54 @@ html.labs-html {
   height: 80%;
 }
 
-/* Japanese Kanji watermark layers mirroring the App UI (.tj-stage-view::before / .tj-poster-glyph). */
+/* Balanced Japanese editorial layer matching the App UI posters and haggling motif. */
+.labs-root header .header .header-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.labs-root .tj-header-seal {
+  display: inline-grid;
+  place-items: center;
+  padding: 2px 6px;
+  border: 1.5px solid rgba(200, 30, 51, 0.72);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.52);
+  font-family: var(--font-jp-serif), "Noto Serif JP", serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+  color: #c81e33;
+  user-select: none;
+}
+
+.labs-root .tj-stage-seal {
+  position: fixed;
+  left: 44px;
+  top: 100px;
+  z-index: 2;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--font-jp-serif), "Noto Serif JP", serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: rgba(9, 11, 16, 0.52);
+  pointer-events: none;
+  user-select: none;
+}
+
+.labs-root .tj-hold-jp {
+  margin: 0 0 4px;
+  font-family: var(--font-jp-serif), "Noto Serif JP", serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: rgba(9, 11, 16, 0.68);
+}
+
 .labs-root .tj-hud-glyph {
   position: fixed;
   inset: 0;
@@ -2078,10 +2125,10 @@ html.labs-html {
   place-items: center;
   font-family: var(--font-jp-serif), "Noto Serif JP", "Noto Serif SC", serif;
   font-weight: 900;
-  font-size: clamp(190px, 28vw, 390px);
+  font-size: clamp(200px, 30vw, 410px);
   line-height: 1;
   color: #090b10;
-  opacity: 0.042;
+  opacity: 0.055;
   pointer-events: none;
   user-select: none;
 }
@@ -2089,7 +2136,7 @@ html.labs-html {
 .labs-root .tj-hud-vertical {
   position: fixed;
   left: 44px;
-  top: 96px;
+  top: 76px;
   z-index: 2;
   writing-mode: vertical-rl;
   text-orientation: upright;
@@ -2097,9 +2144,31 @@ html.labs-html {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.24em;
-  color: rgba(9, 11, 16, 0.38);
+  color: rgba(9, 11, 16, 0.48);
   pointer-events: none;
   user-select: none;
+}
+
+.labs-root .tj-beat-jp {
+  font-family: var(--font-jp-serif), "Noto Serif JP", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: rgba(9, 11, 16, 0.7);
+  text-transform: none;
+}
+
+.labs-root .scene-texts .wrapper .bottom-texts .bottom-text.tj-beat-stack {
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.labs-root .scene-texts .wrapper .left-text-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
 }
 
 .labs-root .tj-footer-glyph {
@@ -2110,16 +2179,62 @@ html.labs-html {
   place-items: center;
   font-family: var(--font-jp-serif), "Noto Serif JP", "Noto Serif SC", serif;
   font-weight: 900;
-  font-size: clamp(190px, 28vw, 360px);
+  font-size: clamp(200px, 29vw, 380px);
   line-height: 1;
   color: #090b10;
-  opacity: 0.05;
+  opacity: 0.082;
   pointer-events: none;
   user-select: none;
 }
 
-@media (max-width: 991px) {
+.labs-root .tj-footer-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.labs-root .tj-footer-jp {
+  font-family: var(--font-jp-serif), "Noto Serif JP", serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: rgba(9, 11, 16, 0.72);
+  text-align: center;
+}
+
+.labs-root .tj-footer-orb-jp {
+  font-family: var(--font-jp-serif), "Noto Serif JP", serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: rgba(200, 30, 51, 0.85);
+}
+
+.labs-root .tj-footer-orb:hover .tj-footer-orb-jp {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+@media (max-width: 991px), (max-height: 680px) {
+  .labs-root .tj-stage-seal,
   .labs-root .tj-hud-vertical {
     display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .labs-root .tj-header-seal {
+    font-size: 10.5px;
+    padding: 2px 5px;
+  }
+
+  .labs-root .tj-hold-jp {
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+  }
+
+  .labs-root .tj-footer-jp {
+    font-size: 12px;
+    letter-spacing: 0.12em;
   }
 }

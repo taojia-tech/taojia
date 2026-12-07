@@ -37,11 +37,19 @@ export function HomeFooter() {
         討価
       </span>
       <div className="tj-footer-inner">
-        <h2 className="tj-footer-title">Let AI trade without showing your hand</h2>
+        <div className="tj-footer-head">
+          <p className="tj-footer-jp" lang="ja">
+            誰にも手の内を見せず、AIが約定まで導く。
+          </p>
+          <h2 className="tj-footer-title">Let AI trade without showing your hand</h2>
+        </div>
 
         <a href="/mandates/new" className="tj-footer-orb" aria-label="Open a Mandate">
           <span className="tj-footer-orb-ring" aria-hidden="true" />
           <span className="tj-footer-orb-core">
+            <span className="tj-footer-orb-jp" aria-hidden="true">
+              指値注文
+            </span>
             <span className="tj-footer-orb-label">
               Open
               <br />

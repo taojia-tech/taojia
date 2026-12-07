@@ -326,7 +326,7 @@ export function OverlayChrome() {
           討価
         </span>
         <span className="tj-hud-vertical" aria-hidden="true">
-          株式トークン相対取引
+          株式相対
         </span>
         <div className="wrapper">
           <div className="bottom-texts">
@@ -337,6 +337,9 @@ export function OverlayChrome() {
               }}
             >
               <img alt="icon" src="/landing/images/icons/textLightning.svg" />
+              <span className="tj-beat-jp" lang="ja">
+                株式トークン ・ 自律AI相対取引
+              </span>
               <span className="tj-hero-headline">AI Agent OTC for Stock Tokens</span>
               <span className="tj-hero-sub">
                 Set your target price and private limit. Autonomous AI agents haggle off-book and
@@ -346,35 +349,54 @@ export function OverlayChrome() {
                 Scroll to explore <span aria-hidden="true">↓</span>
               </span>
             </div>
-            <p
-              className="bottom-text-2 bottom-text"
+            <div
+              className="bottom-text-2 bottom-text tj-beat-stack"
               ref={(node) => {
                 bottomRefs.current[1] = node;
               }}
             >
-              <img alt="icon" src="/landing/images/icons/textFace.svg" /> AI agents match your
-              sealed bid off-book and settle atomically on Robinhood Chain using fresh reference
-              prices
-            </p>
-            <p
-              className="bottom-text-3 bottom-text"
+              <img alt="icon" src="/landing/images/icons/textFace.svg" />
+              <span className="tj-beat-jp" lang="ja">
+                自律AIによる非公開ネゴシエーション
+              </span>
+              <p>
+                AI agents match your sealed bid off-book and settle atomically on Robinhood Chain
+                using fresh reference prices
+              </p>
+            </div>
+            <div
+              className="bottom-text-3 bottom-text tj-beat-stack"
               ref={(node) => {
                 bottomRefs.current[2] = node;
               }}
             >
-              <img alt="icon" src="/landing/images/icons/textPlus.svg" /> Taojia is not affiliated with
-              Robinhood. Stock Tokens are debt securities issued by Robinhood Assets (Jersey) Limited,
-              not shares, and nothing here is financial or legal advice
-            </p>
+              <img alt="icon" src="/landing/images/icons/textPlus.svg" />
+              <span className="tj-beat-jp" lang="ja">
+                金融商品に関する重要開示
+              </span>
+              <p>
+                Taojia is not affiliated with Robinhood. Stock Tokens are debt securities issued by
+                Robinhood Assets (Jersey) Limited, not shares, and nothing here is financial or
+                legal advice
+              </p>
+            </div>
           </div>
           <div className="left-text" ref={leftTextRef}>
-            <p>
-              Your AI negotiates Stock Tokens without leaking your private limit. Taojia never
-              custodies assets and never trades against you
-            </p>
+            <div className="left-text-inner">
+              <span className="tj-beat-jp" lang="ja">
+                秘密指値の完全保護
+              </span>
+              <p>
+                Your AI negotiates Stock Tokens without leaking your private limit. Taojia never
+                custodies assets and never trades against you
+              </p>
+            </div>
           </div>
           <div className="right-text" ref={rightTextRef}>
             <div className="right-text-inner">
+              <span className="tj-beat-jp" lang="ja">
+                実勢価格とリアルタイム連動
+              </span>
               <p>
                 Each AI agent reads live reference prices, data age, and market state before matching
                 any Stock Token mandate below
@@ -431,8 +453,16 @@ export function OverlayChrome() {
       </div>
 
       <div className="parent-click-hold" ref={holdWrapRef}>
+        {sceneStartingPosition && !progressFinished && (
+          <span className="tj-stage-seal" aria-hidden="true">
+            討価 ・ 株式相対市場
+          </span>
+        )}
         <div className="click-and-hold" ref={holdRef}>
           <div className="wrapper">
+            <p className="tj-hold-jp" lang="ja" aria-hidden="true">
+              市場を開く · 長押しで解放
+            </p>
             <p className="text">
               <span>Ready to see the market?</span>
               <span>Click and hold</span>
@@ -468,6 +498,9 @@ export function OverlayChrome() {
               <a href="/" aria-current="page" aria-label="Taojia home">
                 <TaojiaWordmark className="tj-logo" />
               </a>
+            </span>
+            <span className="tj-header-seal" aria-hidden="true" title="討価 — Taojia">
+              討価
             </span>
           </div>
           <div className="right-menu">
