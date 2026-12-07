@@ -63,10 +63,17 @@ export default function HousePage() {
         kicker="Platform counterparty"
         title="House desk"
         lede={
-          <>
-            Always there so early users have someone to haggle with. Always labelled <strong>House desk</strong>, never sees
-            your secret reserve, never offers ANT.
-          </>
+          data && !data.enabled ? (
+            <>
+              The house desk is switched off on this network. Mandates are matched between users only, so an order waits
+              until another user posts the other side.
+            </>
+          ) : (
+            <>
+              Always there so early users have someone to haggle with. Always labelled <strong>House desk</strong>, never sees
+              your secret reserve, never offers ANT.
+            </>
+          )
         }
         actions={
           <>

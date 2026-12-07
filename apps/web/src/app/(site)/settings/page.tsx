@@ -78,7 +78,7 @@ function SettingsBody() {
 
   const premium = session.tier === "premium";
   const plans = [
-    { key: "free", name: "Free", price: "0", icon: Ticket, perks: ["3 active mandates", "Both agents haggle for you", "House desk on testnet"] },
+    { key: "free", name: "Free", price: "0", icon: Ticket, perks: ["3 active mandates", "Both agents haggle for you", CHAIN_ID === 46630 ? "House desk on testnet" : "Settle on Robinhood Chain"] },
     {
       key: "premium",
       name: "Premium",
@@ -132,8 +132,8 @@ function SettingsBody() {
         </div>
       </section>
 
-      <div className="tj-settings-grid" data-single={session.attestationRequired === false || undefined}>
-        <TestnetFaucet />
+      <div className="tj-settings-grid" data-single={(CHAIN_ID === 46630) !== (session.attestationRequired !== false) || undefined}>
+        {CHAIN_ID === 46630 && <TestnetFaucet />}
 
         {/* An open demo deployment switches the gate off; then there is nothing to attest. */}
         {session.attestationRequired !== false && (
