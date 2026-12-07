@@ -1,6 +1,6 @@
 # Runbook mainnet — Robinhood Chain 4663
 
-Status per 7 Des 2026: **Safe dan kontrak settlement sudah live di mainnet; Worker dan web belum.** Testnet tetap jalan terpisah.
+Status per 7 Des 2026: **Safe, kontrak, Worker, dan web sudah live di mainnet (https://mainnet.taojia.asifaq.com). Tersisa: deal pertama dari dua wallet dan publikasi source kontrak.** Testnet tetap jalan terpisah.
 
 ## Yang disiapkan owner
 | Kebutuhan | Keterangan |

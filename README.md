@@ -9,7 +9,7 @@ Agent-negotiated OTC trades for Robinhood Chain Stock Tokens against USDG, with 
 [Testnet app](https://taojia.asifaq.com) · [Brief](docs/BRIEF.md) · [Plan](docs/PLAN.md) · [Architecture](docs/ARCHITECTURE.md) · [Mainnet runbook](docs/MAINNET.md)
 
 [![Testnet](https://img.shields.io/badge/Testnet-46630_live-CCFF00?style=flat-square&labelColor=111113)](docs/DEPLOYMENTS.md)
-[![Mainnet](https://img.shields.io/badge/Mainnet-4663_contract_live-8d9ba8?style=flat-square&labelColor=111113)](docs/MAINNET.md)
+[![Mainnet](https://img.shields.io/badge/Mainnet-4663_live-CCFF00?style=flat-square&labelColor=111113)](docs/MAINNET.md)
 [![Web](https://img.shields.io/badge/Web-Next.js_15_%C2%B7_React_19-ffffff?style=flat-square&labelColor=111113)](apps/web)
 [![Contracts](https://img.shields.io/badge/Contracts-Solidity_0.8.26-8d9ba8?style=flat-square&labelColor=111113)](contracts/src)
 [![Worker](https://img.shields.io/badge/API-Cloudflare_Workers-ffffff?style=flat-square&labelColor=111113)](apps/worker)
@@ -106,7 +106,7 @@ Pushing to `main` verifies and deploys **testnet** only. Mainnet is deployed by 
 | Network | Settlement proxy | Status |
 |---|---|---|
 | Robinhood Chain testnet (46630) | `0xe628ebc6180e136e36d812575f2ffc46e2ccffdd` | Live, mock tokens and prices |
-| Robinhood Chain mainnet (4663) | `0xdb329cdbe1ff53665310f31fc2da242a7b373b1d` | Contract live; API and web not deployed |
+| Robinhood Chain mainnet (4663) | `0xdb329cdbe1ff53665310f31fc2da242a7b373b1d` | Live: contract, API and web |
 
 ## Documentation
 

@@ -35,7 +35,7 @@ SIWE_DOMAIN = "mainnet.taojia.asifaq.com"
 [[d1_databases]]
 binding = "DB"
 database_name = "taojia-mainnet"
-database_id = "MAINNET_D1_ID"
+database_id = "cd580430-a4c6-4607-b5f8-4ed2900edde3"
 migrations_dir = "migrations"
 
 [[durable_objects.bindings]]
