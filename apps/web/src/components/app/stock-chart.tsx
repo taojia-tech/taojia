@@ -35,23 +35,26 @@ function TradingViewCandles({ symbol, height }: { symbol: string; height: number
     widget.className = "tradingview-widget-container__widget";
     widget.style.height = "100%";
     const script = document.createElement("script");
-    script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+    script.src = "https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js";
     script.async = true;
-    // The embed script reads its settings from its own text.
+    // The embed script reads its settings from its own text. The symbol overview widget
+    // is used because it takes a candle size per range, so candles stay large.
     script.textContent = JSON.stringify({
+      symbols: [[`${symbol}|5D`]],
+      dateRanges: ["1d|5", "5d|30", "1m|240", "3m|1D", "12m|1W"],
+      chartType: "candlesticks",
+      upColor: "#089981",
+      downColor: "#f23645",
+      borderUpColor: "#089981",
+      borderDownColor: "#f23645",
+      wickUpColor: "#089981",
+      wickDownColor: "#f23645",
+      showVolume: true,
       autosize: true,
-      symbol,
-      interval: "60",
-      timezone: "Etc/UTC",
-      theme: "light",
-      style: "1",
+      width: "100%",
+      height: "100%",
+      colorTheme: "light",
       locale: "en",
-      allow_symbol_change: false,
-      hide_side_toolbar: true,
-      withdateranges: false,
-      save_image: false,
-      calendar: false,
-      support_host: "https://www.tradingview.com",
     });
     node.replaceChildren(widget, script);
     return () => node.replaceChildren();
@@ -60,7 +63,7 @@ function TradingViewCandles({ symbol, height }: { symbol: string; height: number
   // The embed script overwrites the container's size, so the fixed height sits outside it.
   return (
     <div className="tj-tv" style={{ height }}>
-      <div ref={host} className="tradingview-widget-container tj-tv-zoom" />
+      <div ref={host} className="tradingview-widget-container" />
     </div>
   );
 }
