@@ -377,6 +377,16 @@ export class LabsScene {
     await this.loadShardSetup(half, seg);
     if (this.destroyed) return;
     this.createBackgroundSphere(sphereMap, pattern, white);
+    // Warm up GPU shaders cleanly before signalling 100% READY so clicking START
+    // plays the cloudy portal orb (z = 200, bgSphere = 0.3 -> 1) zoom-in with zero stall.
+    this.cameraPos.set(0, 0, 200);
+    this.camera.position.copy(this.cameraPos);
+    this.updateCamera();
+    if (this.bgSphere) this.bgSphere.scale.set(0.3, 0.3, 0.3);
+    this.renderer.compile(this.scene, this.camera);
+    if (this.jellyInnerMesh) this.renderJellyPass();
+    this.renderShardPass();
+    this.renderer.render(this.scene, this.camera);
     this.emitProgress(100);
     this.cb.onReady?.();
   }
@@ -1161,43 +1171,42 @@ export class LabsScene {
       this.bgSphere.scale.set(0.3, 0.3, 0.3);
     }
     this.attractStrength = 40;
-    this.renderer.compile(this.scene, this.camera);
 
     requestAnimationFrame(() => {
-      if (this.destroyed) return;
-
-      // Mirror the exact post-START Noomo choreography:
-      // 0.0-0.5s: fade scene in showing the small cloudy portal orb centered on the blue sky,
-      // 0.5-2.5s: expand bgSphere 0.3->1 and zoom camera 200->anchorPos into the TAOJIA hero.
-      gsap.to(this.host, { opacity: 1, duration: 0.5, delay: 0, ease: "none" });
-      if (this.bgSphere) {
-        gsap.to(this.bgSphere.scale, { x: 1, y: 1, z: 1, duration: 2, delay: 0.5, ease: "power2.inOut" });
-      }
-      gsap.to(this.cameraPos, {
-        x: this.anchorPos.x,
-        y: this.anchorPos.y,
-        z: this.anchorPos.z,
-        duration: 2,
-        delay: 0.5,
-        ease: "power2.inOut",
-        onComplete: () => {
-          this.cameraArrived = true;
-          for (const work of this.works) work.visible = true;
-          for (const word of this.words) word.visible = true;
-          this.cb.onSceneStartingPosition?.();
-        },
-      });
-
-      // Shard attraction converges tightly around the sphere right as the camera arrives (2.5s).
-      setTimeout(() => {
         if (this.destroyed) return;
-        this.attractStrength = 20;
-        for (const { body } of this.shards) this.setMass(body, 5);
-      }, 700);
-      setTimeout(() => {
-        if (this.destroyed) return;
-        for (const { body } of this.shards) this.setMass(body, 2);
-      }, 1600);
+
+        // Mirror the exact post-START Noomo choreography:
+        // 0.0-0.5s: fade scene in showing the small cloudy portal orb centered on the blue sky,
+        // 0.5-2.5s: expand bgSphere 0.3->1 and zoom camera 200->anchorPos into the TAOJIA hero.
+        gsap.to(this.host, { opacity: 1, duration: 0.5, delay: 0, ease: "none" });
+        if (this.bgSphere) {
+          gsap.to(this.bgSphere.scale, { x: 1, y: 1, z: 1, duration: 2, delay: 0.5, ease: "power2.inOut" });
+        }
+        gsap.to(this.cameraPos, {
+          x: this.anchorPos.x,
+          y: this.anchorPos.y,
+          z: this.anchorPos.z,
+          duration: 2,
+          delay: 0.5,
+          ease: "power2.inOut",
+          onComplete: () => {
+            this.cameraArrived = true;
+            for (const work of this.works) work.visible = true;
+            for (const word of this.words) word.visible = true;
+            this.cb.onSceneStartingPosition?.();
+          },
+        });
+
+        // Shard attraction converges tightly around the sphere right as the camera arrives (2.5s).
+        setTimeout(() => {
+          if (this.destroyed) return;
+          this.attractStrength = 20;
+          for (const { body } of this.shards) this.setMass(body, 5);
+        }, 700);
+        setTimeout(() => {
+          if (this.destroyed) return;
+          for (const { body } of this.shards) this.setMass(body, 2);
+        }, 1600);
     });
   }
 

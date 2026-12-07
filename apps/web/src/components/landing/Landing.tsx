@@ -10,6 +10,7 @@ import { STOCK_TOKENS } from "@/lib/chain";
 import { formatPrice } from "@/lib/format";
 import type { TokenStatus } from "@/lib/types";
 import { SceneStage } from "./SceneStage";
+import { Preloader } from "./Preloader";
 import { OverlayChrome } from "./Overlay";
 import { HomeFooter } from "./HomeFooter";
 import { useLabsStore, type TickerCard } from "./store";
@@ -112,19 +113,22 @@ export function Landing() {
       released = true;
       root.style.overflow = "";
       body.style.overflow = "";
+      gsap.ticker.lagSmoothing(0);
       lenis.start();
     };
-    if (useLabsStore.getState().progressFinished) released = true;
-    else lock();
+    if (useLabsStore.getState().progressFinished) {
+      released = true;
+      gsap.ticker.lagSmoothing(0);
+    } else lock();
 
     const unlock = useLabsStore.subscribe((state) => {
       if (state.progressFinished) release();
     });
     const raf = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(raf);
-    gsap.ticker.lagSmoothing(0);
     return () => {
       gsap.ticker.remove(raf);
+      gsap.ticker.lagSmoothing(500, 33);
       unlock();
       root.style.overflow = "";
       body.style.overflow = "";
@@ -206,6 +210,7 @@ export function Landing() {
         <div className="home-page" />
         <HomeFooter />
       </div>
+      <Preloader />
       <audio ref={bgAudio} src="/landing/audio/BG5.mp3" preload="auto" />
       <audio ref={glassAudio} src="/landing/audio/Sphere-collision.mp3" preload="auto" />
     </div>

@@ -106,7 +106,7 @@ function buildExtrudedSvgLogo(
         bevelThickness: BEVEL_THICKNESS,
         bevelSize: BEVEL_SIZE,
         bevelSegments: 1,
-        curveSegments: 5,
+        curveSegments: 3,
       });
       bucket.list.push(flipYAndNormalizeWinding(raw));
     }
