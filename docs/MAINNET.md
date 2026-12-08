@@ -1,6 +1,6 @@
 # Runbook mainnet — Robinhood Chain 4663
 
-Status per 7 Des 2026: **Safe, kontrak, Worker, dan web sudah live di mainnet (https://taojia.asifaq.com). Tersisa: deal pertama dari dua wallet dan publikasi source kontrak.** Testnet tetap jalan terpisah.
+Status per 7 Des 2026: **Safe, kontrak, Worker, dan web sudah live di mainnet (https://taojia.asifaq.com). Source kontrak sudah terverifikasi di Blockscout (8 Des 2026). Tersisa: deal pertama dari dua wallet.** Testnet tetap jalan terpisah.
 
 ## Yang disiapkan owner
 | Kebutuhan | Keterangan |
@@ -33,7 +33,7 @@ RPC resmi `rpc.mainnet.chain.robinhood.com` gagal dari jaringan owner; RPC publi
    ```
 2. **Safe 2-of-3**: `pnpm run mainnet:safe` (simulasi), lalu `pnpm run mainnet:safe -- --broadcast`. Tulis alamatnya ke `TAOJIA_ADMIN_SAFE`. Buka Safe tersebut di https://app.safe.global dan pastikan para owner bisa membuat transaksi **sebelum** lanjut.
 3. **Contract**: `pnpm run deploy:settlement:mainnet` (simulasi + preflight), lalu `pnpm run deploy:settlement:mainnet:broadcast`. Initializer langsung meng-allowlist 11 token. Runner menulis alamat ke `config/chain.mainnet.json`.
-4. **Verifikasi**: `pnpm run mainnet:verify` harus semua PASS. Publikasikan source: `pnpm run mainnet:verify-source` (pratinjau), lalu tambah `-- --submit`; bila explorer menolak (403 dari sebagian jaringan), unggah standard JSON lewat https://robinhoodchain.blockscout.com. Commit `config/chain.mainnet.json`.
+4. **Verifikasi**: `pnpm run mainnet:verify` harus semua PASS. Publikasikan source: `pnpm run mainnet:verify-source` (pratinjau), lalu tambah `-- --submit`; bila explorer menolak (403 dari sebagian jaringan), kirim ke Sourcify (`forge verify-contract ... --verifier sourcify`, argumen lain sama seperti pratinjau); Blockscout membacanya dari sana. Commit `config/chain.mainnet.json`.
 5. **Worker**: secret mainnet sudah/atau dibuat dengan `pnpm run mainnet:secrets` (`apps/worker/.dev.vars.mainnet`, git-ignored, cadangkan; kehilangan `RESERVE_ENC_KEY` membuat reserve tersimpan tak terbaca).
    ```
    pnpm run deploy:worker:mainnet
