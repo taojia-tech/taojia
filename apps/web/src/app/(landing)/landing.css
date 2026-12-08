@@ -2083,7 +2083,7 @@ html.labs-html {
   border: 1.5px solid rgba(200, 30, 51, 0.72);
   border-radius: 5px;
   background: rgba(255, 255, 255, 0.52);
-  font-family: var(--font-sc-serif), "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
+  font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
   font-size: 12px;
   font-weight: 700;
   line-height: 1.15;
@@ -2099,7 +2099,7 @@ html.labs-html {
   z-index: 2;
   writing-mode: vertical-rl;
   text-orientation: upright;
-  font-family: var(--font-sc-serif), "Noto Serif SC", "Source Han Serif SC", serif;
+  font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.24em;
@@ -2110,7 +2110,7 @@ html.labs-html {
 
 .labs-root .tj-hold-sc {
   margin: 0 0 4px;
-  font-family: var(--font-sc-serif), "Noto Serif SC", "Source Han Serif SC", serif;
+  font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.22em;
@@ -2123,7 +2123,7 @@ html.labs-html {
   z-index: 0;
   display: grid;
   place-items: center;
-  font-family: var(--font-sc-serif), "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
+  font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
   font-weight: 900;
   font-size: clamp(200px, 30vw, 410px);
   line-height: 1;
@@ -2140,7 +2140,7 @@ html.labs-html {
   z-index: 2;
   writing-mode: vertical-rl;
   text-orientation: upright;
-  font-family: var(--font-sc-serif), "Noto Serif SC", "Source Han Serif SC", serif;
+  font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.24em;
@@ -2150,7 +2150,7 @@ html.labs-html {
 }
 
 .labs-root .tj-beat-sc {
-  font-family: var(--font-sc-serif), "Noto Serif SC", "Source Han Serif SC", sans-serif;
+  font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -2177,7 +2177,7 @@ html.labs-html {
   z-index: 0;
   display: grid;
   place-items: center;
-  font-family: var(--font-sc-serif), "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
+  font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
   font-weight: 900;
   font-size: clamp(200px, 29vw, 380px);
   line-height: 1;
@@ -2195,7 +2195,7 @@ html.labs-html {
 }
 
 .labs-root .tj-footer-sc {
-  font-family: var(--font-sc-serif), "Noto Serif SC", "Source Han Serif SC", serif;
+  font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
   font-size: 13.5px;
   font-weight: 600;
   letter-spacing: 0.18em;
@@ -2204,7 +2204,7 @@ html.labs-html {
 }
 
 .labs-root .tj-footer-orb-sc {
-  font-family: var(--font-sc-serif), "Noto Serif SC", "Source Han Serif SC", serif;
+  font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.18em;

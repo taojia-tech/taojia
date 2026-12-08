@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Bricolage_Grotesque, Instrument_Sans, Noto_Sans_SC, Noto_Serif_SC } from "next/font/google";
+import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 import { PUBLIC_CHAIN_ID } from "@/lib/config";
 
 const display = Bricolage_Grotesque({ subsets: ["latin"], axes: ["opsz"], variable: "--font-display" });
 const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body" });
-const scSans = Noto_Sans_SC({ subsets: ["latin"], weight: ["400", "500", "700"], preload: false, variable: "--font-sc-sans" });
-const scSerif = Noto_Serif_SC({ subsets: ["latin"], weight: ["600", "700", "900"], preload: false, variable: "--font-sc-serif" });
 
 const IS_TESTNET = PUBLIC_CHAIN_ID === 46630;
 
@@ -57,7 +55,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${scSans.variable} ${scSerif.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body className="antialiased">
         <Providers>{children}</Providers>
       </body>
