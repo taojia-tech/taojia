@@ -54,6 +54,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryFn: getSession,
     retry: false,
     staleTime: 20_000,
+    // The open-mandate counter changes when orders are placed, cancelled, filled or expire.
+    refetchInterval: 15_000,
   });
 
   const signIn = useCallback(async (account?: `0x${string}`) => {
