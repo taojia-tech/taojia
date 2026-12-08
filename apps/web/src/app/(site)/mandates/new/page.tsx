@@ -9,7 +9,7 @@ import { useChainId } from "wagmi";
 import { parseUnits } from "viem";
 import { MAX_DEAL_USDG, computeUsdgAmount } from "@taojia/protocol";
 import { createMandate, getTokens } from "@/lib/api";
-import { CHAIN_ID, STOCK_TOKENS, getToken } from "@/lib/chain";
+import { CHAIN_ID, STOCK_TOKENS } from "@/lib/chain";
 import { useTokenState } from "@/lib/hooks";
 import { formatPrice, formatShares } from "@/lib/format";
 import type { CreateMandateInput, Side } from "@/lib/types";
@@ -59,10 +59,12 @@ function MandateForm() {
 
   const tokenState = useTokenState(ticker);
   const market = useQuery({ queryKey: ["tokens"], queryFn: getTokens, refetchInterval: 60_000 });
-  const reference = Number(market.data?.tokens.find((t) => t.ticker === ticker)?.priceUsdg ?? 0) || null;
-  const token = getToken(ticker);
-  const isAnt = ticker === "ANT";
-  const houseQuotes = market.data?.tokens.find((t) => t.ticker === ticker)?.houseAgent === true;
+  const quote = market.data?.tokens.find((t) => t.ticker === ticker);
+  const reference = Number(quote?.priceUsdg ?? 0) || null;
+  // The live source, not the configured feed: Chainlink only backs up Robinhood's quote.
+  const priceSource = quote?.priceSource;
+    const isAnt = ticker === "ANT";
+  const houseQuotes = quote?.houseAgent === true;
   const premium = session?.tier === "premium";
   const needsAttestation = Boolean(session && session.attestationRequired !== false && !session.attestedNonUs);
 
@@ -347,7 +349,7 @@ function MandateForm() {
                 <TokenMark ticker={ticker} size={18} />
                 {ticker}
               </span>
-              {token ? ` · ${token.priceSource === "chainlink" ? "Chainlink" : "Robinhood"}` : ""}
+              {priceSource === "robinhoodApi" ? " · Robinhood" : priceSource === "chainlink" ? " · Chainlink" : ""}
             </KeyValue>
             <KeyValue label="uiMultiplier">
               {tokenState.isLoading ? <Spinner label="" /> : tokenState.multiplier !== null ? formatShares(tokenState.multiplier) : "-"}
