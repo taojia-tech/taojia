@@ -338,10 +338,10 @@ export function OverlayChrome() {
           <div className="left-text" ref={productLeftRef}>
             <div className="left-text-inner">
               <span className="tj-beat-sc" lang="zh-CN">
-                资金托管 · 隐私底价
+                资金自持 · 隐私底价
               </span>
               <p>
-                Lock USDG in non-custodial escrow while your private price limit stays off every
+                Keep your USDG until the deal settles while your private price limit stays off every
                 public orderbook
               </p>
             </div>
