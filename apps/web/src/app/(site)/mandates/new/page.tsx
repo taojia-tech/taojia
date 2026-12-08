@@ -62,6 +62,7 @@ function MandateForm() {
   const reference = Number(market.data?.tokens.find((t) => t.ticker === ticker)?.priceUsdg ?? 0) || null;
   const token = getToken(ticker);
   const isAnt = ticker === "ANT";
+  const houseQuotes = market.data?.tokens.find((t) => t.ticker === ticker)?.houseAgent === true;
   const premium = session?.tier === "premium";
 
   const qtyRaw = useMemo(() => {
@@ -305,8 +306,10 @@ function MandateForm() {
           )}
           {CHAIN_ID !== 46630 && (
             <li>
-              <Info size={16} aria-hidden />
-              No house desk here: your order waits until another user takes the other side. Max 1,000 USDG.
+              {houseQuotes ? <Landmark size={16} aria-hidden /> : <Info size={16} aria-hidden />}
+              {houseQuotes
+                ? "Alone? The house desk may take up to 100 USDG while the stock market is open, if its wallet allows. Max 1,000 USDG."
+                : "No house desk for this token: your order waits until another user takes the other side. Max 1,000 USDG."}
             </li>
           )}
           {CHAIN_ID === 46630 && isAnt && (

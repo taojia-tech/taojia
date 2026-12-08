@@ -18,6 +18,8 @@ export interface TokenStatus {
   feed: Hex | null;
   /** USDG per 1 base share, 6 decimals, as a decimal string. Null when unavailable. */
   priceUsdg: string | null;
+  /** True when the house desk is on and quotes this ticker. */
+  houseAgent?: boolean;
   /** Age of the reference data in seconds. Null when unavailable. */
   priceAgeSeconds: number | null;
   priceSource: PriceSource;

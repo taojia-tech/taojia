@@ -442,6 +442,27 @@ export class Negotiation implements DurableObject {
         await this.finalize(state, "failed", "HouseAuthorizationUnavailable", now);
         return;
       }
+      // The signatures leave the Worker only if the wallet can cover this deal too.
+      const stub = this.env.HOUSE.get(this.env.HOUSE.idFromName("singleton"));
+      const response = await stub.fetch("https://house/reserve", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          dealId: built.deal.dealId,
+          ticker: state.ticker,
+          houseSide,
+          rawAmount: parties.rawAmount.toString(),
+          usdgTotal: (built.usdgAmount + built.feeEach).toString(),
+          notionalUsd: Number(built.usdgAmount) / 1_000_000,
+          refMicro: state.refMicro ?? priceUsdg.toString(),
+          deadline: Number(built.deadline),
+        }),
+      });
+      const reserved = (await response.json()) as { ok?: boolean; code?: string };
+      if (!reserved.ok) {
+        await this.finalize(state, "failed", `House:${reserved.code ?? "Refused"}`, now);
+        return;
+      }
     }
 
     await db.insertDeal({

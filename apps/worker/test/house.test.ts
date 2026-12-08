@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { POLICY } from "../src/config";
-import { houseDecision, type HouseQuoteInput, valueHouseInventoryUsd } from "../src/lib/house";
+import { houseDecision, openReservations, reservationRefusal, type HouseQuoteInput, valueHouseInventoryUsd } from "../src/lib/house";
 
 const REF_MICRO = 300_000_000n; // 300.00 USDG per raw share
 
@@ -102,5 +102,28 @@ describe("house agent refusal rules", () => {
       code: "DailyStopLoss",
     });
     expect(houseDecision(input({ dailyPnlUsd: -POLICY.house.dailyStopLossUsd + 0.01 }), POLICY).ok).toBe(true);
+  });
+});
+
+describe("house wallet limits", () => {
+  const sale = { dealId: "a", ticker: "AAPL", side: "seller" as const, usdgTotal: "0", notionalUsd: 50, deadline: 100 };
+  const buy = { dealId: "b", ticker: "AAPL", side: "buyer" as const, usdgTotal: "60000000", notionalUsd: 60, deadline: 100 };
+  const wallet = { rawAmount: 10n, stockRaw: 10n, stockUsd: 0, usdgBalance: 100_000_000n, maxInventoryUsd: 300 };
+
+  it("allows one open sale per ticker and only stock it holds", () => {
+    expect(reservationRefusal({ ...wallet, next: sale, open: [] })).toBeNull();
+    expect(reservationRefusal({ ...wallet, next: sale, open: [sale] })).toBe("HouseBusy");
+    expect(reservationRefusal({ ...wallet, next: sale, open: [], stockRaw: 9n })).toBe("InsufficientInventory");
+  });
+
+  it("never promises the same USDG twice or goes past the inventory cap", () => {
+    expect(reservationRefusal({ ...wallet, next: buy, open: [] })).toBeNull();
+    expect(reservationRefusal({ ...wallet, next: buy, open: [buy] })).toBe("InsufficientUsdg");
+    expect(reservationRefusal({ ...wallet, next: buy, open: [], stockUsd: 250 })).toBe("InventoryLimit");
+  });
+
+  it("forgets deals past their deadline", () => {
+    expect(openReservations([sale], 99)).toHaveLength(1);
+    expect(openReservations([sale], 100)).toHaveLength(0);
   });
 });

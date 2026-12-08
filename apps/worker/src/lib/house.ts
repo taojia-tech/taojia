@@ -28,6 +28,8 @@ export interface HouseQuoteInput {
   dailyPnlUsd?: number;
   /** Notional of the proposed deal in USD. */
   dealNotionalUsd: number;
+  /** House USDG not yet promised to another open deal, USD. */
+  usdgFreeUsd?: number;
 }
 
 export type HouseDecision =
@@ -81,6 +83,9 @@ export function houseDecision(input: HouseQuoteInput, policy: Policy): HouseDeci
   if (!input.unlimitedInventory && input.houseSide === "seller" && (input.inventoryUsd ?? 0) < input.dealNotionalUsd) {
     return { ok: false, code: "InsufficientInventory" };
   }
+  if (!input.unlimitedInventory && input.houseSide === "buyer" && input.usdgFreeUsd !== undefined && input.usdgFreeUsd < input.dealNotionalUsd) {
+    return { ok: false, code: "InsufficientUsdg" };
+  }
 
   const quoteMicro =
     input.houseSide === "seller"
@@ -103,4 +108,48 @@ export function houseDecision(input: HouseQuoteInput, policy: Policy): HouseDeci
     spreadBps: Number(bps(house.quoteSpreadPct)),
     reserveBps: Number(bps(house.reserveSpreadPct)),
   };
+}
+
+/** A house deal that is signed but not yet settled or expired. */
+export interface HouseReservation {
+  dealId: string;
+  ticker: string;
+  side: HouseSide;
+  /** USDG the house pays (amount plus fee), 6dp; "0" when it sells. */
+  usdgTotal: string;
+  notionalUsd: number;
+  deadline: number;
+}
+
+export function openReservations(all: readonly HouseReservation[], now: number): HouseReservation[] {
+  return all.filter((r) => r.deadline > now);
+}
+
+export function promisedUsdg(open: readonly HouseReservation[]): bigint {
+  return open.reduce((sum, r) => sum + BigInt(r.usdgTotal), 0n);
+}
+
+/**
+ * Last check before the house signs: its wallet must cover this deal on top of the
+ * ones already signed. A stock permit uses a sequential nonce, so only one sale per
+ * ticker can be open at a time. Returns the refusal code, or null.
+ */
+export function reservationRefusal(input: {
+  next: HouseReservation;
+  open: readonly HouseReservation[];
+  rawAmount: bigint;
+  stockRaw: bigint;
+  stockUsd: number;
+  usdgBalance: bigint;
+  maxInventoryUsd: number;
+}): string | null {
+  const { next, open } = input;
+  const sameTicker = open.filter((r) => r.ticker === next.ticker && r.side === next.side);
+  if (next.side === "seller") {
+    if (sameTicker.length > 0) return "HouseBusy";
+    return input.stockRaw < input.rawAmount ? "InsufficientInventory" : null;
+  }
+  if (input.usdgBalance < promisedUsdg(open) + BigInt(next.usdgTotal)) return "InsufficientUsdg";
+  const pendingUsd = sameTicker.reduce((sum, r) => sum + r.notionalUsd, 0);
+  return input.stockUsd + pendingUsd + next.notionalUsd > input.maxInventoryUsd ? "InventoryLimit" : null;
 }

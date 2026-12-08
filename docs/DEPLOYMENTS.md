@@ -54,7 +54,7 @@ Chain 4663. Kontrak di-deploy 7 Des 2026 dan lolos `pnpm run mainnet:verify` (bu
 | Admin (Safe 2-of-3) | `0xd12EF276d817004C35ABd3f080d5B611eB9854BC` |
 | USDG | `0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168` |
 
-Worker `taojia-mainnet` (https://api.taojia.asifaq.com, D1 `taojia-mainnet`) dan web `taojia-web-mainnet` (https://taojia.asifaq.com) di-deploy 7 Des 2026. `/tokens` menampilkan 11 ticker dengan harga chainlink atau robinhoodApi, tanpa mock. House desk mati. Source settlement (implementation dan proxy) terverifikasi exact match di Blockscout sejak 8 Des 2026, lewat Sourcify (API Blockscout menolak kiriman otomatis).
+Worker `taojia-mainnet` (https://api.taojia.asifaq.com, D1 `taojia-mainnet`) dan web `taojia-web-mainnet` (https://taojia.asifaq.com) di-deploy 7 Des 2026. `/tokens` menampilkan 11 ticker dengan harga chainlink atau robinhoodApi, tanpa mock. House desk menunggu secret `HOUSE_PRIVATE_KEY` (belum diisi per 8 Des 2026). Source settlement (implementation dan proxy) terverifikasi exact match di Blockscout sejak 8 Des 2026, lewat Sourcify (API Blockscout menolak kiriman otomatis).
 
 ## Arsip (non-aktif)
 

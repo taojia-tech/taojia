@@ -26,8 +26,9 @@ GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
 # Open access for all countries (no IP country blocking);
 # the non-US-person attestation gate remains enabled below.
 ATTESTATION_REQUIRED = "true"
-# The house desk risks owner inventory; it stays off until funded and calibrated.
-HOUSE_ENABLED = "false"
+# The house desk trades the owner's own wallet. It runs only while the secret
+# HOUSE_PRIVATE_KEY is set, and only for what that wallet holds.
+HOUSE_ENABLED = "true"
 SCHEDULER_FALLBACK = "false"
 SCHEDULER_MODE = "live"
 SESSION_TTL_SECONDS = "86400"

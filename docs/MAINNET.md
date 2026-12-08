@@ -54,7 +54,7 @@ CI **tidak** men-deploy mainnet.
 | Kunci deployer bocor | Tidak punya hak admin; pindahkan sisa ETH |
 
 ## Penjagaan bawaan profil mainnet
-Pemblokiran negara/IP dihapus sepenuhnya dari kode atas instruksi pemilik (tidak ada negara yang diblokir di tepi); atestasi mandiri non-US tetap diwajibkan sebelum membuat mandat. Atestasi bukan deteksi lokasi atau verifikasi identitas. Worker menolak melayani bila chain atau alamat contract tidak cocok; house desk mati (`HOUSE_ENABLED=false`); batas mandat baru per 24 jam (free 20, premium 100); cap 1.000 USDG per deal; banner "belum diaudit eksternal".
+Pemblokiran negara/IP dihapus sepenuhnya dari kode atas instruksi pemilik (tidak ada negara yang diblokir di tepi); atestasi mandiri non-US tetap diwajibkan sebelum membuat mandat. Atestasi bukan deteksi lokasi atau verifikasi identitas. Worker menolak melayani bila chain atau alamat contract tidak cocok; house desk jalan hanya bila secret `HOUSE_PRIVATE_KEY` diisi, sebatas isi wallet itu (matikan dengan `HOUSE_ENABLED=false`); batas mandat baru per 24 jam (free 20, premium 100); cap 1.000 USDG per deal; banner "belum diaudit eksternal".
 
 **Konflik yang belum terselesaikan:** penghapusan geoblok ini menggantikan pembatasan wilayah di Brief/Plan awal, sementara ketentuan resmi penerbit Stock Token melarang penawaran atau penjualan kepada/untuk U.S. persons dan membatasi yurisdiksi lain. Jangan anggap konfigurasi terbuka ini sebagai kepastian kelayakan legal; minta tinjauan penasihat hukum sebelum Worker mainnet dideploy. [Ketentuan resmi Stock Tokens](https://docs.robinhood.com/chain/stock-tokens/).
 

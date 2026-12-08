@@ -18,7 +18,7 @@ describe("mainnet profile", () => {
   });
 
   it("has no IP geo-blocking while retaining the non-US attestation gate", () => {
-    for (const line of ['ENVIRONMENT = "production"', 'ATTESTATION_REQUIRED = "true"', 'HOUSE_ENABLED = "false"', 'SCHEDULER_MODE = "live"']) {
+    for (const line of ['ENVIRONMENT = "production"', 'ATTESTATION_REQUIRED = "true"', 'HOUSE_ENABLED = "true"', 'SCHEDULER_MODE = "live"']) {
       expect(toml).toContain(line);
     }
     expect(toml).not.toMatch(/GEOFENCE_/);
@@ -40,7 +40,8 @@ describe("mainnet profile", () => {
     expect(response.status).toBe(500);
   });
 
-  it("ignores the house key when the desk is disabled", () => {
+  it("stays off without a house key, and can be switched off with one", () => {
+    expect(houseAddress({ HOUSE_ENABLED: "true" } as Env)).toBeNull();
     expect(houseAddress({ HOUSE_ENABLED: "false", HOUSE_PRIVATE_KEY: `0x${"11".repeat(32)}` } as Env)).toBeNull();
   });
 
