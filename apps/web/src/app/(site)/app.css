@@ -284,10 +284,29 @@
   flex: 0 0 auto;
 }
 
-/* The rail owns the wallet control; hide the duplicate on wide screens. */
-@media (min-width: 900px) {
-  .tj-mast-wallet {
-    display: none;
+.tj-mast-right {
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.tj-mast-session {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper-raise);
+  padding: 5px 10px;
+  font-family: "TjMono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-55);
+  white-space: nowrap;
+}
+
+@media (min-width: 680px) {
+  .tj-mast-session {
+    display: inline-flex;
   }
 }
 
@@ -1174,15 +1193,6 @@
   margin: 0 auto 8px;
 }
 
-.tj-masthead .tj-rail-live .tj-token-mark {
-  color: var(--ink);
-  border: 0;
-}
-
-.tj-masthead .tj-rail-live {
-  padding-left: 7px;
-}
-
 /* Wide marks need more of the circle to stay readable. */
 /* The SpaceX mark is thin: set it in white on black so it reads at small sizes. */
 .tj-app .tj-token-mark[data-symbol="SPCX"] {
@@ -1979,7 +1989,7 @@
   text-decoration: underline;
 }
 
-/* ------------------------------------------------------------- floor rail */
+/* ------------------------------------------------------------- floor rail & marquee */
 
 .tj-rail {
   position: fixed;
@@ -1995,6 +2005,121 @@
 @media (min-width: 900px) {
   .tj-rail {
     left: var(--spine);
+  }
+}
+
+.tj-rail-end {
+  display: flex;
+  flex: 0 0 auto;
+  width: clamp(148px, 34vw, 480px);
+  min-width: 0;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.tj-tape {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  height: 100%;
+  overflow: hidden;
+}
+
+.tj-tape-empty {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 0 16px;
+  font-family: "TjMono", monospace;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.45);
+  white-space: nowrap;
+}
+
+.tj-tape-viewport {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  /* Progressive dissolve on left toward nav links + soft entry on right edge (no hard divider). */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.32) 15%, #000 32%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.32) 15%, #000 32%, #000 86%, transparent 100%);
+}
+
+.tj-tape-track {
+  display: flex;
+  align-items: stretch;
+  width: max-content;
+  height: 100%;
+  animation: tj-marquee 38s linear infinite;
+}
+
+.tj-tape:hover .tj-tape-track,
+.tj-tape:focus-within .tj-tape-track {
+  animation-play-state: paused;
+}
+
+@keyframes tj-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.tj-tape-group {
+  display: flex;
+  align-items: stretch;
+  flex-shrink: 0;
+}
+
+.tj-tape-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 100%;
+  padding: 0 16px;
+  color: #fff;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: background var(--fast) var(--ease), opacity var(--fast) var(--ease);
+}
+
+.tj-tape-item:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.tj-tape-item .tj-token-mark {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.tj-tape-sym {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fff;
+}
+
+.tj-tape-px {
+  font-family: "TjMono", monospace;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #dfe4ff;
+}
+
+.tj-tape-halt-icon {
+  color: #ff7a8a;
+  flex-shrink: 0;
+}
+
+@media (max-width: 720px) {
+  .tj-tape-item {
+    padding: 0 11px;
   }
 }
 
@@ -2079,78 +2204,13 @@
 /* Phones: six icons only, so none of them scrolls out of reach. */
 @media (max-width: 520px) {
   .tj-rail-link {
+    height: 38px;
     padding: 0 10px;
   }
 
   .tj-rail-link[aria-current="page"] span {
     display: none;
   }
-}
-
-.tj-rail-end {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 12px;
-  border-left: 1px solid rgba(255, 255, 255, 0.14);
-  padding: 0 12px;
-}
-
-.tj-rail-live {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--tj-body);
-  font-variant-numeric: tabular-nums;
-  font-size: 11.5px;
-  white-space: nowrap;
-}
-
-.tj-masthead .tj-rail-live {
-  border-radius: 8px;
-  background: var(--ink);
-  padding: 6px 13px;
-  color: #fff;
-}
-
-.tj-masthead .tj-rail-live b {
-  font-weight: 400;
-  color: #d9b8ff;
-}
-
-.tj-rail-end .tj-rail-live {
-  display: none;
-  color: #b9bcd8;
-}
-
-@media (min-width: 780px) {
-  .tj-rail-end .tj-rail-live {
-    display: inline-flex;
-  }
-}
-
-@media (max-width: 899px) {
-  .tj-masthead .tj-rail-live {
-    display: none;
-  }
-}
-
-/* Buttons that sit on the ink rail are inverted. */
-.tj-rail .tj-btn {
-  min-height: 36px;
-  border-color: #fff;
-  color: #fff;
-}
-
-.tj-rail .tj-btn--solid {
-  background: #fff;
-  color: var(--ink);
-}
-
-.tj-rail .tj-btn:hover:not(:disabled) {
-  border-color: var(--jelly);
-  background: var(--deal);
-  color: #fff;
 }
 
 /* ---------------------------------------------------------- index overlay */
@@ -2516,6 +2576,12 @@
   .tj-portal * {
     animation: none !important;
     transition: none !important;
+  }
+
+  .tj-tape-viewport {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 }
 

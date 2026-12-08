@@ -7,7 +7,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowUpRight,
-  Activity,
   BookOpen,
   Eye,
   FileCode2,
@@ -26,7 +25,7 @@ import {
 import { CHAIN_ID, EXPLORER_BASE } from "@/lib/chain";
 import { API_CONFIGURED } from "@/lib/config";
 import { getTokens } from "@/lib/api";
-import { ageLabel, formatPrice } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
 import { useAuth } from "@/components/auth";
 import { NonAffiliation, TokenDisclosure } from "@/components/compliance";
 import { TokenMark } from "./token-mark";
@@ -81,8 +80,8 @@ function isActive(href: string, pathname: string) {
   return href === "/mandates" ? pathname === "/mandates" : pathname.startsWith(href);
 }
 
-/** A single reference quote that cycles tickers instead of scrolling a tape. */
-function QuoteFlip() {
+/** Seamless infinite bottom marquee of live Stock Token reference prices. */
+function TokenMarquee() {
   const { data } = useQuery({
     queryKey: ["tokens"],
     queryFn: getTokens,
@@ -91,35 +90,44 @@ function QuoteFlip() {
   });
 
   const tokens = data?.tokens ?? [];
-  const [cursor, setCursor] = useState(0);
 
-  useEffect(() => {
-    if (tokens.length < 2) return;
-    const id = window.setInterval(() => setCursor((c) => (c + 1) % tokens.length), 3800);
-    return () => window.clearInterval(id);
-  }, [tokens.length]);
-
-  const token = tokens.length > 0 ? tokens[cursor % tokens.length] : undefined;
-
-  if (!token) {
+  if (tokens.length === 0) {
     return (
-      <span className="tj-rail-live">
-        <WifiOff size={15} aria-hidden />
-        no feed
-      </span>
+      <div className="tj-tape" aria-label="Live Stock Token prices">
+        <span className="tj-tape-empty">
+          <WifiOff size={12} aria-hidden />
+          No feed
+        </span>
+      </div>
     );
   }
 
   return (
-    <span className="tj-rail-live" key={token.ticker}>
-      <TokenMark ticker={token.ticker} size={22} />
-      <b>{token.ticker}</b>
-      <span>{token.priceUsdg ? formatPrice(token.priceUsdg) : "no price"}</span>
-      {token.halted ? <TriangleAlert size={14} aria-label="halted" /> : <Activity size={14} className="tj-live" aria-label="live" />}
-      {token.priceAgeSeconds !== null && (
-        <span style={{ opacity: 0.55 }}>{ageLabel(token.priceAgeSeconds)}</span>
-      )}
-    </span>
+    <div className="tj-tape" aria-label="Live Stock Token prices">
+      <div className="tj-tape-viewport">
+        <div className="tj-tape-track">
+          {[0, 1].map((copy) => (
+            <div className="tj-tape-group" key={copy} aria-hidden={copy === 1 || undefined}>
+              {tokens.map((token) => (
+                <Link
+                  key={`${copy}-${token.ticker}`}
+                  href={`/mandates/new?ticker=${encodeURIComponent(token.ticker)}`}
+                  className="tj-tape-item"
+                  tabIndex={copy === 1 ? -1 : undefined}
+                >
+                  <TokenMark ticker={token.ticker} size={18} />
+                  <strong className="tj-tape-sym">{token.ticker}</strong>
+                  <span className="tj-tape-px">
+                    {token.priceUsdg ? `$${formatPrice(token.priceUsdg)}` : "-"}
+                  </span>
+                  {token.halted && <TriangleAlert size={11} className="tj-tape-halt-icon" aria-label="halted" />}
+                </Link>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -300,8 +308,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               </span>
             </Link>
 
-            <div className="tj-row" style={{ gap: 10 }}>
-              <QuoteFlip />
+            <div className="tj-row tj-mast-right">
+              <span className="tj-mast-session" title="Session state">
+                {session ? <ListChecks size={14} className="tj-live" aria-hidden /> : <Eye size={14} aria-hidden />}
+                {session ? `${session.activeMandates}/${session.activeMandateLimit} open` : "guest"}
+              </span>
               <div className="tj-mast-wallet">
                 <WalletButton />
               </div>
@@ -377,11 +388,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="tj-rail-end">
-          <span className="tj-rail-live" title="Session state">
-            {session ? <ListChecks size={15} className="tj-live" aria-hidden /> : <Eye size={15} aria-hidden />}
-            {session ? `${session.activeMandates}/${session.activeMandateLimit} open` : "guest"}
-          </span>
-          <WalletButton compact />
+          <TokenMarquee />
         </div>
       </div>
 
