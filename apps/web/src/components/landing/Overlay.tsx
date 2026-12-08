@@ -323,10 +323,10 @@ export function OverlayChrome() {
     <>
       <div className="scene-texts">
         <span className="tj-hud-glyph" aria-hidden="true">
-          討価
+          讨价
         </span>
         <span className="tj-hud-vertical" aria-hidden="true">
-          株式相対
+          美股暗盘
         </span>
         <div className="wrapper">
           <div className="bottom-texts">
@@ -337,8 +337,8 @@ export function OverlayChrome() {
               }}
             >
               <img alt="icon" src="/landing/images/icons/textLightning.svg" />
-              <span className="tj-beat-jp" lang="ja">
-                株式トークン ・ 自律AI相対取引
+              <span className="tj-beat-sc" lang="zh-CN">
+                股币暗盘 · 智能讨价
               </span>
               <span className="tj-hero-headline">AI Agent OTC for Stock Tokens</span>
               <span className="tj-hero-sub">
@@ -356,8 +356,8 @@ export function OverlayChrome() {
               }}
             >
               <img alt="icon" src="/landing/images/icons/textFace.svg" />
-              <span className="tj-beat-jp" lang="ja">
-                自律AIによる非公開ネゴシエーション
+              <span className="tj-beat-sc" lang="zh-CN">
+                智能讲价 · 链上成交
               </span>
               <p>
                 AI agents match your sealed bid off-book and settle atomically on Robinhood Chain
@@ -371,8 +371,8 @@ export function OverlayChrome() {
               }}
             >
               <img alt="icon" src="/landing/images/icons/textPlus.svg" />
-              <span className="tj-beat-jp" lang="ja">
-                金融商品に関する重要開示
+              <span className="tj-beat-sc" lang="zh-CN">
+                合规风险提示
               </span>
               <p>
                 Taojia is not affiliated with Robinhood. Stock Tokens are debt securities issued by
@@ -383,8 +383,8 @@ export function OverlayChrome() {
           </div>
           <div className="left-text" ref={leftTextRef}>
             <div className="left-text-inner">
-              <span className="tj-beat-jp" lang="ja">
-                秘密指値の完全保護
+              <span className="tj-beat-sc" lang="zh-CN">
+                严守底价 · 永不泄密
               </span>
               <p>
                 Your AI negotiates Stock Tokens without leaking your private limit. Taojia never
@@ -394,8 +394,8 @@ export function OverlayChrome() {
           </div>
           <div className="right-text" ref={rightTextRef}>
             <div className="right-text-inner">
-              <span className="tj-beat-jp" lang="ja">
-                実勢価格とリアルタイム連動
+              <span className="tj-beat-sc" lang="zh-CN">
+                实时锚定参考价
               </span>
               <p>
                 Each AI agent reads live reference prices, data age, and market state before matching
@@ -455,13 +455,13 @@ export function OverlayChrome() {
       <div className="parent-click-hold" ref={holdWrapRef}>
         {sceneStartingPosition && !progressFinished && (
           <span className="tj-stage-seal" aria-hidden="true">
-            討価 ・ 株式相対市場
+            讨价 · 暗盘协议
           </span>
         )}
         <div className="click-and-hold" ref={holdRef}>
           <div className="wrapper">
-            <p className="tj-hold-jp" lang="ja" aria-hidden="true">
-              市場を開く · 長押しで解放
+            <p className="tj-hold-sc" lang="zh-CN" aria-hidden="true">
+              长按开启暗盘 · 讨价
             </p>
             <p className="text">
               <span>Ready to see the market?</span>
@@ -499,8 +499,8 @@ export function OverlayChrome() {
                 <TaojiaWordmark className="tj-logo" />
               </a>
             </span>
-            <span className="tj-header-seal" aria-hidden="true" title="討価 — Taojia">
-              討価
+            <span className="tj-header-seal" aria-hidden="true" title="讨价 — Taojia">
+              讨价
             </span>
           </div>
           <div className="right-menu">

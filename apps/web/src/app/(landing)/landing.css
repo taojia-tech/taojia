@@ -2069,7 +2069,7 @@ html.labs-html {
   height: 80%;
 }
 
-/* Balanced Japanese editorial layer matching the App UI posters and haggling motif. */
+/* Chinese Hanzi editorial layer matching the App UI posters and 讨价 ("to haggle") motif. */
 .labs-root header .header .header-logo {
   display: flex;
   align-items: center;
@@ -2083,7 +2083,7 @@ html.labs-html {
   border: 1.5px solid rgba(200, 30, 51, 0.72);
   border-radius: 5px;
   background: rgba(255, 255, 255, 0.52);
-  font-family: var(--font-jp-serif), "Noto Serif JP", serif;
+  font-family: var(--font-sc-serif), "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
   font-size: 12px;
   font-weight: 700;
   line-height: 1.15;
@@ -2099,7 +2099,7 @@ html.labs-html {
   z-index: 2;
   writing-mode: vertical-rl;
   text-orientation: upright;
-  font-family: var(--font-jp-serif), "Noto Serif JP", serif;
+  font-family: var(--font-sc-serif), "Noto Serif SC", "Source Han Serif SC", serif;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.24em;
@@ -2108,9 +2108,9 @@ html.labs-html {
   user-select: none;
 }
 
-.labs-root .tj-hold-jp {
+.labs-root .tj-hold-sc {
   margin: 0 0 4px;
-  font-family: var(--font-jp-serif), "Noto Serif JP", serif;
+  font-family: var(--font-sc-serif), "Noto Serif SC", "Source Han Serif SC", serif;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.22em;
@@ -2123,7 +2123,7 @@ html.labs-html {
   z-index: 0;
   display: grid;
   place-items: center;
-  font-family: var(--font-jp-serif), "Noto Serif JP", "Noto Serif SC", serif;
+  font-family: var(--font-sc-serif), "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
   font-weight: 900;
   font-size: clamp(200px, 30vw, 410px);
   line-height: 1;
@@ -2140,7 +2140,7 @@ html.labs-html {
   z-index: 2;
   writing-mode: vertical-rl;
   text-orientation: upright;
-  font-family: var(--font-jp-serif), "Noto Serif JP", serif;
+  font-family: var(--font-sc-serif), "Noto Serif SC", "Source Han Serif SC", serif;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.24em;
@@ -2149,8 +2149,8 @@ html.labs-html {
   user-select: none;
 }
 
-.labs-root .tj-beat-jp {
-  font-family: var(--font-jp-serif), "Noto Serif JP", sans-serif;
+.labs-root .tj-beat-sc {
+  font-family: var(--font-sc-serif), "Noto Serif SC", "Source Han Serif SC", sans-serif;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -2177,7 +2177,7 @@ html.labs-html {
   z-index: 0;
   display: grid;
   place-items: center;
-  font-family: var(--font-jp-serif), "Noto Serif JP", "Noto Serif SC", serif;
+  font-family: var(--font-sc-serif), "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
   font-weight: 900;
   font-size: clamp(200px, 29vw, 380px);
   line-height: 1;
@@ -2194,8 +2194,8 @@ html.labs-html {
   gap: 10px;
 }
 
-.labs-root .tj-footer-jp {
-  font-family: var(--font-jp-serif), "Noto Serif JP", serif;
+.labs-root .tj-footer-sc {
+  font-family: var(--font-sc-serif), "Noto Serif SC", "Source Han Serif SC", serif;
   font-size: 13.5px;
   font-weight: 600;
   letter-spacing: 0.18em;
@@ -2203,15 +2203,15 @@ html.labs-html {
   text-align: center;
 }
 
-.labs-root .tj-footer-orb-jp {
-  font-family: var(--font-jp-serif), "Noto Serif JP", serif;
+.labs-root .tj-footer-orb-sc {
+  font-family: var(--font-sc-serif), "Noto Serif SC", "Source Han Serif SC", serif;
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.18em;
   color: rgba(200, 30, 51, 0.85);
 }
 
-.labs-root .tj-footer-orb:hover .tj-footer-orb-jp {
+.labs-root .tj-footer-orb:hover .tj-footer-orb-sc {
   color: rgba(255, 255, 255, 0.78);
 }
 
@@ -2228,12 +2228,12 @@ html.labs-html {
     padding: 2px 5px;
   }
 
-  .labs-root .tj-hold-jp {
+  .labs-root .tj-hold-sc {
     font-size: 10.5px;
     letter-spacing: 0.16em;
   }
 
-  .labs-root .tj-footer-jp {
+  .labs-root .tj-footer-sc {
     font-size: 12px;
     letter-spacing: 0.12em;
   }

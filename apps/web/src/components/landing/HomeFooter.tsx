@@ -35,12 +35,12 @@ export function HomeFooter() {
   return (
     <footer className="tj-footer" aria-label="Taojia footer">
       <span className="tj-footer-glyph" aria-hidden="true">
-        討価
+        讨价
       </span>
       <div className="tj-footer-inner">
         <div className="tj-footer-head">
-          <p className="tj-footer-jp" lang="ja">
-            誰にも手の内を見せず、AIが約定まで導く。
+          <p className="tj-footer-sc" lang="zh-CN">
+            深藏底牌，全由 AI 替你出价成交。
           </p>
           <h2 className="tj-footer-title">Let AI trade without showing your hand</h2>
         </div>
@@ -48,8 +48,8 @@ export function HomeFooter() {
         <a href="/mandates/new" className="tj-footer-orb" aria-label="Open a Mandate">
           <span className="tj-footer-orb-ring" aria-hidden="true" />
           <span className="tj-footer-orb-core">
-            <span className="tj-footer-orb-jp" aria-hidden="true">
-              指値注文
+            <span className="tj-footer-orb-sc" aria-hidden="true">
+              出价委托
             </span>
             <span className="tj-footer-orb-label">
               Open
