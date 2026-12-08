@@ -6,7 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { sceneRef } from "./bus";
 import { useLabsStore } from "./store";
 import { LandingTokenStrip } from "./HomeFooter";
-import { TaojiaWordmark } from "./TaojiaWordmark";
+import { TaojiaWordmark, XLogoIcon } from "./TaojiaWordmark";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -507,6 +507,16 @@ export function OverlayChrome() {
             <a href="/mandates">[<span>Mandates</span>]</a>
             <a href="/history">[<span>History</span>]</a>
             <a href="/house">[<span>Agent</span>]</a>
+            <a
+              href="https://x.com/taojia_ai"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="nav-x"
+              aria-label="Taojia on X (@taojia_ai)"
+              title="Taojia on X (@taojia_ai)"
+            >
+              <XLogoIcon />
+            </a>
             <a href="/mandates" className="nav-app">Launch app</a>
             <button
               type="button"
@@ -543,6 +553,16 @@ export function OverlayChrome() {
               <div className="bottom">
                 <a href="/mandates/new">Open a mandate</a>
                 <a href="/history">Past deals</a>
+                <a
+                  href="https://x.com/taojia_ai"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mobile-x"
+                  aria-label="Taojia on X (@taojia_ai)"
+                >
+                  <XLogoIcon />
+                  <span>@taojia_ai</span>
+                </a>
                 <span className="fineprint">Not affiliated with Robinhood</span>
               </div>
             </div>

@@ -2,6 +2,7 @@
 
 import { STOCK_TOKENS } from "@/lib/chain";
 import { TokenMark } from "@/components/app/token-mark";
+import { XLogoIcon } from "./TaojiaWordmark";
 
 /** Horizontal pill strip displaying all supported Stock Tokens inside the scene HUD. */
 export function LandingTokenStrip({ interactive = false, size = 26 }: { interactive?: boolean; size?: number }) {
@@ -79,7 +80,20 @@ export function HomeFooter() {
           </nav>
 
           <div className="tj-footer-base">
-            <p className="tj-footer-copy">© 2026 Taojia</p>
+            <div className="tj-footer-meta">
+              <p className="tj-footer-copy">© 2026 Taojia</p>
+              <a
+                href="https://x.com/taojia_ai"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="tj-footer-x"
+                aria-label="Taojia on X (@taojia_ai)"
+                title="https://x.com/taojia_ai"
+              >
+                <XLogoIcon />
+                <span>@taojia_ai</span>
+              </a>
+            </div>
             <p className="tj-footer-legal">
               Taojia is not affiliated with Robinhood. Stock Tokens are debt securities issued by
               Robinhood Assets (Jersey) Limited, not shares. Nothing here is financial or legal
