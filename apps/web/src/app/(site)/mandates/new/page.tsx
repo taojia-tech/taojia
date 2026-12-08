@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useChainId } from "wagmi";
 import { parseUnits } from "viem";
+import { MAX_DEAL_USDG, computeUsdgAmount } from "@taojia/protocol";
 import { createMandate, getTokens } from "@/lib/api";
 import { CHAIN_ID, STOCK_TOKENS, getToken } from "@/lib/chain";
 import { useTokenState } from "@/lib/hooks";
@@ -96,6 +97,9 @@ function MandateForm() {
       return "Target price must be positive (USDG per share).";
     if (reserveMicro === null || reserveMicro <= 0n)
       return "Secret reserve must be positive.";
+    const highest = [reserveMicro, targetMicro, BigInt(Math.round((reference ?? 0) * 1e6))].reduce((a, b) => (a > b ? a : b));
+    if (computeUsdgAmount({ rawAmount: qtyRaw, multiplier: tokenState.multiplier!, priceUsdg: highest }) > MAX_DEAL_USDG)
+      return "Too large: a mandate may be worth at most 1,000 USDG in this beta.";
     if (!priceOrderOk) {
       return side === "buyer"
         ? "As a buyer, your reserve must be at least the target. You won't pay above your limit."
@@ -299,7 +303,13 @@ function MandateForm() {
               </span>
             </li>
           )}
-          {isAnt && (
+          {CHAIN_ID !== 46630 && (
+            <li>
+              <Info size={16} aria-hidden />
+              No house desk here: your order waits until another user takes the other side. Max 1,000 USDG.
+            </li>
+          )}
+          {CHAIN_ID === 46630 && isAnt && (
             <li>
               <Info size={16} aria-hidden />
               The house desk does not quote Anthropic; only another user can match it.

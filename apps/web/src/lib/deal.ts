@@ -170,14 +170,14 @@ export function hasSafeDeadline(deadlineUnix: number, nowSeconds: number, minSec
   return deadlineUnix - nowSeconds >= minSeconds;
 }
 
-/** Human violation messages (Indonesian), for the approval page. */
+/** Human violation messages, for the approval page. */
 export const VIOLATION_LABELS: Record<string, string> = {
-  AmountMismatch: "usdgAmount dari server tidak sama dengan hasil hitung ulang di browser.",
-  SameParty: "Pembeli dan penjual tidak boleh alamat yang sama.",
-  ZeroAmount: "Jumlah token nol.",
-  ZeroMultiplier: "Multiplier token nol.",
-  Expired: "Deadline sudah lewat.",
-  DeadlineTooFar: "Deadline lebih dari 15 menit dari sekarang.",
-  OverCap: "Nilai deal melebihi batas beta 1.000 USDG.",
-  FeeTooHigh: "Fee per sisi melebihi batas kontrak.",
+  AmountMismatch: "The server amount does not match the amount recomputed in your browser.",
+  SameParty: "Buyer and seller cannot be the same address.",
+  ZeroAmount: "The token amount is zero.",
+  ZeroMultiplier: "The token multiplier is zero.",
+  Expired: "The deadline has passed.",
+  DeadlineTooFar: "The deadline is more than 15 minutes ahead.",
+  OverCap: "The deal is above the 1,000 USDG beta cap.",
+  FeeTooHigh: "The fee per side is above the contract limit.",
 };

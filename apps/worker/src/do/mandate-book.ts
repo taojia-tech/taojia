@@ -7,7 +7,7 @@ import type { Env } from "../env";
 import { decryptReserve } from "../lib/crypto";
 import { json } from "../lib/http";
 import { newNegotiationId } from "../lib/ids";
-import { afterMandateFill, afterNegotiationFailure } from "../lib/mandate-state";
+import { afterMandateFill, afterNegotiationFailure, pairKey, pickMatch } from "../lib/mandate-state";
 import { isHouseAddress } from "../lib/house-wallet";
 
 type QueueRow = {
@@ -60,6 +60,7 @@ export class MandateBook implements DurableObject {
         status TEXT NOT NULL
       )`,
     );
+    ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS failed_pairs (pair TEXT PRIMARY KEY)");
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -116,6 +117,9 @@ export class MandateBook implements DurableObject {
     const negotiation = await db.getNegotiation(payload.negotiationId);
     if (!negotiation) return json({ ok: false, error: "NegotiationNotFound" }, { status: 404 });
     const now = Math.floor(Date.now() / 1000);
+    if (negotiation.buyer_mandate && negotiation.seller_mandate) {
+      this.ctx.storage.sql.exec("INSERT OR IGNORE INTO failed_pairs (pair) VALUES (?1)", pairKey(negotiation.buyer_mandate, negotiation.seller_mandate));
+    }
     for (const id of [negotiation.buyer_mandate, negotiation.seller_mandate]) {
       if (!id) continue;
       const row = await db.getMandate(id);
@@ -203,9 +207,9 @@ export class MandateBook implements DurableObject {
       byId.set(row.id, row);
     }
 
-    const matches = matchQueue(mandates);
-    if (matches.length === 0) return null;
-    const best = matches[0]!;
+    const failed = new Set(this.ctx.storage.sql.exec<{ pair: string }>("SELECT pair FROM failed_pairs").toArray().map((row) => row.pair));
+    const best = pickMatch(matchQueue(mandates), failed);
+    if (!best) return null;
     const buyerRow = byId.get(best.buyerId);
     const sellerRow = byId.get(best.sellerId);
     if (!buyerRow || !sellerRow) return null;

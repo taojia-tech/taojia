@@ -18,6 +18,8 @@ export interface Env {
   CHAIN_ID: string;
   CHAIN_NAME: string;
   RPC_URL: string;
+  /** RPCs that serve eth_getLogs; defaults to RPC_URL. */
+  LOG_RPC_URL?: string;
   SETTLEMENT_ADDRESS: string;
   GEMINI_MODEL: string;
   GEMINI_FALLBACK_MODEL?: string;

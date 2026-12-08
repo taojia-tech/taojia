@@ -54,14 +54,16 @@ export class Scheduler {
       } else if (mode === "indexer") {
         await runIndexerCron(this.env);
       } else if (mode === "live") {
-        await runPriceCron(this.env);
+        // A price failure must not stop settlements from being recorded.
+        await runPriceCron(this.env).catch((error) => console.error("price cron failed", error instanceof Error ? error.message : error));
         await runIndexerCron(this.env);
       } else if (mode === "both") {
         await refreshSeededPrices(this.env);
         await runIndexerCron(this.env);
       }
-    } catch {
+    } catch (error) {
       // Keep the loop alive; the next tick retries.
+      console.error("scheduler tick failed", error instanceof Error ? error.message : error);
     }
     if (mode === "price" && new Date().getUTCMinutes() % INDEXER_EVERY_MINUTES === 0) {
       try {

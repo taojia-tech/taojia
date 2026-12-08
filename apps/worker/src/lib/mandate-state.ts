@@ -19,6 +19,13 @@ export function afterMandateFill(row: MandateRow, fillRaw: bigint, now: number):
   return { status: "open", qtyRaw: remaining.toString(), requeue: true };
 }
 
+export const pairKey = (buyerId: string, sellerId: string): string => `${buyerId}:${sellerId}`;
+
+/** Best match whose pair has not already failed; without this a failed pair is rematched forever. */
+export function pickMatch<T extends { buyerId: string; sellerId: string }>(matches: readonly T[], failed: ReadonlySet<string>): T | null {
+  return matches.find((match) => !failed.has(pairKey(match.buyerId, match.sellerId))) ?? null;
+}
+
 /** A failed/cancelled negotiation releases only mandates still owned by that session. */
 export function afterNegotiationFailure(row: MandateRow, now: number): "open" | "expired" | "cancelled" {
   if (row.status === "cancelled") return "cancelled";

@@ -126,12 +126,14 @@ export const negotiationRoutes = [
     });
     if (!valid) throw badRequest("BadDealSignature", "EIP-712 signature does not match the deal");
 
-    await db.setDealSignature(deal.deal_id, role, body.deal_signature);
-    if (body.payment) {
-      const existing = parsePayments(deal.payments);
-      existing[role] = body.payment;
-      await db.setDealPayments(deal.deal_id, JSON.stringify(existing));
+    // Without the buyer's USDG authorization or the seller's permit, settle() cannot be sent.
+    const expected = role === "buyer" ? "eip3009" : "permit";
+    if (body.payment?.kind !== expected || !body.payment.value) {
+      throw badRequest("PaymentRequired", `the ${role} must send the ${expected} authorization with the signature`);
     }
+    // Payment first, so a visible signature always has its authorization.
+    await db.setDealPayment(deal.deal_id, role, JSON.stringify(body.payment));
+    await db.setDealSignature(deal.deal_id, role, body.deal_signature);
 
     const updated = (await db.getDeal(deal.deal_id)) ?? deal;
     const house = houseAddress(env)?.toLowerCase() ?? null;
@@ -156,16 +158,6 @@ export const negotiationRoutes = [
     });
   }),
 ];
-
-function parsePayments(raw: string | null): Record<string, unknown> {
-  if (!raw) return {};
-  try {
-    const parsed = JSON.parse(raw) as unknown;
-    return parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {};
-  } catch {
-    return {};
-  }
-}
 
 function sseStream(env: Env, negotiationId: string): Response {
   const encoder = new TextEncoder();

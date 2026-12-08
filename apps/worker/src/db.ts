@@ -388,8 +388,12 @@ export class Database {
     await this.db.prepare("UPDATE deals SET status = ?2 WHERE deal_id = ?1").bind(dealId, status).run();
   }
 
-  async setDealPayments(dealId: string, paymentsJson: string): Promise<void> {
-    await this.db.prepare("UPDATE deals SET payments = ?2 WHERE deal_id = ?1").bind(dealId, paymentsJson).run();
+  /** Merge one side's authorization in SQL, so two signers at once cannot erase each other. */
+  async setDealPayment(dealId: string, role: "buyer" | "seller", paymentJson: string): Promise<void> {
+    await this.db
+      .prepare("UPDATE deals SET payments = json_set(COALESCE(payments, '{}'), '$.' || ?2, json(?3)) WHERE deal_id = ?1")
+      .bind(dealId, role, paymentJson)
+      .run();
   }
 
   async markDealSettled(dealId: string, txHash: string, block: number, feeTotal: string | null, settledAt: number): Promise<void> {

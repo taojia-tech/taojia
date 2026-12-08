@@ -17,6 +17,8 @@ ENVIRONMENT = "production"
 CHAIN_ID = "4663"
 CHAIN_NAME = "Robinhood Chain"
 RPC_URL = "https://robinhood-rpc.publicnode.com"
+# publicnode refuses eth_getLogs, which the settlement indexer needs.
+LOG_RPC_URL = "https://rpc.mainnet.chain.robinhood.com,https://4663.rpc.thirdweb.com"
 # Filled at deploy time from config/chain.mainnet.json; the zero address refuses to serve.
 SETTLEMENT_ADDRESS = "0x0000000000000000000000000000000000000000"
 GEMINI_MODEL = "gemini-4-hydrogen"

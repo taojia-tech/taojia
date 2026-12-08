@@ -17,7 +17,7 @@ import {
 } from "wagmi";
 import { getAddress } from "viem";
 import { getDeal, signNegotiation } from "@/lib/api";
-import { CHAIN_ID, SETTLEMENT_ABI, STOCK_TOKEN_ABI, USDG_DOMAIN, explorerTxUrl, getToken } from "@/lib/chain";
+import { CHAIN_ID, SETTLEMENT_ABI, STOCK_TOKEN_ABI, USDG_ABI_CAST, USDG_ADDRESS, USDG_DOMAIN, explorerTxUrl, getToken } from "@/lib/chain";
 import { REGISTRY } from "@/lib/config";
 import {
   DEAL_TYPES_TYPED,
@@ -32,7 +32,7 @@ import {
   splitSig,
   toDealMessage,
 } from "@/lib/deal";
-import { usePermitState, useTokenState, useUsdgBalance } from "@/lib/hooks";
+import { usePermitState, useStockBalance, useTokenState, useUsdgBalance } from "@/lib/hooks";
 import { ageLabel, basisPointDiff, decimalPriceToMicro, formatDate, formatPrice, formatShares, formatUsdg, shortAddress } from "@/lib/format";
 import type { AuthorizationSig, DealPackage, PermitSig, RawDeal, SignDealBody } from "@/lib/types";
 import { RequireAuth } from "@/components/auth";
@@ -80,6 +80,7 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
   const [settleError, setSettleError] = useState<string | null>(null);
   const [gasEstimate, setGasEstimate] = useState<bigint | null>(null);
   const [txHash, setTxHash] = useState<`0x${string}` | null>(null);
+  const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const query = useQuery({
@@ -112,6 +113,7 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
     enabled: Boolean(product) && role === "seller",
   });
   const usdgBalance = useUsdgBalance(role === "buyer" ? product?.deal.buyer : undefined);
+  const stockBalance = useStockBalance(product?.deal.stockToken, role === "seller" ? product?.deal.seller : undefined);
 
   const check = useMemo(() => {
     if (!product) return null;
@@ -124,7 +126,10 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
   const multiplierMatches =
     product && tokenState.multiplier !== null && tokenState.multiplier === BigInt(product.deal.multiplier);
   const tokenHealthy = !tokenState.tokenPaused && !tokenState.multiplierPending;
-  const guardOk = Boolean(check?.ok) && deadlineOk && chainOk && settlementMatchesRegistry && tokenHealthy && multiplierMatches !== false;
+  const shortUsdg = role === "buyer" && check !== null && typeof usdgBalance.data === "bigint" && usdgBalance.data < check.buyerTotal;
+  const shortStock = role === "seller" && check !== null && typeof stockBalance.data === "bigint" && stockBalance.data < check.deal.rawAmount;
+  const funded = !shortUsdg && !shortStock;
+  const guardOk = Boolean(check?.ok) && deadlineOk && chainOk && settlementMatchesRegistry && tokenHealthy && multiplierMatches !== false && funded;
 
   const permitNeeded = permitState.allowance === null || (product ? permitState.allowance < BigInt(product.deal.rawAmount) : true);
 
@@ -139,7 +144,7 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
       return;
     }
     if (!guardOk) {
-      setSignError("Guard failed: check deadline, pause, and multiplier.");
+      setSignError("Guard failed: check balance, deadline, pause, and multiplier.");
       return;
     }
     if (!product.negotiationId) {
@@ -242,6 +247,14 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
     if (!hasSafeDeadline(product.deal.deadline, Math.floor(Date.now() / 1000))) {
       throw new Error("Deadline is under 60 seconds; settle rejected.");
     }
+    const balanceOf = (token: `0x${string}`, owner: `0x${string}`) =>
+      publicClient.readContract({ address: token, abi: USDG_ABI_CAST, functionName: "balanceOf", args: [owner] }) as Promise<bigint>;
+    const [buyerUsdg, sellerStock] = await Promise.all([
+      balanceOf(USDG_ADDRESS, getAddress(product.deal.buyer)),
+      balanceOf(tokenAddress, getAddress(product.deal.seller)),
+    ]);
+    if (check && buyerUsdg < check.buyerTotal) throw new Error("The buyer does not have enough USDG; settle would fail.");
+    if (sellerStock < BigInt(product.deal.rawAmount)) throw new Error(`The seller does not have enough ${product.ticker}; settle would fail.`);
   };
 
   const doSettle = async () => {
@@ -294,6 +307,12 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
         args: args as unknown as readonly unknown[],
       });
       setTxHash(hash);
+      const receipt = await publicClient.waitForTransactionReceipt({ hash, timeout: 90_000 });
+      if (receipt.status !== "success") {
+        setTxHash(null);
+        throw new Error(`settle() reverted on chain, no funds moved. Transaction: ${hash}`);
+      }
+      setConfirmed(true);
       await queryClient.invalidateQueries({ queryKey: ["deal", dealId] });
     } catch (cause) {
       setSettleError(cause instanceof Error ? cause.message : "Could not send settle().");
@@ -475,6 +494,16 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
             </Notice>
           )}
 
+          {activePackage && !txHash && !funded && (
+            <Notice tone="bad" title="Not enough balance">
+              <p>
+                {shortUsdg
+                  ? `You need ${formatUsdg(check.buyerTotal, 4)} USDG in this wallet.`
+                  : `You need ${formatShares(check.baseShares)} ${product.ticker} in this wallet.`}
+              </p>
+            </Notice>
+          )}
+
           {product.status === "cancelled" && <Notice tone="warn" title="Deal cancelled" />}
 
           {product.status === "expired" && (
@@ -576,15 +605,15 @@ function ApprovalFlow({ dealId }: { dealId: string }) {
                   <button
                     type="button"
                     className="tj-btn tj-btn--solid tj-btn--lg tj-btn--block"
-                    disabled={busy || !chainOk || !guardOk}
+                    disabled={busy || Boolean(txHash) || !chainOk || !guardOk}
                     onClick={() => void doSettle()}
                   >
                     <Send size={18} aria-hidden />
-                    {busy ? "Sending…" : "Send settle()"}
+                    {confirmed ? "Settled" : busy || txHash ? "Waiting for the chain…" : "Send settle()"}
                   </button>
                   {gasEstimate !== null && <p className="tj-sign-note">est. gas {gasEstimate.toString()}</p>}
                   {(txHash || product.txHash) && explorer && (
-                    <Notice tone="good" title="settle() sent">
+                    <Notice tone="good" title={confirmed ? "Confirmed on chain. History updates within a few minutes." : "settle() sent"}>
                       <a href={explorer} target="_blank" rel="noopener noreferrer nofollow">
                         {shortAddress(txHash ?? product.txHash ?? "")} on the explorer
                       </a>

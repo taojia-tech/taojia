@@ -1,10 +1,11 @@
 // Chain indexer cron (Plan section 8): getLogs for Settled / Cancelled, then update
 // `deals` and `indexer_state`. Runs on its own cron trigger; chunks the block range
 // because public RPCs cap getLogs spans.
-import { createPublicClient, http, parseAbi } from "viem";
+import { parseAbi } from "viem";
 import type { Env, Address } from "../env";
 import { database, type DealRow } from "../db";
 import { houseAddress } from "../lib/house-wallet";
+import { logClient } from "../lib/log-client";
 import { expireStaleDeals } from "./expire";
 
 const SETTLEMENT_EVENTS = parseAbi([
@@ -13,13 +14,19 @@ const SETTLEMENT_EVENTS = parseAbi([
 ]);
 
 const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
-const CHUNK_SIZE = 2_000n;
+/** The smallest span limit among the log RPCs in use. */
+const CHUNK_SIZE = 1_000n;
 const DEFAULT_LOOKBACK = 5_000n;
 /** Bounds subrequests per run; a longer backlog is caught up over several runs. */
 const MAX_CHUNKS_PER_RUN = 10;
 
 export async function runIndexerCron(env: Env): Promise<void> {
-  await indexSettlementLogs(env);
+  // Expiry checks the chain itself, so a failing log RPC must not stop it.
+  try {
+    await indexSettlementLogs(env);
+  } catch (error) {
+    console.error("indexer failed", error instanceof Error ? error.message : error);
+  }
   await expireStaleDeals(env);
 }
 
@@ -28,7 +35,7 @@ async function indexSettlementLogs(env: Env): Promise<void> {
   if (!settlement || settlement.toLowerCase() === ZERO_ADDRESS) return; // not deployed yet
 
   const db = database(env.DB);
-  const client = createPublicClient({ transport: http(env.RPC_URL) });
+  const client = logClient(env);
 
   const latest = await client.getBlockNumber();
   const stored = await db.getState("last_block");

@@ -1,6 +1,7 @@
 // GET /tokens: ticker list, halt status, reference price and age (Plan section 8/9).
 // Response shape is aligned with apps/web/src/lib/types.ts (TokenStatus).
 import { CHAIN_ID, TOKENS, isHouseTicker } from "../config";
+import { houseAddress } from "../lib/house-wallet";
 import { database } from "../db";
 import { json, route } from "../lib/http";
 import { fromMicro } from "../lib/prices";
@@ -87,7 +88,7 @@ export const tokenRoutes = [
         refPrice: priceUsdg,
         ageSec: price?.age_sec ?? null,
         haltReason,
-        houseAgent: isHouseTicker(token.ticker),
+        houseAgent: houseAddress(env) !== null && isHouseTicker(token.ticker),
       };
     });
 

@@ -114,6 +114,17 @@ export function usePermitState(params: {
   };
 }
 
+/** Stock Token balance for an account (raw units). */
+export function useStockBalance(token: `0x${string}` | undefined, account: `0x${string}` | undefined) {
+  return useReadContract({
+    address: token,
+    abi: USDG_ABI_CAST,
+    functionName: "balanceOf",
+    args: account ? [account] : undefined,
+    query: { enabled: Boolean(token && account), refetchInterval: 10_000 },
+  });
+}
+
 /** USDG balance for an account (6 decimals). */
 export function useUsdgBalance(account: `0x${string}` | undefined) {
   return useReadContract({
@@ -121,7 +132,7 @@ export function useUsdgBalance(account: `0x${string}` | undefined) {
     abi: USDG_ABI_CAST,
     functionName: "balanceOf",
     args: account ? [account] : undefined,
-    query: { enabled: Boolean(account) },
+    query: { enabled: Boolean(account), refetchInterval: 10_000 },
   });
 }
 

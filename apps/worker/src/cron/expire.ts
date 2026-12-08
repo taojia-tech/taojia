@@ -1,11 +1,12 @@
 // Close deals whose deadline passed without settle(). The chain is the authority:
 // a deal is only expired once the latest block is past its deadline AND the contract
 // reports the dealId unused, so a late-indexed settlement can never be overwritten.
-import { createPublicClient, http, parseAbi } from "viem";
+import { parseAbi } from "viem";
 import { database } from "../db";
 import type { Address, Env } from "../env";
 import { releaseOnExpiry } from "../lib/deal-expiry";
 import { houseAddress } from "../lib/house-wallet";
+import { logClient } from "../lib/log-client";
 
 const usedAbi = parseAbi(["function used(bytes32) view returns (bool)"]);
 // Newest first: old deals that are used on-chain but were never indexed stay in the
@@ -18,7 +19,7 @@ export async function expireStaleDeals(env: Env): Promise<number> {
   const stale = await db.listDealsPastDeadline(now, BATCH);
   if (stale.length === 0) return 0;
 
-  const client = createPublicClient({ transport: http(env.RPC_URL) });
+  const client = logClient(env);
   const block = await client.getBlock();
   const house = houseAddress(env)?.toLowerCase() ?? null;
   let expired = 0;

@@ -2,7 +2,7 @@
 //
 // The reserve is encrypted with AES-GCM (RESERVE_ENC_KEY) before it touches storage
 // and is never returned to any client, logged, or placed in an LLM prompt.
-import { FREE_ACTIVE_MANDATES, PREMIUM_ACTIVE_MANDATES, POLICY, PRICE_MAX_AGE_SECONDS, policy } from "../config";
+import { FREE_ACTIVE_MANDATES, MAX_DEAL_USDG, PREMIUM_ACTIVE_MANDATES, POLICY, PRICE_MAX_AGE_SECONDS, policy } from "../config";
 import { database, type MandateRow, type PriceRow } from "../db";
 import type { Address, Env } from "../env";
 import { toMicro } from "@taojia/engine";
@@ -111,6 +111,10 @@ export const mandateRoutes = [
     // Store the reserve as integer micro-units so downstream BigInt(decrypt) is correct.
     const reserveMicro = toMicro(body.reserve_usdg);
     if (reserveMicro === null) throw conflict("BadReserve", "reserve_usdg must be a decimal USDG value");
+    // Refuse sizes the contract would reject, instead of failing after the negotiation.
+    const highestPrice = [BigInt(price.ref_price ?? "0"), reserveMicro, toMicro(body.target_price ?? "") ?? 0n].reduce((a, b) => (a > b ? a : b));
+    const worstCase = computeUsdgAmount({ rawAmount: BigInt(body.qty_raw), multiplier: BigInt(price.multiplier ?? "0"), priceUsdg: highestPrice });
+    if (worstCase > MAX_DEAL_USDG) throw conflict("OverCap", `a mandate may be worth at most ${fromMicro(MAX_DEAL_USDG)} USDG in this beta`);
     const reserveEnc = await encryptReserve(reserveMicro.toString(), env.RESERVE_ENC_KEY);
 
     const id = newMandateId();

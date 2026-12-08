@@ -1,3 +1,4 @@
+import { pairKey, pickMatch } from "../src/lib/mandate-state";
 import { describe, expect, it } from "vitest";
 import type { MandateRow } from "../src/db";
 import { afterMandateFill, afterNegotiationFailure } from "../src/lib/mandate-state";
@@ -36,5 +37,15 @@ describe("mandate lifecycle decisions", () => {
 
   it("reopens an eligible mandate after a no-deal session", () => {
     expect(afterNegotiationFailure(base, 1_500)).toBe("open");
+  });
+});
+
+describe("pickMatch", () => {
+  const a = { buyerId: "b1", sellerId: "s1" };
+  const b = { buyerId: "b1", sellerId: "s2" };
+
+  it("never rematches a pair that already failed", () => {
+    expect(pickMatch([a, b], new Set([pairKey("b1", "s1")]))).toBe(b);
+    expect(pickMatch([a], new Set([pairKey("b1", "s1")]))).toBeNull();
   });
 });
