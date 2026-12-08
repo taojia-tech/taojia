@@ -11,7 +11,7 @@ import { MAX_DEAL_USDG, computeUsdgAmount } from "@taojia/protocol";
 import { createMandate, getTokens } from "@/lib/api";
 import { CHAIN_ID, STOCK_TOKENS } from "@/lib/chain";
 import { useTokenState } from "@/lib/hooks";
-import { formatPrice, formatShares } from "@/lib/format";
+import { formatPrice, formatShares, fromEasternInput, toEasternInput } from "@/lib/format";
 import type { CreateMandateInput, Side } from "@/lib/types";
 import { useAuth, RequireAuth } from "@/components/auth";
 import { Badge, Field, KeyValue, Notice, Spinner } from "@/components/ui";
@@ -24,9 +24,7 @@ import { PriceChart, type ChartLevel } from "@/components/app/price-chart";
 const WAD = 10n ** 18n;
 
 function defaultExpiry(): string {
-  const d = new Date(Date.now() + 24 * 60 * 60 * 1000);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return toEasternInput(Date.now() + 24 * 60 * 60 * 1000);
 }
 
 function parseDecimal(value: string, decimals: number): bigint | null {
@@ -79,7 +77,7 @@ function MandateForm() {
   const reserveMicro = parseDecimal(reserve, 6);
 
   const nowMs = Date.now();
-  const expiryMs = Date.parse(expiry);
+  const expiryMs = fromEasternInput(expiry);
   const expiryValid = !Number.isNaN(expiryMs) && expiryMs - nowMs >= 60_000;
 
   const priceOrderOk = (() => {
@@ -267,7 +265,7 @@ function MandateForm() {
         </div>
 
         <div className="tj-builder-row">
-          <Field label="Expiry" htmlFor="expiry" required>
+          <Field label="Expiry (US Eastern)" htmlFor="expiry" required>
             <input id="expiry" type="datetime-local" className="tj-input" value={expiry} onChange={(e) => setExpiry(e.target.value)} />
           </Field>
           <Field label="Minimum fill (%)" htmlFor="minfill" required>

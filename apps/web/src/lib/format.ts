@@ -68,14 +68,43 @@ export function secondsUntil(iso: string | number | null | undefined, nowMs = Da
   return Math.floor((target - nowMs) / 1000);
 }
 
+/** Every time on screen is US Eastern, the market's clock, whatever the viewer's own zone. */
+export const US_TIME_ZONE = "America/New_York";
+
+const wallClock = new Intl.DateTimeFormat("en-US", {
+  timeZone: US_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** A moment as the "YYYY-MM-DDTHH:mm" value of a datetime-local input, in US Eastern. */
+export function toEasternInput(ms: number): string {
+  const part = Object.fromEntries(wallClock.formatToParts(ms).map((p) => [p.type, p.value]));
+  return `${part.year}-${part.month}-${part.day}T${part.hour}:${part.minute}`;
+}
+
+/** Reads such a value as US Eastern time. NaN when it is not a date. */
+export function fromEasternInput(value: string): number {
+  const asUtc = Date.parse(`${value}Z`);
+  if (Number.isNaN(asUtc)) return NaN;
+  const offset = (at: number) => Date.parse(`${toEasternInput(at)}Z`) - at;
+  // Second pass: the first guess can fall on the other side of a daylight-saving change.
+  return asUtc - offset(asUtc - offset(asUtc));
+}
+
 export function formatDate(input: string | number | null | undefined): string {
   if (input === null || input === undefined) return "-";
   const ms = typeof input === "number" ? input * 1000 : Date.parse(input);
   if (Number.isNaN(ms)) return "-";
-  return new Date(ms).toLocaleString("en-US", {
+  return `${new Date(ms).toLocaleString("en-US", {
+    timeZone: US_TIME_ZONE,
     dateStyle: "medium",
     timeStyle: "short",
-  });
+  })} ET`;
 }
 
 export function formatPercent(value: number, digits = 2): string {

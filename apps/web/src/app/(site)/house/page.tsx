@@ -1,5 +1,6 @@
 "use client";
 
+import { US_TIME_ZONE } from "@/lib/format";
 import {
   Boxes, CalendarClock, Clock, Gauge, Landmark, Lock, OctagonPause, Power, PowerOff, RefreshCw,
   ShieldAlert, Spline, Target, TrendingUp,
@@ -126,8 +127,8 @@ export default function HousePage() {
         </div>
         <div>
           <Clock size={26} aria-hidden />
-          <b>{data?.updatedAt ? new Date(data.updatedAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) : "-"}</b>
-          <small>{data?.updatedAt ? new Date(data.updatedAt).toLocaleDateString("en-US") : "Updated"}</small>
+          <b>{data?.updatedAt ? new Date(data.updatedAt).toLocaleTimeString("en-US", { timeZone: US_TIME_ZONE, hour: "2-digit", minute: "2-digit" }) + " ET" : "-"}</b>
+          <small>{data?.updatedAt ? new Date(data.updatedAt).toLocaleDateString("en-US", { timeZone: US_TIME_ZONE }) : "Updated"}</small>
         </div>
       </div>
 

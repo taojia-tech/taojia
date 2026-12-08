@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getPriceHistory } from "@/lib/api";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, US_TIME_ZONE } from "@/lib/format";
 import type { Candle, PriceRange } from "@/lib/types";
 import { Spinner } from "@/components/ui";
 
@@ -30,8 +30,8 @@ const money = (value: number) => value.toLocaleString("en-US", { minimumFraction
 function timeLabel(t: number, range: PriceRange): string {
   const date = new Date(t * 1000);
   return range === "24h"
-    ? date.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false })
-    : date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    ? date.toLocaleTimeString("en-US", { timeZone: US_TIME_ZONE, hour: "2-digit", minute: "2-digit", hour12: false })
+    : date.toLocaleDateString("en-US", { timeZone: US_TIME_ZONE, month: "short", day: "numeric" });
 }
 
 function changePct(candles: Candle[]): number | null {
@@ -199,7 +199,7 @@ export function PriceChart({ ticker, height = 280, levels = [] }: { ticker: stri
       </div>
 
       <p className="tj-chart-note">
-        {data?.source === "chainlink" ? "Chainlink oracle updates" : "Sampled reference prices"}, not trades. Indicative only.
+        {data?.source === "chainlink" ? "Chainlink oracle updates" : "Sampled reference prices"}, not trades. Indicative only. Times in US Eastern (ET).
         {data?.source === "chainlink" ? " The live reference follows Robinhood's quote, so it can differ slightly." : ""}
       </p>
 
@@ -214,7 +214,7 @@ export function PriceChart({ ticker, height = 280, levels = [] }: { ticker: stri
               <tbody>
                 {[...candles].reverse().map((c) => (
                   <tr key={c.t}>
-                    <th scope="row">{new Date(c.t * 1000).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })}</th>
+                    <th scope="row">{new Date(c.t * 1000).toLocaleString("en-US", { timeZone: US_TIME_ZONE, month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })}</th>
                     <td>{formatPrice(c.o)}</td><td>{formatPrice(c.h)}</td><td>{formatPrice(c.l)}</td><td>{formatPrice(c.c)}</td>
                   </tr>
                 ))}
