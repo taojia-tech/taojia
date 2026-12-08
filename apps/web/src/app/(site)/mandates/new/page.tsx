@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownRight, ArrowUpRight, FilePlus2, Info, Landmark, Lock, Send, Wand2 } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, FilePlus2, Info, Landmark, Lock, Send, ShieldCheck, Wand2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -64,6 +64,7 @@ function MandateForm() {
   const isAnt = ticker === "ANT";
   const houseQuotes = market.data?.tokens.find((t) => t.ticker === ticker)?.houseAgent === true;
   const premium = session?.tier === "premium";
+  const needsAttestation = Boolean(session && session.attestationRequired !== false && !session.attestedNonUs);
 
   const qtyRaw = useMemo(() => {
     if (!tokenState.multiplier || tokenState.multiplier === 0n) return null;
@@ -329,13 +330,6 @@ function MandateForm() {
             </p>
           </Notice>
         )}
-        {session && session.attestationRequired !== false && !session.attestedNonUs && (
-          <Notice tone="warn" title="Region attestation required">
-            <p>
-              Attest you are not a US Person before your first mandate. <Link href="/settings">Open settings</Link>.
-            </p>
-          </Notice>
-        )}
       </section>
 
       <aside className="tj-builder-ticket">
@@ -365,11 +359,25 @@ function MandateForm() {
               <Badge tone={chainOk ? "good" : "bad"}>{chainId}</Badge>
             </KeyValue>
           </dl>
-          <p className="tj-receipt-warn">{validationError ?? "Ready. Two agents will bid; you approve the result."}</p>
-          <button type="submit" className="tj-btn tj-btn--solid tj-btn--block tj-btn--lg" disabled={Boolean(validationError) || create.isPending}>
-            <Send size={17} aria-hidden />
-            {create.isPending ? "Submitting…" : "Submit mandate"}
-          </button>
+          {needsAttestation ? (
+            <>
+              <p className="tj-receipt-warn">
+                <b>One step left:</b> confirm in Settings that you are not a US Person. It opens in a new tab, so this form stays
+                filled; submit unlocks a few seconds after you confirm.
+              </p>
+              <Link href="/settings" target="_blank" className="tj-btn tj-btn--solid tj-btn--block tj-btn--lg">
+                <ShieldCheck size={17} aria-hidden /> Confirm in Settings
+              </Link>
+            </>
+          ) : (
+            <>
+              <p className="tj-receipt-warn">{validationError ?? "Ready. Two agents will bid; you approve the result."}</p>
+              <button type="submit" className="tj-btn tj-btn--solid tj-btn--block tj-btn--lg" disabled={Boolean(validationError) || create.isPending}>
+                <Send size={17} aria-hidden />
+                {create.isPending ? "Submitting…" : "Submit mandate"}
+              </button>
+            </>
+          )}
           {create.error && (
             <p className="tj-receipt-error">{create.error instanceof Error ? create.error.message : "Could not submit mandate."}</p>
           )}
