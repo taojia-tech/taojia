@@ -30,6 +30,8 @@ export function OverlayChrome() {
   const holdBarRef = useRef<HTMLDivElement | null>(null);
   const leftTextRef = useRef<HTMLDivElement | null>(null);
   const rightTextRef = useRef<HTMLDivElement | null>(null);
+  const productLeftRef = useRef<HTMLDivElement | null>(null);
+  const productRightRef = useRef<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
   const particleAudioRef = useRef<HTMLAudioElement | null>(null);
   const holdTimelineRef = useRef<gsap.core.Timeline | null>(null);
@@ -100,6 +102,39 @@ export function OverlayChrome() {
     if (third) third.style.opacity = "0";
     if (leftTextRef.current) leftTextRef.current.style.opacity = "0";
     if (rightTextRef.current) rightTextRef.current.style.opacity = "0";
+    if (productLeftRef.current) productLeftRef.current.style.opacity = "0";
+    if (productRightRef.current) productRightRef.current.style.opacity = "0";
+
+    const addBeat = (
+      el: HTMLElement | null | undefined,
+      inStart: number,
+      inEnd: number,
+      outStart: number,
+      outEnd: number,
+    ) => {
+      if (!el) return;
+      triggers.push(
+        ScrollTrigger.create({
+          trigger: document.body,
+          start: `top+=${inStart} top`,
+          end: `top+=${inEnd} top`,
+          scrub: true,
+          onUpdate: (self) => {
+            el.style.opacity = String(self.progress);
+          },
+        }),
+        ScrollTrigger.create({
+          trigger: document.body,
+          start: `top+=${outStart} top`,
+          end: `top+=${outEnd} top`,
+          scrub: true,
+          onUpdate: (self) => {
+            el.style.opacity = String(1 - self.progress);
+          },
+        }),
+      );
+    };
+
     if (first) {
       triggers.push(
         ScrollTrigger.create({
@@ -113,95 +148,14 @@ export function OverlayChrome() {
         }),
       );
     }
-    if (second) {
-      triggers.push(
-        ScrollTrigger.create({
-          trigger: document.body,
-          start: "top+=500 top",
-          end: "top+=1000 top",
-          scrub: true,
-          onUpdate: (self) => {
-            second.style.opacity = String(self.progress);
-          },
-        }),
-        ScrollTrigger.create({
-          trigger: document.body,
-          start: "top+=3700 top",
-          end: "top+=4100 top",
-          scrub: true,
-          onUpdate: (self) => {
-            second.style.opacity = String(1 - self.progress);
-          },
-        }),
-      );
-    }
-    if (third) {
-      triggers.push(
-        ScrollTrigger.create({
-          trigger: document.body,
-          start: "top+=8550 top",
-          end: "top+=8900 top",
-          scrub: true,
-          onUpdate: (self) => {
-            third.style.opacity = String(self.progress);
-          },
-        }),
-        // Fade the risk statement out before the footer's own legal text arrives.
-        ScrollTrigger.create({
-          trigger: document.body,
-          start: "top+=9050 top",
-          end: "top+=9450 top",
-          scrub: true,
-          onUpdate: (self) => {
-            third.style.opacity = String(1 - self.progress);
-          },
-        }),
-      );
-    }
-    if (leftTextRef.current) {
-      triggers.push(
-        ScrollTrigger.create({
-          trigger: document.body,
-          start: "top+=4500 top",
-          end: "top+=4900 top",
-          scrub: true,
-          onUpdate: (self) => {
-            leftTextRef.current!.style.opacity = String(self.progress);
-          },
-        }),
-        ScrollTrigger.create({
-          trigger: document.body,
-          start: "top+=4900 top",
-          end: "top+=5400 top",
-          scrub: true,
-          onUpdate: (self) => {
-            leftTextRef.current!.style.opacity = String(1 - self.progress);
-          },
-        }),
-      );
-    }
-    if (rightTextRef.current) {
-      triggers.push(
-        ScrollTrigger.create({
-          trigger: document.body,
-          start: "top+=5300 top",
-          end: "top+=5700 top",
-          scrub: true,
-          onUpdate: (self) => {
-            rightTextRef.current!.style.opacity = String(self.progress);
-          },
-        }),
-        ScrollTrigger.create({
-          trigger: document.body,
-          start: "top+=5700 top",
-          end: "top+=6100 top",
-          scrub: true,
-          onUpdate: (self) => {
-            rightTextRef.current!.style.opacity = String(1 - self.progress);
-          },
-        }),
-      );
-    }
+    addBeat(second, 500, 1000, 3250, 3650);
+    // Only reveal post-YOU SIGN editorial beats once YOU SIGN has left the viewport (~4300px), alternating one side at a time.
+    addBeat(productLeftRef.current, 4450, 4750, 5050, 5350);
+    addBeat(productRightRef.current, 5400, 5700, 5950, 6250);
+    // Compliance notice appears after Ring 11 / during the Gyroscope finale and fades out cleanly before HomeFooter rises at ~10800px.
+    addBeat(third, 9900, 10200, 10450, 10720);
+    addBeat(leftTextRef.current, 6350, 6700, 6700, 7150);
+    addBeat(rightTextRef.current, 7150, 7500, 7500, 7900);
     return () => triggers.forEach((trigger) => trigger.kill());
   }, []);
 
@@ -378,6 +332,28 @@ export function OverlayChrome() {
                 Taojia is not affiliated with Robinhood. Stock Tokens are debt securities issued by
                 Robinhood Assets (Jersey) Limited, not shares, and nothing here is financial or
                 legal advice
+              </p>
+            </div>
+          </div>
+          <div className="left-text" ref={productLeftRef}>
+            <div className="left-text-inner">
+              <span className="tj-beat-sc" lang="zh-CN">
+                资金托管 · 隐私底价
+              </span>
+              <p>
+                Lock USDG in non-custodial escrow while your private price limit stays off every
+                public orderbook
+              </p>
+            </div>
+          </div>
+          <div className="right-text" ref={productRightRef}>
+            <div className="right-text-inner">
+              <span className="tj-beat-sc" lang="zh-CN">
+                自动议价 · 原子交割
+              </span>
+              <p>
+                Autonomous AI agents haggle concession rounds off-book and settle via EIP-712 with
+                zero slippage
               </p>
             </div>
           </div>

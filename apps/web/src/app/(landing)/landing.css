@@ -1548,7 +1548,7 @@ body.index-page-body a {
   cursor: none;
 }
 .labs-root .home-page {
-  height: 10000px;
+  height: 11800px;
   -webkit-user-select: none;
 }
 .labs-root .home-page audio {
@@ -2164,11 +2164,16 @@ html.labs-html {
   gap: 8px;
 }
 
-.labs-root .scene-texts .wrapper .left-text-inner {
+.labs-root .scene-texts .wrapper .left-text-inner,
+.labs-root .scene-texts .wrapper .right-text-inner {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;
+}
+
+.labs-root .scene-texts .wrapper .right-text-inner {
+  align-items: flex-end;
 }
 
 .labs-root .tj-footer-glyph {

@@ -155,8 +155,12 @@ export class LabsScene {
   private corridorMeshes: THREE.Mesh[] = [];
   private corridorMaterials: TransmissionMaterial[] = [];
   private vortexGroup: THREE.Group | null = null;
+  private sporePoints: THREE.Points | null = null;
+  private sporeMat: THREE.PointsMaterial | null = null;
+  private sporeUpdate: ((p: number) => void) | null = null;
   private gyroGroup: THREE.Group | null = null;
   private gyroUpdate: ((p: number) => void) | null = null;
+  private extraDisposables: Array<{ dispose(): void }> = [];
   private footerLogo: THREE.Object3D | null = null;
   private footerLogoAnchor = new THREE.Vector3();
   private prevPointerWorld = new THREE.Vector3();
@@ -383,7 +387,13 @@ export class LabsScene {
     this.camera.position.copy(this.cameraPos);
     this.updateCamera();
     if (this.bgSphere) this.bgSphere.scale.set(0.3, 0.3, 0.3);
+    if (this.corridorGroup) this.corridorGroup.visible = true;
+    if (this.gyroGroup) this.gyroGroup.visible = true;
+    if (this.footerLogo) this.footerLogo.visible = true;
     this.renderer.compile(this.scene, this.camera);
+    if (this.corridorGroup) this.corridorGroup.visible = false;
+    if (this.gyroGroup) this.gyroGroup.visible = false;
+    if (this.footerLogo) this.footerLogo.visible = false;
     if (this.jellyInnerMesh) this.renderJellyPass();
     this.renderShardPass();
     this.renderer.render(this.scene, this.camera);
@@ -484,43 +494,63 @@ export class LabsScene {
       ScrollTrigger.create({
         trigger: "body",
         start: "top top",
-        end: "top+=10500 bottom",
+        end: "top+=12300 bottom",
         scrub: true,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           const p = self.progress;
           this.lastScrollProgress = p;
           // Unified progress choreography:
-          // 0.00..0.62 -> approach & crystal prism corridor (t: 0 -> 16.5)
-          // 0.62..0.88 -> descend all 11 Stock Token rings cleanly around the full-sized jellyfish (t: 16.5 -> 18.3)
-          // 0.88..1.00 -> exit rings, ascend to the 3D logo + stock spheres (t: 18.3 -> 25.0)
+          // 0.000..0.335 -> 360 orbit across SET PRICE / AI HAGGLES / SEAL LIMIT / YOU SIGN (t: 0 -> 10.0)
+          // 0.335..0.535 -> post-YOU SIGN product story while crystal vortex opens & spores bloom (t: 10.0 -> 12.5)
+          // 0.535..0.700 -> ascent & crystal prism corridor (t: 12.5 -> 16.5)
+          // 0.700..0.900 -> descend all 11 Stock Token rings around the full-sized jellyfish (t: 16.5 -> 18.3)
+          // 0.900..1.000 -> exit rings, gyroscope & ascend to 3D logo + stock spheres (t: 18.3 -> 25.0)
           let time: number;
-          if (p < 0.62) {
-            time = (p / 0.62) * 16.5;
-          } else if (p < 0.88) {
-            time = 16.5 + ((p - 0.62) / 0.26) * 1.8;
+          if (p < 0.335) {
+            time = (p / 0.335) * 10.0;
+          } else if (p < 0.535) {
+            time = 10.0 + ((p - 0.335) / 0.2) * 2.5;
+          } else if (p < 0.7) {
+            time = 12.5 + ((p - 0.535) / 0.165) * 4.0;
+          } else if (p < 0.9) {
+            time = 16.5 + ((p - 0.7) / 0.2) * 1.8;
           } else {
-            time = 18.3 + ((p - 0.88) / 0.12) * 6.7;
+            time = 18.3 + ((p - 0.9) / 0.1) * 6.7;
           }
 
           if (extraSpanWorld > 0) {
-            const worksAlpha = p <= 0.62 ? 0 : p >= 0.88 ? 1 : (p - 0.62) / 0.26;
+            const worksAlpha = p <= 0.7 ? 0 : p >= 0.9 ? 1 : (p - 0.7) / 0.2;
             worksGroup.position.y = baseWorksY - worksAlpha * extraSpanWorld;
           }
 
           if (this.vortexGroup) {
-            this.vortexGroup.visible = this.worksMode && p < 0.44;
-            this.vortexGroup.rotation.y = p * Math.PI * 1.4;
+            this.vortexGroup.visible = this.worksMode && p < 0.545;
+            const openT = p <= 0.335 ? 0 : Math.min(1, (p - 0.335) / 0.21);
+            const easeOpen = openT * openT;
+            this.vortexGroup.rotation.y = p * Math.PI * 1.4 + easeOpen * Math.PI * 1.05;
+            this.vortexGroup.scale.setScalar(1 + easeOpen * 0.78);
+            this.vortexGroup.position.y = openT * 2.3;
           }
+          if (this.corridorGroup) {
+            this.corridorGroup.visible = this.worksMode && p >= 0.48 && p <= 0.72;
+          }
+          if (this.cameraArrived) {
+            const showWorks = !this.worksMode || p <= 0.935;
+            if (this.works[0] && this.works[0].visible !== showWorks) {
+              for (const work of this.works) work.visible = showWorks;
+            }
+          }
+          this.sporeUpdate?.(p);
           this.gyroUpdate?.(p);
 
           if (this.footerReady) {
-            if (p >= 0.92 && !this.footerScrolled) this.footerEnterFn?.();
-            else if (p < 0.92 && this.footerScrolled) this.footerLeaveFn?.();
+            if (p >= 0.935 && !this.footerScrolled) this.footerEnterFn?.();
+            else if (p < 0.935 && this.footerScrolled) this.footerLeaveFn?.();
           }
 
           for (const action of this.clipActions) action.time = time;
-          this.mixer?.update(this.clock.getDelta());
+          this.mixer?.update(0);
           this.cb.onScrollProgress?.(p);
         },
       });
@@ -575,12 +605,31 @@ export class LabsScene {
             scrollTrigger: {
               trigger: "body",
               start: "top+=3000 top",
-              end: "top+=4000 top",
+              end: "top+=3900 top",
               scrub: true,
               onUpdate: (self) => this.setScrollColors(
                 "#fffc41",
-                this.colors.jelColor,
+                "#78f0ff",
                 "#fffc41",
+                "#4f8dff",
+                self.progress,
+              ),
+            },
+          },
+        )
+        .fromTo(
+          outerMaterial,
+          {},
+          {
+            scrollTrigger: {
+              trigger: "body",
+              start: "top+=4200 top",
+              end: "top+=5800 top",
+              scrub: true,
+              onUpdate: (self) => this.setScrollColors(
+                "#78f0ff",
+                this.colors.jelColor,
+                "#4f8dff",
                 this.colors.jelColor2,
                 self.progress,
               ),
@@ -669,12 +718,13 @@ export class LabsScene {
 
     this.buildCorridorScene(font);
     this.buildVortexScene();
+    this.buildSporeFieldScene();
     this.buildGyroscopeScene(font);
   }
 
   /**
-   * Pure 3D scroll-driven interlude (42%..60% scroll): frosted hexagonal crystal monoliths
-   * flanking giant Druk 3D words (`OFF-BOOK` / `ZERO LEAK`) along the camera's ascent before
+   * Pure 3D scroll-driven interlude (during upward ascent): frosted hexagonal crystal monoliths
+   * flanking giant Druk 3D words (`OFF-BOOK AI` / `ZERO LEAK`) along the camera's ascent before
    * entering the 11 Stock Token glass rings.
    */
   private buildCorridorScene(font: Font) {
@@ -683,10 +733,10 @@ export class LabsScene {
     this.corridorGroup = group;
     this.scene.add(group);
 
-    // 1. Giant Druk 3D words centered behind the ascending jellyfish between bottom-text-2 and rings.
+    // 1. Giant Druk 3D words centered behind the ascending jellyfish between bottom-text-4 and rings.
     const specs: Array<{ text: string; y: number; z: number; size: number; fromX: number; toX: number; s: number; e: number }> = [
-      { text: "OFF-BOOK AI", y: 5.4, z: -3.2, size: 2.0, fromX: -1.4, toX: 1.5, s: 3750, e: 4900 },
-      { text: "ZERO LEAK", y: 12.6, z: -3.6, size: 2.1, fromX: 1.4, toX: -1.4, s: 4650, e: 5900 },
+      { text: "OFF-BOOK AI", y: 5.4, z: -3.2, size: 2.0, fromX: -1.4, toX: 1.5, s: 5800, e: 6950 },
+      { text: "ZERO LEAK", y: 12.6, z: -3.6, size: 2.1, fromX: 1.4, toX: -1.4, s: 6700, e: 7850 },
     ];
     const wordMaterial = new THREE.MeshBasicMaterial({
       color: 0,
@@ -758,13 +808,13 @@ export class LabsScene {
           y: spec.rot[1] + spec.spin,
           z: spec.rot[2] * -0.5,
           ease: "none",
-          scrollTrigger: { trigger: "body", start: "top+=3700 top", end: "top+=6450 top", scrub: true },
+          scrollTrigger: { trigger: "body", start: "top+=5750 top", end: "top+=8150 top", scrub: true },
         });
         gsap.to(mesh.position, {
           x: spec.pos[0] * 1.14,
           y: spec.pos[1] - 0.6,
           ease: "none",
-          scrollTrigger: { trigger: "body", start: "top+=3700 top", end: "top+=6450 top", scrub: true },
+          scrollTrigger: { trigger: "body", start: "top+=5750 top", end: "top+=8150 top", scrub: true },
         });
       }
     });
@@ -872,7 +922,67 @@ export class LabsScene {
   }
 
   /**
-   * 87.5%..93.5% climax between the 11th ring (ANT) and the 3D chrome sphere finale:
+   * 31%..50% post-YOU SIGN ambient bioluminescent bokeh dust rising gently as the crystal
+   * vortex opens around the jellyfish before the upward ascent begins.
+   */
+  private buildSporeFieldScene() {
+    const sprite = document.createElement("canvas");
+    sprite.width = 64;
+    sprite.height = 64;
+    const ctx = sprite.getContext("2d");
+    if (ctx) {
+      const grad = ctx.createRadialGradient(32, 32, 1, 32, 32, 31);
+      grad.addColorStop(0, "rgba(255, 255, 255, 1)");
+      grad.addColorStop(0.28, "rgba(210, 240, 255, 0.72)");
+      grad.addColorStop(0.65, "rgba(180, 215, 255, 0.16)");
+      grad.addColorStop(1, "rgba(180, 215, 255, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 64, 64);
+    }
+    const tex = new THREE.CanvasTexture(sprite);
+    tex.colorSpace = THREE.SRGBColorSpace;
+
+    const count = 220;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const angle = (i * 2.39996) % (Math.PI * 2);
+      const radius = 2.1 + ((i * 37) % 100) / 100 * 5.8;
+      positions[i * 3] = Math.cos(angle) * radius;
+      positions[i * 3 + 1] = -3.4 + ((i * 53) % 100) / 100 * 8.2;
+      positions[i * 3 + 2] = Math.sin(angle) * radius;
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const mat = new THREE.PointsMaterial({
+      size: 0.24,
+      map: tex,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      color: 0xe6f6ff,
+    });
+    const points = new THREE.Points(geo, mat);
+    points.visible = false;
+    this.scene.add(points);
+    this.sporePoints = points;
+    this.sporeMat = mat;
+    this.extraDisposables.push(geo, mat, tex);
+
+    this.sporeUpdate = (p: number) => {
+      const visible = this.worksMode && p >= 0.335 && p <= 0.55;
+      points.visible = visible;
+      if (!visible) return;
+      const t = THREE.MathUtils.clamp((p - 0.335) / 0.215, 0, 1);
+      const fade = THREE.MathUtils.clamp(t / 0.22, 0, 1) * THREE.MathUtils.clamp((1 - t) / 0.22, 0, 1);
+      mat.opacity = fade * 0.65;
+      points.position.y = (t - 0.5) * 1.8;
+    };
+  }
+
+  /**
+   * 88.0%..97.6% climax between the 11th ring (ANT) and the 3D chrome sphere finale:
    * two cross-tilted crystal rings (BID & ASK) rotate into alignment and merge around MATCHED.
    */
   private buildGyroscopeScene(font: Font) {
@@ -886,8 +996,8 @@ export class LabsScene {
     const innerRingMat = this.createSceneGlassMaterial(0.18, 0.42, 8);
     outerRingMat.transparent = true;
     innerRingMat.transparent = true;
-    const outerRing = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.16, 18, 96), outerRingMat);
-    const innerRing = new THREE.Mesh(new THREE.TorusGeometry(3.55, 0.14, 18, 96), innerRingMat);
+    const outerRing = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.16, 14, 64), outerRingMat);
+    const innerRing = new THREE.Mesh(new THREE.TorusGeometry(3.55, 0.14, 14, 64), innerRingMat);
     group.add(outerRing, innerRing);
     this.corridorMeshes.push(outerRing, innerRing);
     this.corridorMaterials.push(outerRingMat, innerRingMat);
@@ -911,14 +1021,14 @@ export class LabsScene {
     group.add(bidWord, askWord, matchWord);
 
     this.gyroUpdate = (p: number) => {
-      const visible = this.worksMode && p >= 0.862 && p <= 0.972;
+      const visible = this.worksMode && p >= 0.885 && p <= 0.978;
       group.visible = visible;
       if (!visible) return;
 
-      // 0..1 convergence across 0.872..0.912, then soft glass fade + expansion off-frame across 0.916..0.968.
-      const conv = THREE.MathUtils.clamp((p - 0.872) / 0.04, 0, 1);
+      // 0..1 convergence across 0.892..0.928, then soft glass fade + expansion off-frame across 0.932..0.976.
+      const conv = THREE.MathUtils.clamp((p - 0.892) / 0.036, 0, 1);
       const easeConv = conv * conv * (3 - 2 * conv);
-      const exitT = THREE.MathUtils.clamp((p - 0.916) / 0.052, 0, 1);
+      const exitT = THREE.MathUtils.clamp((p - 0.932) / 0.044, 0, 1);
       const easeExit = exitT * exitT * (3 - 2 * exitT);
 
       const tilt = (1 - easeConv) * 0.72;
@@ -931,7 +1041,7 @@ export class LabsScene {
       bidWord.position.set(-4.8 + easeConv * 2.4, 1.2 - easeConv * 1.2, 0.2);
       askWord.position.set(4.8 - easeConv * 2.4, -1.2 + easeConv * 1.2, 0.2);
 
-      const enterFade = THREE.MathUtils.clamp((p - 0.862) / 0.018, 0, 1);
+      const enterFade = THREE.MathUtils.clamp((p - 0.885) / 0.015, 0, 1);
       const ringAlpha = enterFade * (1 - easeExit);
       outerRingMat.opacity = ringAlpha;
       innerRingMat.opacity = ringAlpha;
@@ -1436,7 +1546,13 @@ export class LabsScene {
 
     this.footerEnterFn = enterFooter;
     this.footerLeaveFn = leaveFooter;
-    if (this.lastScrollProgress >= 0.92 && !this.footerScrolled) enterFooter();
+    if (this.lastScrollProgress >= 0.935 && !this.footerScrolled) {
+      enterFooter();
+    } else {
+      for (const { mesh } of this.footerBalls) mesh.visible = true;
+      this.renderer.compile(this.scene, this.camera);
+      for (const { mesh } of this.footerBalls) mesh.visible = false;
+    }
   }
 
   private setMass(body: CANNON.Body, mass: number) {
@@ -1463,6 +1579,9 @@ export class LabsScene {
     if (this.footerReady && this.footerScrolled) this.updateFooterPhysics();
 
     this.mixer?.update(delta);
+    if (this.sporePoints?.visible) {
+      this.sporePoints.rotation.y += (delta > 0 ? Math.min(delta, 0.05) : 1 / 60) * 0.14;
+    }
 
     if (this.jellyMaterial) this.jellyMaterial.time = elapsed;
     if (this.jellyInnerMesh) this.renderJellyPass();
@@ -1613,35 +1732,52 @@ export class LabsScene {
 
   // ------------------------------------------------------- transmission
 
+  /** Temporarily hides the 40 footer chrome spheres during off-screen refraction passes. */
+  private withoutFooterBalls(fn: () => void) {
+    const hideBalls = this.footerScrolled && this.footerBalls.length > 0;
+    if (hideBalls) {
+      for (const { mesh } of this.footerBalls) mesh.visible = false;
+    }
+    try {
+      fn();
+    } finally {
+      if (hideBalls) {
+        for (const { mesh } of this.footerBalls) mesh.visible = true;
+      }
+    }
+  }
+
   private renderJellyPass() {
     const mesh = this.jellyInnerMesh;
     const material = this.jellyMaterial;
     if (!mesh || !material) return;
-    const previousTone = this.renderer.toneMapping;
-    const previousSide = material.side;
-    this.renderer.toneMapping = THREE.NoToneMapping;
+    this.withoutFooterBalls(() => {
+      const previousTone = this.renderer.toneMapping;
+      const previousSide = material.side;
+      this.renderer.toneMapping = THREE.NoToneMapping;
 
-    mesh.material = this.discard;
+      mesh.material = this.discard;
 
-    // backside buffer
-    this.renderer.setRenderTarget(this.rtJellyBack);
-    this.renderer.render(this.scene, this.camera);
+      // backside buffer
+      this.renderer.setRenderTarget(this.rtJellyBack);
+      this.renderer.render(this.scene, this.camera);
 
-    mesh.material = material;
-    material.buffer = this.rtJellyBack.texture;
-    material.thickness = 1.5;
-    material.side = THREE.BackSide;
+      mesh.material = material;
+      material.buffer = this.rtJellyBack.texture;
+      material.thickness = 1.5;
+      material.side = THREE.BackSide;
 
-    this.renderer.setRenderTarget(this.rtJelly);
-    this.renderer.render(this.scene, this.camera);
+      this.renderer.setRenderTarget(this.rtJelly);
+      this.renderer.render(this.scene, this.camera);
 
-    mesh.material = material;
-    material.thickness = 5;
-    material.side = previousSide;
-    material.buffer = this.rtJelly.texture;
+      mesh.material = material;
+      material.thickness = 5;
+      material.side = previousSide;
+      material.buffer = this.rtJelly.texture;
 
-    this.renderer.setRenderTarget(null);
-    this.renderer.toneMapping = previousTone;
+      this.renderer.setRenderTarget(null);
+      this.renderer.toneMapping = previousTone;
+    });
   }
 
   private renderShardPass() {
@@ -1670,33 +1806,41 @@ export class LabsScene {
 
   private renderWorksPass() {
     if (this.works.length === 0 && this.corridorMeshes.length === 0) return;
-    const previousTone = this.renderer.toneMapping;
-    this.renderer.toneMapping = THREE.NoToneMapping;
+    const anyGlassVisible =
+      Boolean(this.vortexGroup?.visible) ||
+      Boolean(this.corridorGroup?.visible) ||
+      Boolean(this.works[0]?.visible) ||
+      Boolean(this.gyroGroup?.visible);
+    if (!anyGlassVisible) return;
+    this.withoutFooterBalls(() => {
+      const previousTone = this.renderer.toneMapping;
+      this.renderer.toneMapping = THREE.NoToneMapping;
 
-    for (const mesh of this.worksMeshes) mesh.material = this.discard;
-    for (const mesh of this.corridorMeshes) mesh.material = this.discard;
-    this.renderer.setRenderTarget(this.rtWorks);
-    this.renderer.render(this.scene, this.camera);
+      for (const mesh of this.worksMeshes) mesh.material = this.discard;
+      for (const mesh of this.corridorMeshes) mesh.material = this.discard;
+      this.renderer.setRenderTarget(this.rtWorks);
+      this.renderer.render(this.scene, this.camera);
 
-    const elapsed = this.clock.elapsedTime;
-    for (let i = 0; i < this.worksMeshes.length; i++) {
-      const mesh = this.worksMeshes[i];
-      const material = this.worksMaterials[i];
-      material.time = elapsed;
-      material.thickness = 0.08;
-      material.buffer = this.rtWorks.texture;
-      mesh.material = material;
-    }
-    for (let i = 0; i < this.corridorMeshes.length; i++) {
-      const mesh = this.corridorMeshes[i];
-      const material = this.corridorMaterials[i];
-      material.time = elapsed;
-      material.buffer = this.rtWorks.texture;
-      mesh.material = material;
-    }
+      const elapsed = this.clock.elapsedTime;
+      for (let i = 0; i < this.worksMeshes.length; i++) {
+        const mesh = this.worksMeshes[i];
+        const material = this.worksMaterials[i];
+        material.time = elapsed;
+        material.thickness = 0.08;
+        material.buffer = this.rtWorks.texture;
+        mesh.material = material;
+      }
+      for (let i = 0; i < this.corridorMeshes.length; i++) {
+        const mesh = this.corridorMeshes[i];
+        const material = this.corridorMaterials[i];
+        material.time = elapsed;
+        material.buffer = this.rtWorks.texture;
+        mesh.material = material;
+      }
 
-    this.renderer.setRenderTarget(null);
-    this.renderer.toneMapping = previousTone;
+      this.renderer.setRenderTarget(null);
+      this.renderer.toneMapping = previousTone;
+    });
   }
 
   // -------------------------------------------------------------- input
@@ -1824,6 +1968,10 @@ export class LabsScene {
     this.footerStockSet = null;
     this.crystalTokenSet?.dispose();
     this.crystalTokenSet = null;
+    for (const item of this.extraDisposables) item.dispose();
+    this.extraDisposables = [];
+    this.sporePoints = null;
+    this.sporeMat = null;
     this.dracoLoader?.dispose();
     this.renderer?.dispose();
     if (this.renderer?.domElement.parentElement === this.host) {
