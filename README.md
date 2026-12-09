@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="apps/web/public/og-banner.png" alt="Taojia — AI Agent OTC for Stock Tokens" width="100%" />
+
 # TAOJIA 讨价
 
 **Set a target and a private limit. Two agents bargain. You approve the result.**
