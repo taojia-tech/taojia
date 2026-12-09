@@ -35,8 +35,12 @@ const ASSET = {
   half: "/landing/models/half4.glb",
   seg: "/landing/models/segRoman.glb",
   footerSphere: "/landing/models/Sphere_footer_baked.glb",
+  dragonHero: "/landing/models/dragon_hero.glb",
   draco: "/landing/draco/",
 };
+
+/** Toggle hero centerpiece between `"dragon"` and `"jellyfish"` for instant one-line rollback. */
+const HERO_MODEL: "dragon" | "jellyfish" = "dragon";
 
 const TEXT = "TAOJIA";
 
@@ -58,6 +62,7 @@ const WEIGHT: Record<string, number> = {
   [ASSET.sphereMap]: 600_000,
   [ASSET.pattern]: 300_000,
   [ASSET.white]: 100_000,
+  ...(HERO_MODEL === "dragon" ? { [ASSET.dragonHero]: 1_940_000 } : {}),
 };
 
 export interface LabsSceneCallbacks {
@@ -131,13 +136,20 @@ export class LabsScene {
   private colors: ColorState = { jelColor: "#e392fe", jelColor2: "#d357fe" };
 
   private bgSphere: THREE.Mesh | null = null;
+  private backdropGlyph: THREE.Mesh | null = null;
+  private backdropGlyphMat: THREE.MeshBasicMaterial | null = null;
   private textMesh: THREE.Mesh | null = null;
 
   private gltfScene: THREE.Group | null = null;
   private jellyInnerMesh: THREE.Mesh | null = null;
+  private jellyOuterMesh: THREE.Mesh | null = null;
   private jellyMaterial: TransmissionMaterial | null = null;
   private jellyOuterMaterial: THREE.MeshPhysicalMaterial | null = null;
   private jellyScale: gsap.core.Timeline | null = null;
+  private dragonRig: THREE.Group | null = null;
+  private dragonMixer: THREE.AnimationMixer | null = null;
+  private dragonAction: THREE.AnimationAction | null = null;
+  private dragonFlightUpdate: ((p: number) => void) | null = null;
 
   private works: THREE.Object3D[] = [];
   private worksMeshes: THREE.Mesh[] = [];
@@ -236,6 +248,8 @@ export class LabsScene {
     this.camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
     this.camera.setFocalLength(50);
     this.camera.position.copy(this.cameraPos);
+    this.scene.add(this.camera);
+    this.createBackdropGlyph();
 
     this.swayXTo = gsap.quickTo(this, "swayX", { duration: 0.4, ease: "power1.out" }) as unknown as (v: number) => void;
     this.swayYTo = gsap.quickTo(this, "swayY", { duration: 0.4, ease: "power1.out" }) as unknown as (v: number) => void;
@@ -271,8 +285,20 @@ export class LabsScene {
   private buildMaterials() {
     this.jellyMaterial = new MeshTransmissionMaterial({ samples: 4 }) as unknown as TransmissionMaterial;
     this.jellyMaterial.anisotropy = 0.5;
-    this.jellyMaterial.reflectivity = 0.04;
-    this.jellyMaterial.color = new THREE.Color(this.colors.jelColor).convertLinearToSRGB();
+    if (HERO_MODEL === "dragon") {
+      // Rich translucent liquid-glass core: vivid linear jelColor + high-clarity IOR 1.72 refraction,
+      // keeping DoubleSide so the dragon's single-sheet wing membranes render whole from both sides.
+      this.jellyMaterial.anisotropicBlur = 0.09;
+      this.jellyMaterial.chromaticAberration = 0.06;
+      this.jellyMaterial.reflectivity = 0.08;
+      this.jellyMaterial.ior = 1.72;
+      this.jellyMaterial.roughness = 0;
+      this.jellyMaterial.side = THREE.DoubleSide;
+      this.jellyMaterial.color = new THREE.Color(this.colors.jelColor);
+    } else {
+      this.jellyMaterial.reflectivity = 0.04;
+      this.jellyMaterial.color = new THREE.Color(this.colors.jelColor).convertLinearToSRGB();
+    }
     this.jellyMaterial.buffer = this.rtJelly.texture;
 
     this.shardMaterial = new MeshTransmissionMaterial({
@@ -357,7 +383,7 @@ export class LabsScene {
           return asset;
         });
 
-    const [hdr, font, main, half, seg, sphereMap, pattern, white, crystalTokens] = await Promise.all([
+    const [hdr, font, main, half, seg, sphereMap, pattern, white, dragonHero, crystalTokens] = await Promise.all([
       fetchAsset(ASSET.hdr, new RGBELoader()),
       fetchAsset(ASSET.font, new FontLoader()),
       fetchAsset(ASSET.scene, gltfLoader),
@@ -366,6 +392,7 @@ export class LabsScene {
       fetchAsset(ASSET.sphereMap, textureLoader),
       fetchAsset(ASSET.pattern, textureLoader),
       fetchAsset(ASSET.white, textureLoader),
+      HERO_MODEL === "dragon" ? fetchAsset(ASSET.dragonHero, gltfLoader) : Promise.resolve<GLTF | null>(null),
       buildCrystalTokenSet(STOCK_TOKENS.map((token) => token.ticker)),
     ]);
     if (this.destroyed) {
@@ -376,7 +403,7 @@ export class LabsScene {
     hdr.mapping = THREE.EquirectangularReflectionMapping;
     this.scene.environment = hdr;
     this.createText(font);
-    await this.loadMainScene(gltfLoader, main, font);
+    await this.loadMainScene(gltfLoader, main, font, dragonHero);
     if (this.destroyed) return;
     await this.loadShardSetup(half, seg);
     if (this.destroyed) return;
@@ -440,7 +467,7 @@ export class LabsScene {
     this.contexts.push(ctx);
   }
 
-  private async loadMainScene(loader: GLTFLoader, gltf: GLTF, font: Font) {
+  private async loadMainScene(loader: GLTFLoader, gltf: GLTF, font: Font, dragonHero: GLTF | null) {
     const root = gltf.scene;
     this.gltfScene = root;
 
@@ -452,22 +479,30 @@ export class LabsScene {
     this.targetPos.copy(cameraTarget.position);
     this.cameraPos.set(0, 0, 200);
 
-    const jelly = root.children[4].children[0];
-    jelly.scale.set(3.4, 3.4, 3.4);
-    this.jellyScale = gsap.timeline({ paused: true });
-    this.jellyScale.fromTo(
-      jelly.scale,
-      { x: 3.4, y: 3.4, z: 3.4 },
-      { x: 6.185419082641602, y: 6.185419082641602, z: 6.185419082641602, ease: "none" },
-    );
+    const jellyAnchor = root.children[4];
+    const jelly = jellyAnchor.children[0];
 
-    const inner = jelly.children[0] as THREE.Mesh;
-    inner.material = this.jellyMaterial!;
-    this.jellyInnerMesh = inner;
-    const outer = jelly.children[1] as THREE.Mesh;
-    const outerMaterial = outer.material as THREE.MeshPhysicalMaterial;
-    outerMaterial.color = new THREE.Color(this.colors.jelColor2).convertLinearToSRGB();
-    this.jellyOuterMaterial = outerMaterial;
+    if (HERO_MODEL === "dragon" && dragonHero) {
+      // Hide stock jellyfish (kept intact in Scene14.glb for instant HERO_MODEL rollback)
+      // and mount the animated flying dragon inside Jellyfish_Empty.
+      jelly.visible = false;
+      this.setupDragonHero(jellyAnchor, dragonHero);
+    } else {
+      jelly.scale.set(3.4, 3.4, 3.4);
+      this.jellyScale = gsap.timeline({ paused: true });
+      this.jellyScale.fromTo(
+        jelly.scale,
+        { x: 3.4, y: 3.4, z: 3.4 },
+        { x: 6.185419082641602, y: 6.185419082641602, z: 6.185419082641602, ease: "none" },
+      );
+      const inner = jelly.children[0] as THREE.Mesh;
+      inner.material = this.jellyMaterial!;
+      this.jellyInnerMesh = inner;
+      const outer = jelly.children[1] as THREE.Mesh;
+      const outerMaterial = outer.material as THREE.MeshPhysicalMaterial;
+      outerMaterial.color = new THREE.Color(this.colors.jelColor2).convertLinearToSRGB();
+      this.jellyOuterMaterial = outerMaterial;
+    }
 
     this.scene.add(root);
 
@@ -480,9 +515,13 @@ export class LabsScene {
         action.reset().play();
         action.paused = true;
       }
-      this.jellyAction = this.mixer.clipAction(gltf.animations[2]);
-      this.jellyAction.reset().play();
-      this.jellyAction.paused = false;
+      if (HERO_MODEL === "jellyfish") {
+        this.jellyAction = this.mixer.clipAction(gltf.animations[2]);
+        this.jellyAction.reset().play();
+        this.jellyAction.paused = false;
+      } else {
+        this.jellyAction = null;
+      }
     }
 
     const worksGroup = root.children[1];
@@ -541,9 +580,18 @@ export class LabsScene {
               for (const work of this.works) work.visible = showWorks;
             }
           }
+          this.dragonFlightUpdate?.(p);
           this.sporeUpdate?.(p);
           this.gyroUpdate?.(p);
 
+          if (this.backdropGlyph && this.backdropGlyphMat) {
+            const visible = this.worksMode && p < 0.935;
+            this.backdropGlyph.visible = visible;
+            if (visible) {
+              const fadeOut = p <= 0.88 ? 1 : THREE.MathUtils.clamp((0.935 - p) / 0.055, 0, 1);
+              this.backdropGlyphMat.opacity = 0.055 * fadeOut;
+            }
+          }
           if (this.footerReady) {
             if (p >= 0.935 && !this.footerScrolled) this.footerEnterFn?.();
             else if (p < 0.935 && this.footerScrolled) this.footerLeaveFn?.();
@@ -558,12 +606,14 @@ export class LabsScene {
     this.contexts.push(scrollCtx);
 
     // colour choreography across the first four screens
+    const colorProxy = { t: 0 };
     const colorCtx = gsap.context(() => {
       const tl = gsap.timeline();
       tl.fromTo(
-        outerMaterial,
-        {},
+        colorProxy,
+        { t: 0 },
         {
+          t: 1,
           scrollTrigger: {
             trigger: "body",
             start: "top top",
@@ -580,9 +630,10 @@ export class LabsScene {
         },
       )
         .fromTo(
-          outerMaterial,
-          {},
+          colorProxy,
+          { t: 0 },
           {
+            t: 1,
             scrollTrigger: {
               trigger: "body",
               start: "top+=2000 top",
@@ -599,9 +650,10 @@ export class LabsScene {
           },
         )
         .fromTo(
-          outerMaterial,
-          {},
+          colorProxy,
+          { t: 0 },
           {
+            t: 1,
             scrollTrigger: {
               trigger: "body",
               start: "top+=3000 top",
@@ -618,9 +670,10 @@ export class LabsScene {
           },
         )
         .fromTo(
-          outerMaterial,
-          {},
+          colorProxy,
+          { t: 0 },
           {
+            t: 1,
             scrollTrigger: {
               trigger: "body",
               start: "top+=4200 top",
@@ -1120,12 +1173,202 @@ export class LabsScene {
     mesh.geometry = geometry;
   }
 
+  private setupDragonHero(jellyAnchor: THREE.Object3D, dragonHero: GLTF) {
+    const dragonRig = new THREE.Group();
+    dragonRig.rotation.order = "YXZ";
+    dragonRig.position.set(0, 0.12, 0);
+    dragonRig.scale.setScalar(0.78);
+    const dragonRoot = dragonHero.scene;
+    jellyAnchor.add(dragonRig);
+    this.dragonRig = dragonRig;
+
+    // Outer jelly coat: rich saturated jelColor2 + dark plum creases/spots (`outerMap`) +
+    // cool violet-blue ridge emissive glow (never white washout), plus full neck/belly normal relief.
+    const outerMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(this.colors.jelColor2),
+      emissive: new THREE.Color("#2b6cff"),
+      emissiveIntensity: 0.18,
+      roughness: 0.32,
+      metalness: 0.04,
+      transparent: true,
+      opacity: 1,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+    });
+    this.jellyOuterMaterial = outerMat as unknown as THREE.MeshPhysicalMaterial;
+    this.extraDisposables.push(outerMat);
+
+    let dragonSkinned: THREE.SkinnedMesh | null = null;
+    dragonRoot.traverse((child) => {
+      if (child instanceof THREE.SkinnedMesh) {
+        child.frustumCulled = false;
+        dragonSkinned = child;
+        const origMat = Array.isArray(child.material) ? child.material[0] : child.material;
+        if (origMat instanceof THREE.MeshStandardMaterial) {
+          const maps = buildJellyDragonMaps(origMat.map, origMat.aoMap);
+          if (maps) {
+            outerMat.map = maps.outerMap;
+            outerMat.emissiveMap = maps.emissiveMap;
+            this.extraDisposables.push(maps.outerMap, maps.emissiveMap);
+          }
+          if (origMat.normalMap) {
+            if (this.jellyMaterial) {
+              this.jellyMaterial.normalMap = origMat.normalMap;
+              this.jellyMaterial.normalScale.set(0.18, 0.18);
+            }
+            outerMat.normalMap = origMat.normalMap;
+            outerMat.normalScale.set(0.58, 0.58);
+            this.extraDisposables.push(origMat.normalMap);
+          }
+          if (origMat.aoMap) {
+            outerMat.aoMap = origMat.aoMap;
+            outerMat.aoMapIntensity = 0.65;
+            this.extraDisposables.push(origMat.aoMap);
+          }
+          if (this.jellyMaterial) this.jellyMaterial.needsUpdate = true;
+          outerMat.needsUpdate = true;
+          origMat.map?.dispose();
+          origMat.roughnessMap?.dispose();
+          origMat.metalnessMap?.dispose();
+          origMat.dispose();
+        }
+        child.material = this.jellyMaterial!;
+        this.jellyInnerMesh = child;
+        this.extraDisposables.push(child.geometry);
+      }
+    });
+
+    if (dragonSkinned) {
+      const inner = dragonSkinned as THREE.SkinnedMesh;
+      const outer = new THREE.SkinnedMesh(inner.geometry, outerMat);
+      outer.name = "Dragon_skin_out";
+      outer.frustumCulled = false;
+      outer.renderOrder = 1;
+      outer.bind(inner.skeleton, inner.bindMatrix);
+      inner.parent?.add(outer);
+      this.jellyOuterMesh = outer;
+    }
+
+    if (dragonHero.animations.length > 0) {
+      this.dragonMixer = new THREE.AnimationMixer(dragonRoot);
+      const action = this.dragonMixer.clipAction(dragonHero.animations[0]);
+      action.timeScale = 0.88;
+      action.play();
+      this.dragonAction = action;
+      this.dragonMixer.update(0.25);
+    }
+
+    // Center dragonRoot on the animated pelvis/spine mass in unparented space before attaching
+    // to dragonRig so jellyAnchor's 1.3x scale never skews the vertical hero framing.
+    dragonRoot.updateMatrixWorld(true);
+    const pelvisBone =
+      dragonRoot.getObjectByName("pelvis5_5") ??
+      dragonRoot.getObjectByName("spine_0510_10") ??
+      dragonRoot.getObjectByName("pelvis.5_5");
+    if (pelvisBone) {
+      const p = new THREE.Vector3();
+      pelvisBone.getWorldPosition(p);
+      dragonRoot.position.set(-p.x, -p.y - 0.06, -p.z + 0.48);
+    } else {
+      dragonRoot.position.set(0, -3.12, 0.48);
+    }
+    dragonRig.add(dragonRoot);
+
+    const dragonScaleState = { hold: 0 };
+    let dragonBaseScale = 1.68;
+    const applyDragonScale = () => {
+      const s = THREE.MathUtils.lerp(0.78, dragonBaseScale, dragonScaleState.hold);
+      dragonRig.scale.setScalar(s);
+    };
+    this.jellyScale = gsap.timeline({ paused: true });
+    this.jellyScale.to(dragonScaleState, {
+      hold: 1,
+      ease: "none",
+      onUpdate: applyDragonScale,
+    });
+    applyDragonScale();
+
+    const smooth = (x: number) => {
+      const c = THREE.MathUtils.clamp(x, 0, 1);
+      return c * c * (3 - 2 * c);
+    };
+    this.dragonFlightUpdate = (p: number) => {
+      dragonRig.visible = p < 0.965;
+      if (!dragonRig.visible) return;
+      let yOff = 0.12;
+      let pitch = -0.26;
+      let yaw = 0.46;
+      let roll = -0.14;
+      let wingSpeed = 0.88;
+      dragonBaseScale = 1.68;
+
+      if (p < 0.335) {
+        // Monumental centered hero hover with a slight 3/4 diagonal banking tilt across SET PRICE -> YOU SIGN.
+        const t = p / 0.335;
+        yOff = 0.12;
+        pitch = -0.26 - 0.06 * smooth(t);
+        yaw = 0.46 * Math.cos(t * Math.PI * 2);
+        roll = -0.14 * Math.cos(t * Math.PI * 2) + Math.sin(t * Math.PI * 2) * 0.08;
+        wingSpeed = 0.88;
+      } else if (p < 0.535) {
+        // Post-YOU SIGN: pitch nose upward for takeoff as the crystal vortex opens.
+        const t = (p - 0.335) / 0.2;
+        const s = smooth(t);
+        yOff = THREE.MathUtils.lerp(0.12, 0.55, s);
+        pitch = THREE.MathUtils.lerp(-0.32, -0.82, s);
+        yaw = THREE.MathUtils.lerp(0.46, 0, s);
+        roll = THREE.MathUtils.lerp(-0.14, 0, s);
+        wingSpeed = THREE.MathUtils.lerp(0.88, 1.08, s);
+        dragonBaseScale = THREE.MathUtils.lerp(1.68, 1.5, s);
+      } else if (p < 0.7) {
+        // Ascent corridor -> smooth C1 glide into Ring 1 center (zero roll/yaw snap at p=0.7).
+        const t = (p - 0.535) / 0.165;
+        const s = smooth(t);
+        yOff = THREE.MathUtils.lerp(0.55, 0.9, s);
+        pitch = THREE.MathUtils.lerp(-0.82, -1.14, s);
+        yaw = Math.sin(t * Math.PI) * 0.26;
+        roll = -Math.sin(t * Math.PI) * 0.11;
+        wingSpeed = THREE.MathUtils.lerp(1.08, 1.24, s);
+        dragonBaseScale = THREE.MathUtils.lerp(1.5, 1.24, s);
+      } else if (p < 0.9) {
+        // Rising nose-up smoothly through all 11 Stock Token Rings with continuous bank & weave.
+        const t = (p - 0.7) / 0.2;
+        const s = smooth(t);
+        yOff = THREE.MathUtils.lerp(0.9, 0.35, s);
+        pitch = -1.14 - Math.sin(t * Math.PI) * 0.08;
+        yaw = -Math.sin(t * Math.PI * 2) * 0.32;
+        roll = Math.sin(t * Math.PI * 2) * 0.12;
+        wingSpeed = 1.26;
+        dragonBaseScale = 1.24;
+      } else {
+        // Clear MATCHED and soar smoothly out the top above the footer spheres.
+        const t = (p - 0.9) / 0.1;
+        const s = smooth(t);
+        yOff = THREE.MathUtils.lerp(0.35, 2.0, s);
+        pitch = THREE.MathUtils.lerp(-1.14, -0.84, s);
+        yaw = THREE.MathUtils.lerp(0, 0.2, s);
+        roll = THREE.MathUtils.lerp(0, 0.08, s);
+        wingSpeed = THREE.MathUtils.lerp(1.26, 0.95, s);
+        dragonBaseScale = THREE.MathUtils.lerp(1.24, 1.35, s);
+      }
+
+      dragonRig.position.set(0, yOff, 0);
+      dragonRig.rotation.set(pitch, yaw, roll);
+      applyDragonScale();
+      if (this.dragonAction) this.dragonAction.timeScale = wingSpeed;
+    };
+    this.dragonFlightUpdate(0);
+  }
+
   private setScrollColors(fromA: string, toA: string, fromB: string, toB: string, progress: number) {
     if (!this.jellyMaterial || !this.jellyOuterMaterial) return;
-    const a = new THREE.Color(fromA).convertLinearToSRGB().lerp(new THREE.Color(toA).convertLinearToSRGB(), progress);
-    const b = new THREE.Color(fromB).convertLinearToSRGB().lerp(new THREE.Color(toB).convertLinearToSRGB(), progress);
-    this.jellyMaterial.color = a;
-    this.jellyOuterMaterial.color = b;
+    const aLin = new THREE.Color(fromA).lerp(new THREE.Color(toA), progress);
+    const bLin = new THREE.Color(fromB).lerp(new THREE.Color(toB), progress);
+    this.jellyMaterial.color = HERO_MODEL === "dragon" ? aLin : aLin.convertLinearToSRGB();
+    this.jellyOuterMaterial.color = HERO_MODEL === "dragon" ? bLin : bLin.convertLinearToSRGB();
   }
 
   private async loadShardSetup(half: GLTF, seg: GLTF) {
@@ -1363,6 +1606,10 @@ export class LabsScene {
     this.finished = true;
     this.worksMode = true;
     this.crystalTokenSet?.setCharge(1);
+    if (this.backdropGlyph && this.backdropGlyphMat) {
+      this.backdropGlyph.visible = true;
+      gsap.to(this.backdropGlyphMat, { opacity: 0.055, duration: 0.5, delay: 0.3 });
+    }
     if (this.corridorGroup) this.corridorGroup.visible = true;
     if (this.vortexGroup) this.vortexGroup.visible = true;
     // The "Click and hold" cursor prompt is stale once the shards scatter.
@@ -1579,12 +1826,16 @@ export class LabsScene {
     if (this.footerReady && this.footerScrolled) this.updateFooterPhysics();
 
     this.mixer?.update(delta);
+    const step = delta > 0 ? Math.min(delta, 0.05) : 1 / 60;
+    if (this.dragonRig?.visible && this.dragonMixer) {
+      this.dragonMixer.update(step);
+    }
     if (this.sporePoints?.visible) {
-      this.sporePoints.rotation.y += (delta > 0 ? Math.min(delta, 0.05) : 1 / 60) * 0.14;
+      this.sporePoints.rotation.y += step * 0.14;
     }
 
     if (this.jellyMaterial) this.jellyMaterial.time = elapsed;
-    if (this.jellyInnerMesh) this.renderJellyPass();
+    if (this.jellyInnerMesh && (!this.dragonRig || this.dragonRig.visible)) this.renderJellyPass();
     if (this.worksMode) this.renderWorksPass();
     else this.renderShardPass();
 
@@ -1756,6 +2007,9 @@ export class LabsScene {
       const previousSide = material.side;
       this.renderer.toneMapping = THREE.NoToneMapping;
 
+      // Mirror original Scene14 JF_skin_out behavior: keep the alpha-patterned outer skin
+      // active during refraction passes so its dark plum markings & cyan veins refract 3D inside
+      // the liquid crystal core, while clear membrane areas pass bright sky straight through.
       mesh.material = this.discard;
 
       // backside buffer
@@ -1764,14 +2018,15 @@ export class LabsScene {
 
       mesh.material = material;
       material.buffer = this.rtJellyBack.texture;
-      material.thickness = 1.5;
+      // Scale thickness by ~50x for dragon's 0.073 node scale so world refraction depth matches the jellyfish.
+      material.thickness = this.dragonRig ? 75 : 1.5;
       material.side = THREE.BackSide;
 
       this.renderer.setRenderTarget(this.rtJelly);
       this.renderer.render(this.scene, this.camera);
 
       mesh.material = material;
-      material.thickness = 5;
+      material.thickness = this.dragonRig ? 250 : 5;
       material.side = previousSide;
       material.buffer = this.rtJelly.texture;
 
@@ -1863,10 +2118,63 @@ export class LabsScene {
     if (card) window.location.assign(`/mandates/new?ticker=${encodeURIComponent(card.ticker)}`);
   };
 
+  private createBackdropGlyph() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1024;
+    canvas.height = 512;
+    const draw = () => {
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#090b10";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = '900 390px "Songti SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif';
+      ctx.fillText("讨价", canvas.width * 0.5, canvas.height * 0.52);
+    };
+    draw();
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    const geo = new THREE.PlaneGeometry(22, 11);
+    const mat = new THREE.MeshBasicMaterial({
+      map: tex,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      depthTest: true,
+      toneMapped: false,
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    // Placed in camera space at z = -38: well behind dragon (~-20), TAOJIA (-25), and rings (~-21),
+    // yet well in front of the r=80 sky dome so the dragon always occludes and refracts it naturally.
+    mesh.position.set(0, 0, -38);
+    mesh.visible = false;
+    this.camera.add(mesh);
+    this.backdropGlyph = mesh;
+    this.backdropGlyphMat = mat;
+    this.updateBackdropGlyphScale();
+    this.extraDisposables.push(geo, mat, tex);
+    void document.fonts.ready.then(() => {
+      if (this.destroyed) return;
+      draw();
+      tex.needsUpdate = true;
+    });
+  }
+
+  private updateBackdropGlyphScale() {
+    if (!this.backdropGlyph) return;
+    const aspect = Math.max(0.5, window.innerWidth / Math.max(1, window.innerHeight));
+    const scale = Math.min(1, aspect / 1.35);
+    this.backdropGlyph.scale.setScalar(scale);
+  }
+
   private onResize = () => {
     this.camera.aspect = window.innerWidth / window.innerHeight;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.updateBackdropGlyphScale();
   };
 
   private emitProgress(value: number) {
@@ -1936,19 +2244,23 @@ export class LabsScene {
   setJelColor(value: string) {
     this.colors.jelColor = value;
     if (this.jellyMaterial) {
-      this.jellyMaterial.color = new THREE.Color(value).convertLinearToSRGB();
+      const c = new THREE.Color(value);
+      this.jellyMaterial.color = HERO_MODEL === "dragon" ? c : c.convertLinearToSRGB();
     }
   }
 
   setJelColor2(value: string) {
     this.colors.jelColor2 = value;
     if (this.jellyOuterMaterial) {
-      this.jellyOuterMaterial.color = new THREE.Color(value).convertLinearToSRGB();
+      const c = new THREE.Color(value);
+      this.jellyOuterMaterial.color = HERO_MODEL === "dragon" ? c : c.convertLinearToSRGB();
     }
   }
 
   setJelOpacity(value: number) {
-    if (this.jellyOuterMaterial) this.jellyOuterMaterial.opacity = value;
+    if (this.jellyOuterMaterial) {
+      this.jellyOuterMaterial.opacity = value;
+    }
   }
 
   setJelReflectivity(value: number) {
@@ -1968,8 +2280,15 @@ export class LabsScene {
     this.footerStockSet = null;
     this.crystalTokenSet?.dispose();
     this.crystalTokenSet = null;
+    this.jellyInnerMesh = null;
+    this.jellyOuterMesh = null;
+    this.dragonMixer?.stopAllAction();
+    this.dragonMixer = null;
+    this.dragonAction = null;
     for (const item of this.extraDisposables) item.dispose();
     this.extraDisposables = [];
+    this.backdropGlyph = null;
+    this.backdropGlyphMat = null;
     this.sporePoints = null;
     this.sporeMat = null;
     this.dracoLoader?.dispose();
@@ -1979,6 +2298,126 @@ export class LabsScene {
     }
   }
 }
+/**
+ * Mirrors Scene14 `JF_skin_out` (`Map_opt` + `Purple_Striped_Jellyfish_emiss`) onto the dragon:
+ * - `outerMap` (RGBA): neutral pale `[229,229,229]` on open areas (so `jelColor2` tints them cleanly)
+ *   with alpha ~`0.12..0.68`, darkening only inside true grooves, spines & spots (~`0.12` RGB).
+ * - `emissiveMap` (RGB): lifts raised scales, neck plates & wing ribs subtly (0..160) so
+ *   underbelly/throat ridges read cleanly while keeping crystal glass clarity intact.
+ */
+function buildJellyDragonMaps(
+  colorSource: THREE.Texture | null,
+  aoSource: THREE.Texture | null,
+): { outerMap: THREE.CanvasTexture; emissiveMap: THREE.CanvasTexture } | null {
+  const ref = colorSource ?? aoSource;
+  if (!ref?.image) return null;
+  const size = 512;
+
+  const samplePixels = (src: THREE.Texture | null) => {
+    if (!src?.image) return null;
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext("2d");
+    if (!ctx) return null;
+    ctx.drawImage(src.image as CanvasImageSource, 0, 0, size, size);
+    return ctx.getImageData(0, 0, size, size).data;
+  };
+
+  const colorData = samplePixels(colorSource);
+  const aoData = samplePixels(aoSource);
+  if (!colorData && !aoData) return null;
+
+  const total = size * size;
+  const score = new Float32Array(total);
+  const hist = new Uint32Array(256);
+  let validCount = 0;
+
+  for (let p = 0; p < total; p++) {
+    const idx = p * 4;
+    const colA = colorData ? colorData[idx + 3]! / 255 : 1;
+    const colLum = colorData
+      ? (0.299 * colorData[idx]! + 0.587 * colorData[idx + 1]! + 0.114 * colorData[idx + 2]!) / 255
+      : 1;
+    const ao = aoData ? aoData[idx]! / 255 : 1;
+    const s = colLum * 0.6 + ao * 0.4;
+    score[p] = s;
+    if (colA > 0.2) {
+      hist[Math.min(255, Math.max(0, Math.round(s * 255)))]++;
+      validCount++;
+    }
+  }
+
+  let acc = 0;
+  let p04 = 0.1;
+  let p42 = 0.54;
+  let found04 = false;
+  for (let b = 0; b < 256; b++) {
+    acc += hist[b]!;
+    if (!found04 && acc >= validCount * 0.04) {
+      p04 = b / 255;
+      found04 = true;
+    }
+    if (acc >= validCount * 0.42) {
+      p42 = Math.max(p04 + 0.12, b / 255);
+      break;
+    }
+  }
+
+  const outerCanvas = document.createElement("canvas");
+  outerCanvas.width = size;
+  outerCanvas.height = size;
+  const outerCtx = outerCanvas.getContext("2d");
+  const emissCanvas = document.createElement("canvas");
+  emissCanvas.width = size;
+  emissCanvas.height = size;
+  const emissCtx = emissCanvas.getContext("2d");
+  if (!outerCtx || !emissCtx) return null;
+
+  const outerImg = outerCtx.createImageData(size, size);
+  const emissImg = emissCtx.createImageData(size, size);
+  const od = outerImg.data;
+  const ed = emissImg.data;
+
+  for (let p = 0; p < total; p++) {
+    const idx = p * 4;
+    const rawT = THREE.MathUtils.clamp((score[p]! - p04) / (p42 - p04), 0, 1);
+    const t = rawT * rawT * (3 - 2 * rawT);
+    const colLum = colorData
+      ? (0.299 * colorData[idx]! + 0.587 * colorData[idx + 1]! + 0.114 * colorData[idx + 2]!) / 255
+      : 1;
+    const tDetail = THREE.MathUtils.clamp(t * 0.8 + colLum * 0.2, 0, 1);
+
+    // Vivid jewel-glass coat: clean `[240,238,244]` in bright areas (`alpha 0.20` so `jelColor2`
+    // stains richly over the glass) and deep ink-plum `[26,8,44]` in folds/spines (`alpha 0.72`).
+    od[idx] = Math.round(26 + tDetail * 214);
+    od[idx + 1] = Math.round(8 + tDetail * 230);
+    od[idx + 2] = Math.round(44 + tDetail * 200);
+    od[idx + 3] = Math.round((0.2 + (1 - tDetail) * 0.52) * 255);
+
+    // Subtle ridge highlights only on crisp ridges (`tDetail^2.2`) for cool blue-violet separation.
+    const em = Math.round(Math.pow(tDetail, 2.2) * 165);
+    ed[idx] = em;
+    ed[idx + 1] = em;
+    ed[idx + 2] = Math.round(em * 1.1);
+    ed[idx + 3] = 255;
+  }
+
+  outerCtx.putImageData(outerImg, 0, 0);
+  emissCtx.putImageData(emissImg, 0, 0);
+
+  const finalize = (canvas: HTMLCanvasElement) => {
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.flipY = ref.flipY;
+    tex.wrapS = ref.wrapS;
+    tex.wrapT = ref.wrapT;
+    tex.needsUpdate = true;
+    return tex;
+  };
+  return { outerMap: finalize(outerCanvas), emissiveMap: finalize(emissCanvas) };
+}
+
 /** A small checker mark unique to each ticker. */
 function pixelMark(ctx: CanvasRenderingContext2D, x: number, y: number, seed: string) {
   let bits = [...seed].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) >>> 0, 7);
