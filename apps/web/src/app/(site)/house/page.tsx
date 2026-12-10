@@ -72,7 +72,7 @@ export default function HousePage() {
           ) : (
             <>
               Always there so early users have someone to haggle with. Always labelled <strong>House desk</strong>, never sees
-              your secret reserve, never offers ANT.
+              your secret reserve, quotes all 11 launch tokens.
             </>
           )
         }

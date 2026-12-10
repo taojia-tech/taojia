@@ -65,8 +65,9 @@ describe("house agent quote bounds", () => {
 });
 
 describe("house agent refusal rules", () => {
-  it("never quotes ANT or any ticker outside the policy list", () => {
-    expect(houseDecision(input({ ticker: "ANT" }), POLICY)).toEqual({ ok: false, code: "HouseDoesNotQuoteTicker" });
+  it("never quotes any ticker outside the policy list, and accepts ANT", () => {
+    expect(houseDecision(input({ ticker: "UNKNOWN" }), POLICY)).toEqual({ ok: false, code: "HouseDoesNotQuoteTicker" });
+    expect(houseDecision(input({ ticker: "ANT" }), POLICY).ok).toBe(true);
   });
 
   it("stands down when the ticker is halted, paused, or the multiplier is pending", () => {

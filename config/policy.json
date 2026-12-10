@@ -35,7 +35,7 @@
     "partialFill": true
   },
   "house": {
-    "tickers": ["AAPL", "NVDA", "TSLA", "SPY", "QQQ", "MSFT", "GOOGL", "AMZN", "META", "SPCX"],
+    "tickers": ["AAPL", "NVDA", "TSLA", "SPY", "QQQ", "MSFT", "GOOGL", "AMZN", "META", "SPCX", "ANT"],
     "quoteSpreadPct": 0.25,
     "reserveSpreadPct": 0.10,
     "maxInventoryUsdPerTicker": 300,

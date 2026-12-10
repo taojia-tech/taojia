@@ -1,7 +1,7 @@
 // House Durable Object: the house agent's quoting + risk state (Plan section 9).
 //
 // No LLM: the house uses the same code concession curve as the fallback path, so it
-// never consumes Gemini quota. It never quotes ANT. It only signs; it never pays gas.
+// never consumes Gemini quota. It only signs; it never pays gas.
 import { POLICY } from "../config";
 import { createPublicClient, http, parseAbi } from "viem";
 import type { Env } from "../env";

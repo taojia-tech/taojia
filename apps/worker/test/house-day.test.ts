@@ -79,11 +79,11 @@ test("house quotes are on the correct side of the reserve", () => {
   if (buyer.ok) expect(buyer.quoteMicro).toBeLessThan(ref);
 });
 
-test("house refuses oversized deals, stale prices, closed market and ANT", () => {
+test("house refuses oversized deals, stale prices, closed market and unlisted tickers", () => {
   expect(houseDecision({ ticker, houseSide: "seller", refMicro: ref, refAgeSec: 60, inventoryUsd: 100, marketOpen: true, dealNotionalUsd: 500 }, policy)).toMatchObject({ ok: false, code: "DealTooLarge" });
   expect(houseDecision({ ticker, houseSide: "seller", refMicro: ref, refAgeSec: 90_000, inventoryUsd: 100, marketOpen: true, dealNotionalUsd: 70 }, policy)).toMatchObject({ ok: false, code: "StalePrice" });
   expect(houseDecision({ ticker, houseSide: "seller", refMicro: ref, refAgeSec: 60, inventoryUsd: 100, marketOpen: false, dealNotionalUsd: 70 }, policy)).toMatchObject({ ok: false, code: "MarketClosed" });
-  expect(houseDecision({ ticker: "ANT", houseSide: "seller", refMicro: ref, refAgeSec: 60, marketOpen: true, dealNotionalUsd: 70 }, policy)).toMatchObject({ ok: false, code: "HouseDoesNotQuoteTicker" });
+  expect(houseDecision({ ticker: "UNKNOWN", houseSide: "seller", refMicro: ref, refAgeSec: 60, marketOpen: true, dealNotionalUsd: 70 }, policy)).toMatchObject({ ok: false, code: "HouseDoesNotQuoteTicker" });
   expect(houseDecision({ ticker, houseSide: "seller", refMicro: ref, refAgeSec: 60, inventoryUsd: 100, marketOpen: true, dealNotionalUsd: 70, tokenPaused: true }, policy)).toMatchObject({ ok: false, code: "TokenPaused" });
 });
 
