@@ -19,8 +19,6 @@
 [![Worker](https://img.shields.io/badge/API-Cloudflare_Workers_%C2%B7_DO-F38020?style=flat-square&labelColor=111113)](apps/worker)
 [![Assets](https://img.shields.io/badge/Assets-11_Stock_Tokens-D4AF37?style=flat-square&labelColor=111113)](#-admitted-assets)
 
-<img src="docs/assets/app.png" alt="Taojia mainnet app overview" width="100%" />
-
 </div>
 
 ---
