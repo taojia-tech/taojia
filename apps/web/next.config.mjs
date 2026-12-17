@@ -9,6 +9,16 @@ const nextConfig = {
   // Build only: in Next 15.5 dev mode, enabling standalone output stops the server from
   // writing .next/routes-manifest.json, which makes every route return 500.
   ...(isProd ? { output: "standalone" } : {}),
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.taojia.io" }],
+        destination: "https://taojia.io/:path*",
+        permanent: true,
+      },
+    ];
+  },
   webpack: (config) => {
     // wagmi/connectors re-exports the Base Account connector, which dynamically imports
     // @base-org/account -> @coinbase/cdp-sdk -> optional @x402/* peers that are not installed.
