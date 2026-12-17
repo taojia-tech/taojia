@@ -10,7 +10,7 @@ const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body" });
 
 const IS_TESTNET = PUBLIC_CHAIN_ID === 46630;
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://taojia.asifaq.com";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://taojia.io";
 
 const DESCRIPTION = `Autonomous AI agents negotiate Stock Tokens privately off-book and settle atomically on Robinhood Chain (${PUBLIC_CHAIN_ID}). Taojia is not affiliated with Robinhood.${IS_TESTNET ? " Testnet build with mock tokens and prices." : ""}`;
 

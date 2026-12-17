@@ -21,7 +21,7 @@ const PROFILES = {
     chainId: 4663,
     workerConfig: "wrangler.mainnet.toml",
     webConfig: "wrangler.mainnet.jsonc",
-    apiUrl: "https://api.taojia.asifaq.com",
+    apiUrl: "https://api.taojia.io",
     explorerUrl: "https://robinhoodchain.blockscout.com",
   },
 };
