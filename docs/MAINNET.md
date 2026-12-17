@@ -1,6 +1,6 @@
 # Runbook mainnet — Robinhood Chain 4663
 
-Status per 7 Des 2026: **Safe, kontrak, Worker, dan web sudah live di mainnet (https://taojia.asifaq.com). Source kontrak sudah terverifikasi di Blockscout (8 Des 2026). Tersisa: deal pertama dari dua wallet.** Testnet tetap jalan terpisah.
+Status per 17 Des 2026: **Safe, kontrak, Worker, dan web sudah live di mainnet (https://taojia.io). Source kontrak sudah terverifikasi di Blockscout (8 Des 2026).**
 
 ## Yang disiapkan owner
 | Kebutuhan | Keterangan |
@@ -40,7 +40,7 @@ RPC resmi `rpc.mainnet.chain.robinhood.com` gagal dari jaringan owner; RPC publi
    cd apps/worker && pnpm exec wrangler secret bulk .dev.vars.mainnet --config wrangler.mainnet.toml
    ```
 6. **Web**: `pnpm run deploy:web:mainnet`.
-7. **Smoke**: `https://api.taojia.asifaq.com/health`, lalu `/tokens` (cron harga berjalan sekitar 1 menit setelah request pertama): 11 ticker, `priceSource` chainlink/robinhoodApi, tidak ada `mock`. Cek apakah ANT mendapat harga dari Worker.
+7. **Smoke**: `https://api.taojia.io/health`, lalu `/tokens` (cron harga berjalan sekitar 1 menit setelah request pertama): 11 ticker, `priceSource` chainlink/robinhoodApi, tidak ada `mock`. Cek apakah ANT mendapat harga dari Worker.
 8. **Deal pertama kecil** dari dua wallet owner (beberapa USDG). Pastikan `settle()` sukses, saldo contract nol, deal muncul di `/history`. Baru buka ke pengguna lain.
 
 CI **tidak** men-deploy mainnet.

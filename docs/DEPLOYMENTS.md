@@ -44,7 +44,7 @@ Testnet adalah demo terbuka tanpa pembatasan negara dan tanpa atestasi non-US (`
 ## Mainnet (live, domain utama)
 CI (`.github/workflows/deploy.yml`) men-deploy Worker dan web mainnet, termasuk migrasi D1, pada setiap push ke `main` yang lolos verifikasi; kontrak tidak di-deploy oleh CI. Testnet tidak lagi di-deploy otomatis.
 
-Web https://taojia.asifaq.com dan API https://api.taojia.asifaq.com sejak 7 Des 2026. Testnet pindah ke https://testnet.taojia.asifaq.com dan https://api-testnet.taojia.asifaq.com (SIWE_DOMAIN `testnet.taojia.asifaq.com`).
+Web https://taojia.io dan API https://api.taojia.io (dipindahkan dari `taojia.asifaq.com` pada 17 Des 2026). Testnet berada di https://testnet.taojia.asifaq.com dan https://api-testnet.taojia.asifaq.com (SIWE_DOMAIN `testnet.taojia.asifaq.com`).
 Chain 4663. Kontrak di-deploy 7 Des 2026 dan lolos `pnpm run mainnet:verify` (bukti: `evidence/deploy/mainnet-4663-settlement.json`, `evidence/deploy/mainnet-4663-verify.json`).
 
 | Komponen | Alamat |
@@ -54,7 +54,7 @@ Chain 4663. Kontrak di-deploy 7 Des 2026 dan lolos `pnpm run mainnet:verify` (bu
 | Admin (Safe 2-of-3) | `0xd12EF276d817004C35ABd3f080d5B611eB9854BC` |
 | USDG | `0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168` |
 
-Worker `taojia-mainnet` (https://api.taojia.asifaq.com, D1 `taojia-mainnet`) dan web `taojia-web-mainnet` (https://taojia.asifaq.com) di-deploy 7 Des 2026. `/tokens` menampilkan 11 ticker dengan harga chainlink atau robinhoodApi, tanpa mock. House desk menunggu secret `HOUSE_PRIVATE_KEY` (belum diisi per 8 Des 2026). Source settlement (implementation dan proxy) terverifikasi exact match di Blockscout sejak 8 Des 2026, lewat Sourcify (API Blockscout menolak kiriman otomatis).
+Worker `taojia-mainnet` (https://api.taojia.io, D1 `taojia-mainnet`) dan web `taojia-web-mainnet` (https://taojia.io) aktif di mainnet. `/tokens` menampilkan 11 ticker dengan harga robinhoodApi/chainlink, tanpa mock. Source settlement (implementation dan proxy) terverifikasi exact match di Blockscout sejak 8 Des 2026, lewat Sourcify (API Blockscout menolak kiriman otomatis).
 
 ## Arsip (non-aktif)
 
